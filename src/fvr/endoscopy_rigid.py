@@ -238,31 +238,37 @@ def _ensure_outward_winding(vertices: np.ndarray, faces: np.ndarray) -> np.ndarr
     return out
 
 
-def _asymmetric_liver_map(sx: np.ndarray, sy: np.ndarray, sz: np.ndarray) -> np.ndarray:
+def _asymmetric_liver_map(
+    sx: np.ndarray,
+    sy: np.ndarray,
+    sz: np.ndarray,
+    scale_xyz: Tuple[float, float, float] = (1.0, 1.0, 1.0),
+    lobe_skew: float = 0.0,
+) -> np.ndarray:
     """
     Map unit-sphere points into an asymmetric bilobed liver-like shape in mm.
     Right lobe is thick & rounded (-x side in camera-facing anterior frame), left lobe
     tapers asymmetrically (+x side), inferior border is sharpened, posterior is concave.
     """
     # Scale base spans (~180 mm width X, ~130 mm height Y, ~105 mm thickness Z).
-    x = 92.0 * sx
+    x = 92.0 * scale_xyz[0] * sx
     # Taper superior-inferior height strongly toward left lobe (sx > 0).
-    lobe_taper = 0.65 - 0.30 * np.tanh(1.6 * sx) + 0.12 * sx * sx
-    y = 64.0 * sy * lobe_taper
+    lobe_taper = (0.65 + lobe_skew) - 0.30 * np.tanh(1.6 * sx) + 0.12 * sx * sx
+    y = 64.0 * scale_xyz[1] * sy * lobe_taper
     # Anterior dome on -z (cam-facing at zero rot -> closer), concave posterior on +z.
-    dome = 1.0 - 0.25 * sx + 0.18 * np.sin(2.1 * sx + 0.5)
-    z = 48.0 * sz * dome
+    dome = 1.0 - 0.25 * sx + 0.18 * np.sin(2.1 * sx + 0.5 + lobe_skew)
+    z = 48.0 * scale_xyz[2] * sz * dome
     # Skew Y vertically on inferior right margin and add an asymmetric diaphragmatic bulge.
-    y = y + 14.0 * np.exp(-((sx + 0.35) ** 2) / 0.25) * (0.5 - sy)
-    z = z + 11.0 * np.exp(-((sx - 0.15) ** 2 + (sy + 0.25) ** 2) / 0.18) * np.where(sz < 0, -1.0, 0.3)
+    y = y + 14.0 * scale_xyz[1] * np.exp(-((sx + 0.35) ** 2) / 0.25) * (0.5 - sy)
+    z = z + 11.0 * scale_xyz[2] * np.exp(-((sx - 0.15) ** 2 + (sy + 0.25) ** 2) / 0.18) * np.where(sz < 0, -1.0, 0.3)
     # Indent inferior-posterior concavity so posterior structures differ from anterior dome.
     concave = np.clip(sz - 0.1, 0.0, None) * np.exp(-(sx * sx + sy * sy) / 0.6)
-    z = z - 22.0 * concave
+    z = z - 22.0 * scale_xyz[2] * concave
     return np.stack([x, y, z], axis=-1).astype(np.float32)
 
 
 def build_synthetic_liver_fixture(
-    n_lat: int = 24, n_lon: int = 36, seed: int = 2026
+    n_lat: int = 24, n_lon: int = 36, seed: int = 2026, vary_morphology: bool = False
 ) -> Dict[str, np.ndarray]:
     """
     Generate an independent asymmetric bilobed liver mesh (mm) with surface
@@ -270,6 +276,16 @@ def build_synthetic_liver_fixture(
     landmarks disjoint from all fitted curve points.
     """
     rng = np.random.default_rng(seed)
+    if vary_morphology:
+        scale_xyz = (
+            float(rng.uniform(0.86, 1.14)),
+            float(rng.uniform(0.88, 1.12)),
+            float(rng.uniform(0.86, 1.14)),
+        )
+        lobe_skew = float(rng.uniform(-0.10, 0.10))
+    else:
+        scale_xyz = (1.0, 1.0, 1.0)
+        lobe_skew = 0.0
     phis = np.linspace(0.06 * math.pi, 0.94 * math.pi, n_lat)
     thetas = np.linspace(0.0, 2.0 * math.pi, n_lon, endpoint=False)
 
@@ -277,7 +293,7 @@ def build_synthetic_liver_fixture(
     # Top and bottom poles (at +Y inferior / -Y superior via spherical axis swap).
     top_sphere = np.array([0.0, -1.0, 0.0])
     bot_sphere = np.array([0.0, 1.0, 0.0])
-    verts.append(_asymmetric_liver_map(*top_sphere))
+    verts.append(_asymmetric_liver_map(*top_sphere, scale_xyz=scale_xyz, lobe_skew=lobe_skew))
 
     for phi in phis:
         sp = math.sin(phi)
@@ -285,8 +301,8 @@ def build_synthetic_liver_fixture(
         for th in thetas:
             x = sp * math.sin(th)
             z = -sp * math.cos(th)  # th=0 -> -z anterior cam-facing side
-            verts.append(_asymmetric_liver_map(np.array(x), np.array(y), np.array(z)))
-    verts.append(_asymmetric_liver_map(*bot_sphere))
+            verts.append(_asymmetric_liver_map(np.array(x), np.array(y), np.array(z), scale_xyz=scale_xyz, lobe_skew=lobe_skew))
+    verts.append(_asymmetric_liver_map(*bot_sphere, scale_xyz=scale_xyz, lobe_skew=lobe_skew))
     vertices = np.stack(verts, axis=0).astype(np.float32)
     vertices = vertices - vertices.mean(axis=0, keepdims=True)
 
@@ -313,23 +329,25 @@ def build_synthetic_liver_fixture(
 
     # Surface-embedded Inferior Ridge polyline (anterior-inferior sweep across lobes).
     ridge_t = np.linspace(-0.82, 0.80, 32)
-    ridge_sy = 0.42 + 0.14 * np.sin(2.4 * ridge_t + 0.3) - 0.12 * ridge_t
+    ridge_sy = 0.42 + 0.14 * np.sin(2.4 * ridge_t + 0.3 + lobe_skew) - 0.12 * ridge_t
     ridge_sx = ridge_t
     ridge_sz = -np.sqrt(np.clip(1.0 - 0.72 * ridge_sx ** 2 - 0.45 * ridge_sy ** 2, 0.05, 1.0))
     norm_r = np.sqrt(ridge_sx ** 2 + ridge_sy ** 2 + ridge_sz ** 2)
-    ridge_3d = _asymmetric_liver_map(ridge_sx / norm_r, ridge_sy / norm_r, ridge_sz / norm_r)
+    ridge_3d = _asymmetric_liver_map(
+        ridge_sx / norm_r, ridge_sy / norm_r, ridge_sz / norm_r, scale_xyz=scale_xyz, lobe_skew=lobe_skew
+    )
 
     # Surface-embedded Falciform Ligament polyline (superior-to-inferior, asymmetrically offset).
     lig_y = np.linspace(-0.72, 0.38, 18)
-    lig_x = 0.16 + 0.08 * np.sin(3.0 * lig_y + 0.4)
+    lig_x = 0.16 + 0.5 * lobe_skew + 0.08 * np.sin(3.0 * lig_y + 0.4)
     lig_z = -np.sqrt(np.clip(1.0 - lig_x ** 2 - lig_y ** 2, 0.05, 1.0))
-    lig_3d = _asymmetric_liver_map(lig_x, lig_y, lig_z)
+    lig_3d = _asymmetric_liver_map(lig_x, lig_y, lig_z, scale_xyz=scale_xyz, lobe_skew=lobe_skew)
 
     # Dorsal hidden polyline strictly on +z back surface (for occlusion culling verification).
     dor_t = np.linspace(-0.55, 0.55, 16)
     dor_y = -0.10 + 0.12 * dor_t
     dor_z = np.sqrt(np.clip(1.0 - dor_t ** 2 - dor_y ** 2, 0.1, 1.0))
-    dorsal_3d = _asymmetric_liver_map(dor_t, dor_y, dor_z)
+    dorsal_3d = _asymmetric_liver_map(dor_t, dor_y, dor_z, scale_xyz=scale_xyz, lobe_skew=lobe_skew)
 
     # Held-out 3D evaluation landmarks sampled across mesh away from curve points.
     cand_indices = rng.permutation(len(vertices))
@@ -704,9 +722,18 @@ def evaluate_p2ilf_metrics(
 
     r_vis = target_visibility["ridge"]
     l_vis = target_visibility["ligament"]
-    ridge_hd = compute_polyline_hausdorff_px(r_est_np[r_vis], target_curves_fullpx["ridge"][r_vis])
-    lig_hd = compute_polyline_hausdorff_px(l_est_np[l_vis], target_curves_fullpx["ligament"][l_vis])
-    mean_rpe = 0.5 * (ridge_hd + lig_hd)
+    ridge_hd = (
+        compute_polyline_hausdorff_px(r_est_np[r_vis], target_curves_fullpx["ridge"][r_vis])
+        if int(np.sum(r_vis)) >= 2
+        else float("nan")
+    )
+    lig_hd = (
+        compute_polyline_hausdorff_px(l_est_np[l_vis], target_curves_fullpx["ligament"][l_vis])
+        if int(np.sum(l_vis)) >= 2
+        else float("nan")
+    )
+    finite_hds = [v for v in (ridge_hd, lig_hd) if math.isfinite(v)]
+    mean_rpe = float(np.mean(finite_hds)) if finite_hds else float("inf")
     return {
         "ridge_hd_px": ridge_hd,
         "ligament_hd_px": lig_hd,
