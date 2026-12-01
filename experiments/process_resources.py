@@ -49,17 +49,22 @@ class ResourceAccumulator:
 
 
 class NvmlMemory:
-    def __init__(self):
+    def __init__(self, device_index=None):
         import pynvml
         self.nvml = pynvml
         pynvml.nvmlInit()
         try:
-            if pynvml.nvmlDeviceGetCount() != 1:
+            count = pynvml.nvmlDeviceGetCount()
+            if device_index is None and count != 1:
                 raise RuntimeError('Resource protocol requires exactly one visible NVML GPU')
-            self.handle = pynvml.nvmlDeviceGetHandleByIndex(0)
+            if device_index is not None and (type(device_index) is not int or not 0 <= device_index < count):
+                raise ValueError('Invalid physical GPU index')
+            index = 0 if device_index is None else device_index
+            self.handle = pynvml.nvmlDeviceGetHandleByIndex(index)
             self.identity = dict(name=pynvml.nvmlDeviceGetName(self.handle),
                                  uuid=pynvml.nvmlDeviceGetUUID(self.handle),
-                                 driver=pynvml.nvmlSystemGetDriverVersion())
+                                 driver=pynvml.nvmlSystemGetDriverVersion(),
+                                 physical_index=index, nvml_visible_devices=count)
             self.read(set())  # Reject concurrent GPU workloads before launch.
         except Exception:  # aqg: top-level boundary - release driver handle on init failure
             pynvml.nvmlShutdown()
@@ -85,7 +90,8 @@ class NvmlMemory:
 
 
 def run_profiled(cmd, output, *, gpu_required, interval_s=.02, stdout=None, env=None,
-                 result_path=None, protocol_sha256=None, max_gap_s=.5, timeout_s=14400):
+                 result_path=None, protocol_sha256=None, max_gap_s=.5, timeout_s=14400,
+                 gpu_index=None):
     """Launch a stdin-gated worker; telemetry failure terminates it and is recorded."""
     import psutil
     if Path(output).exists():
@@ -160,7 +166,7 @@ def run_profiled(cmd, output, *, gpu_required, interval_s=.02, stdout=None, env=
         process.wait(timeout=5)
 
     try:
-        gpu = NvmlMemory() if gpu_required else None
+        gpu = (NvmlMemory() if gpu_index is None else NvmlMemory(device_index=gpu_index)) if gpu_required else None
         started = time.perf_counter()
         samples.previous=started
         process = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=stdout,

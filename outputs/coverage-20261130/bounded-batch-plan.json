@@ -1,0 +1,73 @@
+{
+  "schema": "DFVR-COVERAGE-BATCH-1",
+  "pilot_case": "femur_subject01_04-19",
+  "new_development_cases": [
+    "deepfluoro_subject01_017-028",
+    "deepfluoro_subject01_047-080",
+    "deepfluoro_subject01_009-069",
+    "deepfluoro_subject02_018-078",
+    "deepfluoro_subject02_089-097",
+    "deepfluoro_subject03_003-015",
+    "deepfluoro_subject03_016-017",
+    "deepfluoro_subject04_010-040",
+    "deepfluoro_subject04_016-020",
+    "deepfluoro_subject05_029-048",
+    "deepfluoro_subject05_014-041",
+    "deepfluoro_subject06_009-011",
+    "deepfluoro_subject06_007-008"
+  ],
+  "external_cases": [
+    "femur_subject02_06-17",
+    "femur_subject03_09-20",
+    "femur_subject04_08-21",
+    "femur_subject05_09-24"
+  ],
+  "already_measured_pairs": [
+    "deepfluoro_subject02_079-098",
+    "deepfluoro_subject03_010-016",
+    "deepfluoro_subject04_012-036",
+    "deepfluoro_subject05_004-024",
+    "deepfluoro_subject06_007-011"
+  ],
+  "run_condition": "Full GPU pilot geometry, runtime and resources must qualify first. No outcome-based case selection.",
+  "planned_workers": 51,
+  "planned_registrations": 204,
+  "slow_diffdrr_subset": "defer selection until measured pilot cost; no gratuitous full slow rerun",
+  "original_subject01_flagged_view": "003 is upstream flagged; frozen J34 records preserved and excluded prospectively in new roster",
+  "new_views_relative_to_baseline": {
+    "subject01": [
+      "009",
+      "028",
+      "047",
+      "069",
+      "080"
+    ],
+    "subject02": [
+      "018",
+      "078",
+      "089",
+      "097"
+    ],
+    "subject03": [
+      "003",
+      "015",
+      "017"
+    ],
+    "subject04": [
+      "010",
+      "016",
+      "020",
+      "040"
+    ],
+    "subject05": [
+      "014",
+      "029",
+      "041",
+      "048"
+    ],
+    "subject06": [
+      "008",
+      "009"
+    ]
+  }
+}

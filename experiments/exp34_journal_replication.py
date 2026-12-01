@@ -35,7 +35,8 @@ def digest(path):
 def code_identity():
     files = sorted((ROOT/'src').rglob('*.py')) + sorted((ROOT/'experiments').glob('*.py'))
     packages = {}
-    for name in ('torch','diffdrr','nanodrr','scipy','triton','nibabel','pydicom','psutil','nvidia-ml-py'):
+    for name in ('torch','diffdrr','nanodrr','scipy','triton','nibabel','pydicom','psutil','nvidia-ml-py',
+                 'numpy','torchio','roma','huggingface_hub','SimpleITK','kornia','timm','einops','fastcore'):
         try:
             packages[name] = importlib.metadata.version(name)
         except importlib.metadata.PackageNotFoundError:
@@ -64,12 +65,18 @@ def worker(args, protocol):
     from experiments.exp33_softspot_fixes_gpu import _calibrate_nanodrr_pair, _optimize_multistart_topk
     from src.fvr.cone_beam_fvr import PerspectiveSlabFVR
 
+    coverage = getattr(args, 'coverage_case', None)
+    prefix = coverage['id'] if coverage else args.subject
     identity = code_identity()
-    if identity['git_status'] and not args.smoke:
+    if identity['git_status'] and not args.smoke and not coverage:
         raise ValueError('Full runs require a clean committed code tree')
     manifest = json.loads((args.output/'protocol.json').read_text(encoding='utf-8'))
     if manifest['sha256'] != protocol_hash(protocol) or manifest['code_identity'] != identity:
         raise ValueError('Worker code/protocol differs from frozen manifest')
+    if coverage:
+        from experiments.coverage_validation import reserve_attempt, check_decode_bounds
+        reserve_attempt(args.output,prefix,args.worker)
+        check_decode_bounds(args.data_root,coverage)
     device = torch.device(args.device)
     if device.type == 'cuda' and not torch.cuda.is_available():
         raise RuntimeError('CUDA required for full journal replication; use --smoke --device cpu for checks')
@@ -87,7 +94,7 @@ def worker(args, protocol):
                     peak_allocated_MiB=torch.cuda.max_memory_allocated()/2**20,
                     peak_reserved_MiB=torch.cuda.max_memory_reserved()/2**20)
 
-    subj_dir = args.data_root / args.subject
+    subj_dir = args.data_root / coverage['dataset'] / args.subject if coverage else args.data_root / args.subject
     started = time.perf_counter()
     source_files = [subj_dir/'volume.nii.gz', subj_dir/'fiducials.pt']
     import nibabel as nib
@@ -98,14 +105,19 @@ def worker(args, protocol):
             or not np.allclose((axes/scales).T@(axes/scales),np.eye(3),atol=1e-4)):
         raise ValueError('CT affine must be finite, invertible and free of shear')
     subject = read(str(source_files[0]), orientation='AP')
-    fids = torch.load(source_files[1], weights_only=True).to(device=device, dtype=torch.float32)
-    if fids.ndim not in (2,3) or fids.shape[-1] != 3 or not torch.isfinite(fids).all():
+    fids = torch.load(source_files[1], weights_only=True,map_location='cpu')
+    if fids.ndim not in (2,3) or fids.shape[-1] != 3 or not torch.isfinite(fids).all() or (coverage and fids.numel()>30000):
         raise ValueError('Fiducials must be finite L by 3 physical coordinates')
-    vA, vB, angle = _find_max_optical_pair(subject, str(subj_dir))
+    fids=fids.to(device=device,dtype=torch.float32)
+    if coverage:
+        vA, vB = coverage['views']
+        angle = coverage['angle_deg']
+    else:
+        vA, vB, angle = _find_max_optical_pair(subject, str(subj_dir))
     H = protocol['height']
     poseA, xA, dA, intrA = _load_deepfluoro_view(subject, str(subj_dir), vA, H=H, device=device)
     poseB, xB, dB, intrB = _load_deepfluoro_view(subject, str(subj_dir), vB, H=H, device=device)
-    source_files += sorted((subj_dir/'xrays').glob('*.pt'))
+    source_files += [subj_dir/'xrays'/f'{vid}.pt' for vid in (vA,vB)] if coverage else sorted((subj_dir/'xrays').glob('*.pt'))
     source_files += [subj_dir/'xrays'/f'{vid}.dcm' for vid in (vA,vB)]
     # Relative camera pose is provided by the reference annotations, a known-
     # geometry assumption shared by all arms, not an estimated calibration.
@@ -116,10 +128,10 @@ def worker(args, protocol):
     calibration = None
     if method.startswith('PoU'):
         blocks = tuple(parameters['standalone_grid'] if method == 'PoU-FVR-G4x4x4-R64' else parameters['screen_grid'])
-        if args.smoke:
+        if args.smoke and not coverage:
             blocks = (2,2,2)
         pou = PerspectiveSlabFVR.from_diffdrr_subject(subject, grid_blocks=blocks,
-                  block_res=32 if args.smoke else parameters['block_res'], pad_mult=parameters['padding'], use_triton=device.type=='cuda').to(device)
+                  block_res=32 if args.smoke and not coverage else parameters['block_res'], pad_mult=parameters['padding'], use_triton=device.type=='cuda').to(device)
         if device.type == 'cuda':
             pou.to_precision(torch.bfloat16)
         latticeA = pou.cache_diffdrr_geometry(dA, H)
@@ -129,9 +141,15 @@ def worker(args, protocol):
         # It never receives acquired target pixels or reference evaluation poses.
         fixed = torch.tensor(protocol['canonical_poses'], device=device, dtype=torch.float32)
         canonical = convert(fixed[:, :3], fixed[:, 3:], parameterization='euler_angles', convention='ZYX')
-        nano_subject, unused_bf16, nanoA, nanoB, iso, ncc = _calibrate_nanodrr_pair(
-            str(source_files[0]), dA, RigidTransform(canonical.matrix[:1]), intrA,
-            dB, RigidTransform(canonical.matrix[1:]), intrB, device, min_ncc=parameters['calibration_min_ncc'])
+        try:
+            nano_subject, unused_bf16, nanoA, nanoB, iso, ncc = _calibrate_nanodrr_pair(
+                str(source_files[0]), dA, RigidTransform(canonical.matrix[:1]), intrA,
+                dB, RigidTransform(canonical.matrix[1:]), intrB, device, min_ncc=parameters['calibration_min_ncc'])
+        except RuntimeError as exc:
+            if coverage and str(exc).startswith('Joint nanodrr calibration failed'):
+                with (args.output/f'{prefix}_{method}.failure.json').open('x') as stream:
+                    json.dump(dict(status='calibration_failed',error=str(exc),case_id=prefix,method=method),stream)
+            raise
         del unused_bf16
         calibration = {'canonical_ncc': float(ncc), 'isocenter_mm': iso.detach().cpu().tolist(),
                        'poses': protocol['canonical_poses']}
@@ -159,6 +177,11 @@ def worker(args, protocol):
             initial = convert(perturb[:,:3], perturb[:,3:], parameterization='euler_angles',convention='ZYX').matrix @ poseA.matrix
             initialB = initial @ relative
             seeds = _sample_multistart_theta(protocol['candidates'], device, protocol['seed']+3000+index*100+tier_index*20+init_index, sr, st, keep_zero=tier=='bounded')
+            random_indices = None
+            if method == 'Random-nanodrr-K4-FP32':
+                from experiments.coverage import random_survivors
+                random_seeds, random_indices = random_survivors(seeds, protocol['survivors'],
+                    protocol['seed']+9000+index*100+tier_index*20+init_index)
             def spatial(dT):
                 return dA(RigidTransform(dT@initial)), dB(RigidTransform(dT@initialB))
             def spectral(dT):
@@ -179,6 +202,8 @@ def worker(args, protocol):
                     return _optimize_multistart_topk(nano,seeds,xA,xB,steps['spatial'],**learning_rates)
                 if method == 'PoU-FVR-G4x4x4-R64':
                     return _optimize_multistart_topk(spectral,seeds,xA,xB,steps['pou'],**learning_rates)
+                if method == 'Random-nanodrr-K4-FP32':
+                    return _optimize_multistart_topk(nano,random_seeds,xA,xB,steps['polish'],**polish_rates)
                 th, _ = _optimize_multistart_topk(spectral,seeds,xA,xB,steps['screen'],top_k=protocol['survivors'],**learning_rates)
                 if 'nanodrr' in method:
                     return _optimize_multistart_topk(nano,th,xA,xB,steps['polish'],**polish_rates)
@@ -200,20 +225,24 @@ def worker(args, protocol):
             mem=memory()
             mem['incremental_peak_allocated_MiB'] = (mem['peak_allocated_MiB']-resident['allocated_MiB']) if device.type=='cuda' else None
             error=_compute_mtre(RigidTransform(_se3_exp(theta[:1])@initial),poseA,fids)
-            if not np.isfinite(error) or not torch.isfinite(loss).all():
+            finite=bool(np.isfinite(error) and torch.isfinite(loss).all())
+            if not finite and not coverage:
                 raise RuntimeError('Nonfinite registration outcome; worker failure preserved in log')
             row=dict(subject=args.subject,tier=tier,init_idx=init_index+1,pair=f'{vA}+{vB}',
-                     method=method,status='ok',angle_deg=angle,final_mtre_mm=error,
+                     method=method,status='ok' if finite else 'nonfinite',angle_deg=angle,final_mtre_mm=error if finite else None,
                      init_mtre_mm=_compute_mtre(RigidTransform(initial),poseA,fids),
                      initial_delta=perturb.cpu().tolist(),candidate_sha256=hashlib.sha256(seeds.cpu().numpy().tobytes()).hexdigest(),
                      reg_time_s=elapsed,setup_s=setup_s,warmup_s=warmup_s,
                      estimated_first_registration_s=setup_s+warmup_s,
                      hypothetical_discarded_warmup_plus_one_reg_s=setup_s+warmup_s+elapsed,
-                     resident=resident,memory=mem,final_edge_loss=float(loss[0]),
-                     estimated_pose_matrix=(_se3_exp(theta[:1])@initial).detach().cpu().tolist(),
+                     resident=resident,memory=mem,final_edge_loss=float(loss[0]) if finite else None,
+                     estimated_pose_matrix=(_se3_exp(theta[:1])@initial).detach().cpu().tolist() if finite else None,
                      protocol_sha256=protocol_hash(protocol),calibration=calibration)
             rows.append(row)
-            with (args.output/f'{args.subject}_{method}.trials.jsonl').open('a',encoding='utf-8') as stream:
+            if coverage:
+                row.update(dataset=coverage['dataset'],case_id=coverage['id'],split=coverage['split'],
+                           random_candidate_indices=random_indices)
+            with (args.output/f'{prefix}_{method}.trials.jsonl').open('a',encoding='utf-8') as stream:
                 stream.write(json.dumps(row,allow_nan=False)+'\n'); stream.flush()
             print(json.dumps(row,allow_nan=False),flush=True)
     result=dict(protocol=protocol,protocol_sha256=protocol_hash(protocol),rows=rows,
@@ -221,10 +250,16 @@ def worker(args, protocol):
                 python=platform.python_version(),torch=torch.__version__,
                 cuda=torch.version.cuda,gpu=torch.cuda.get_device_name() if device.type=='cuda' else 'CPU',
                 code_identity=identity,
-                source_sha256={str(p.relative_to(subj_dir)):digest(p) for p in source_files},
+                source_sha256={(p.relative_to(subj_dir).as_posix() if coverage else str(p.relative_to(subj_dir))):digest(p) for p in source_files},
                 limitations=['development pairs','reference-derived relative camera geometry',
                   'allocator counters exclude context; external resource sidecar records sampled process footprint'])
-    path=args.output/f'{args.subject}_{method}.json'
+    if coverage:
+        result['coverage_case'] = coverage
+        result['limitations'] += ['explicit fixed view roster', 'same supplied relative camera geometry',
+                                  'uncommitted source snapshot is bound by all executable source hashes']
+        if args.smoke:
+            result['limitations'].append('reduced CPU diagnostic; not the submitted GPU benchmark')
+    path=args.output/f'{prefix}_{method}.json'
     with path.open('x',encoding='utf-8') as stream:
         json.dump(result,stream,indent=2,allow_nan=False)
 
