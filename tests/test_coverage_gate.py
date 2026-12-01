@@ -226,11 +226,24 @@ class CoverageGateTests(unittest.TestCase):
             validate_case(case)
 
     def test_already_linearized_femur_cannot_use_legacy_raw_intensity_adapter(self):
-        from experiments.exp35_coverage import validate_case
+        from experiments.exp35_coverage import validate_case, coverage_protocol
+        from experiments.journal_protocol import protocol_hash
         case=dict(id='femur_subject04_08-21',dataset='femur',subject='subject04',views=['08','21'],
             seed=42,split='untouched_external_specimen',angle_deg=89.)
         with self.assertRaisesRegex(ValueError,'linearized'):
             validate_case(case)
+        # Prospective linearized amendment explicitly qualifies femur/subject04 and changes protocol hash
+        validate_case(case, intensity_adapter='prospective_linearized')
+        p_leg = coverage_protocol(case, False, intensity_adapter='legacy_negated_raw')
+        p_lin = coverage_protocol(case, False, intensity_adapter='prospective_linearized')
+        self.assertEqual(p_lin.get('intensity_adapter'), 'prospective_linearized')
+        self.assertIn('LINEARIZED-AMENDMENT', p_lin['id'])
+        self.assertNotEqual(protocol_hash(p_leg), protocol_hash(p_lin))
+        # Prospective linearized adapter must be rejected on non-linearized specimens
+        other=dict(id='femur_subject02_06-17',dataset='femur',subject='subject02',views=['06','17'],
+            seed=42,split='untouched_external_specimen',angle_deg=89.)
+        with self.assertRaisesRegex(ValueError,'already-linearized'):
+            validate_case(other, intensity_adapter='prospective_linearized')
 
 
 if __name__=='__main__':

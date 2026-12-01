@@ -115,8 +115,13 @@ def worker(args, protocol):
     else:
         vA, vB, angle = _find_max_optical_pair(subject, str(subj_dir))
     H = protocol['height']
-    poseA, xA, dA, intrA = _load_deepfluoro_view(subject, str(subj_dir), vA, H=H, device=device)
-    poseB, xB, dB, intrB = _load_deepfluoro_view(subject, str(subj_dir), vB, H=H, device=device)
+    already_linearized = protocol.get('intensity_adapter') == 'prospective_linearized'
+    poseA, xA, dA, intrA = _load_deepfluoro_view(
+        subject, str(subj_dir), vA, H=H, device=device, already_linearized=already_linearized
+    )
+    poseB, xB, dB, intrB = _load_deepfluoro_view(
+        subject, str(subj_dir), vB, H=H, device=device, already_linearized=already_linearized
+    )
     source_files += [subj_dir/'xrays'/f'{vid}.pt' for vid in (vA,vB)] if coverage else sorted((subj_dir/'xrays').glob('*.pt'))
     source_files += [subj_dir/'xrays'/f'{vid}.dcm' for vid in (vA,vB)]
     # Relative camera pose is provided by the reference annotations, a known-

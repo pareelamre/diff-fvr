@@ -259,7 +259,14 @@ def _optimize_multistart_microbatched(
     return theta_final[best_idx : best_idx + 1].detach(), final_losses[best_idx : best_idx + 1].detach()
 
 
-def _load_deepfluoro_view(subject, subj_dir: str, vid: str, H: int, device: torch.device):
+def _load_deepfluoro_view(
+    subject,
+    subj_dir: str,
+    vid: str,
+    H: int,
+    device: torch.device,
+    already_linearized: bool = False,
+):
     pt = torch.load(os.path.join(subj_dir, "xrays", f"{vid}.pt"), weights_only=True)
     intr = pt["intrinsics"]
     matrix = pt['pose'].to(device=device, dtype=torch.float32)
@@ -283,7 +290,8 @@ def _load_deepfluoro_view(subject, subj_dir: str, vid: str, H: int, device: torc
     if dcm.ndim != 2 or min(dcm.shape) < intr['height'] or dcm.shape[0] != dcm.shape[1]:
         raise ValueError('View requires a square image containing the calibrated crop.')
     off = (dcm.shape[0] - intr["height"]) // 2
-    crop = -dcm[off : off + intr["height"], off : off + intr["width"]]
+    raw_crop = dcm[off : off + intr["height"], off : off + intr["width"]]
+    crop = raw_crop if already_linearized else -raw_crop
     xray = (
         F.interpolate(
             torch.from_numpy(crop).unsqueeze(0).unsqueeze(0),

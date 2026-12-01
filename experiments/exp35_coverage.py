@@ -18,9 +18,13 @@ from experiments.process_resources import run_profiled
 from experiments.coverage_validation import require_release, check_external_freeze, snapshot_case, read_partial_rows
 
 METHODS = ['nanodrr-C64-FP32', 'PoU-FVR+nanodrr-K4-FP32', 'Random-nanodrr-K4-FP32']
+INTENSITY_ADAPTERS = ('legacy_negated_raw', 'prospective_linearized')
+ALREADY_LINEARIZED_SUBJECTS = {('femur', 'subject04')}
 
 
-def validate_case(c):
+def validate_case(c, intensity_adapter='legacy_negated_raw'):
+    if intensity_adapter not in INTENSITY_ADAPTERS:
+        raise ValueError(f'Unsupported intensity adapter: {intensity_adapter}')
     if c.get('dataset') not in ('deepfluoro','femur') or not re.fullmatch(r'subject\d{2}',c.get('subject','')):
         raise ValueError('Unsupported coverage dataset or subject')
     views=c.get('views',[])
@@ -38,16 +42,28 @@ def validate_case(c):
         raise ValueError('Invalid case split')
     # Upstream femur/register/de_novo.sh documents this exception before outcomes.
     # Do not infer a polarity/log correction from a held-out target or score.
-    if c['dataset']=='femur' and c['subject']=='subject04':
+    is_linearized = (c['dataset'], c['subject']) in ALREADY_LINEARIZED_SUBJECTS
+    if is_linearized and intensity_adapter != 'prospective_linearized':
         raise ValueError('Femur subject04 is already linearized; a separately qualified intensity adapter is required')
+    if not is_linearized and intensity_adapter == 'prospective_linearized':
+        raise ValueError('Prospective linearized adapter is restricted to upstream-documented already-linearized subjects')
 
 
-def coverage_protocol(case, diagnostic):
+def coverage_protocol(case, diagnostic, intensity_adapter='legacy_negated_raw'):
     protocol=copy.deepcopy(PROTOCOL)
-    protocol.update(id='DFVR-J35-CPU-DIAGNOSTIC' if diagnostic else 'DFVR-J35-ACQUIRED-1',
+    base_id = 'DFVR-J35-CPU-DIAGNOSTIC' if diagnostic else 'DFVR-J35-ACQUIRED-1'
+    if intensity_adapter == 'prospective_linearized':
+        base_id = f'{base_id}-LINEARIZED-AMENDMENT'
+    protocol.update(id=base_id,
                     seed=case['seed'],methods=METHODS,
                     pair_rule='explicit hash-bound metadata-only coverage roster',
                     split='explicit dataset/specimen/pair split in coverage roster')
+    if intensity_adapter == 'prospective_linearized':
+        protocol['intensity_adapter'] = 'prospective_linearized'
+        protocol['intensity_adapter_source'] = (
+            'eigenvivek/xvr@e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c '
+            'experiments/scripts/femur/register/de_novo.sh (--no-linearize for subject04; positive attenuation polarity)'
+        )
     protocol['resources']['worker_timeout_s']=3600
     protocol['analysis']=dict(primary='per-specimen descriptive error, success and same-device cost',
         reference='nanodrr-C64-FP32',failures='all planned attempts retained; infrastructure failures separate',
@@ -64,8 +80,8 @@ def coverage_protocol(case, diagnostic):
     return protocol
 
 
-def verify_inputs(case, root, hashes):
-    validate_case(case)
+def verify_inputs(case, root, hashes, intensity_adapter='legacy_negated_raw'):
+    validate_case(case, intensity_adapter=intensity_adapter)
     prefix=f'{case["dataset"]}/{case["subject"]}'
     required=[f'{prefix}/volume.nii.gz', f'{prefix}/fiducials.pt']
     required += [f'{prefix}/xrays/{v}.dcm' for v in case['views']]
@@ -86,7 +102,7 @@ def write_new(path, obj):
         json.dump(obj,stream,indent=2,allow_nan=False)
 
 
-def summarize(output, cases, diagnostic):
+def summarize(output, cases, diagnostic, intensity_adapter='legacy_negated_raw'):
     import statistics
     import numpy as np
     def finite(value):
@@ -107,7 +123,7 @@ def summarize(output, cases, diagnostic):
         for method in METHODS:
             path=folder/f'{case["id"]}_{method}.json'
             resources=folder/f'{method}.resources.json'
-            protocol=coverage_protocol(case,diagnostic)
+            protocol=coverage_protocol(case,diagnostic,intensity_adapter=intensity_adapter)
             expected={(t[0],i+1) for t in protocol['tiers'] for i in range(protocol['inits_per_tier'])}
             rows=read_partial_rows(folder/f'{case["id"]}_{method}.trials.jsonl')
             data={};profile={};errors=[]
@@ -226,6 +242,7 @@ def main():
     p.add_argument('--diagnostic',action='store_true')
     p.add_argument('--gpu-index',type=int,default=0)
     p.add_argument('--freeze',type=Path)
+    p.add_argument('--intensity-adapter',choices=INTENSITY_ADAPTERS,default='legacy_negated_raw')
     p.add_argument('--worker',choices=METHODS)
     p.add_argument('--resource-gated',action='store_true',help=argparse.SUPPRESS)
     args=p.parse_args()
@@ -262,12 +279,12 @@ def main():
         raise ValueError('Requested case absent from roster')
     hashes=json.loads(args.hashes.read_text())
     for case in cases:
-        validate_case(case)
+        validate_case(case,intensity_adapter=args.intensity_adapter)
     identity=code_identity()
     check_external_freeze(cases,args.diagnostic,json.loads(args.freeze.read_text()) if args.freeze else None,
-        identity,input_hashes,{c['id']:protocol_hash(coverage_protocol(c,args.diagnostic)) for c in cases})
+        identity,input_hashes,{c['id']:protocol_hash(coverage_protocol(c,args.diagnostic,intensity_adapter=args.intensity_adapter)) for c in cases})
     for case in cases:
-        verify_inputs(case,args.data_root,hashes)
+        verify_inputs(case,args.data_root,hashes,intensity_adapter=args.intensity_adapter)
     if args.worker:
         if len(cases)!=1:
             raise ValueError('One case per isolated worker')
@@ -275,10 +292,11 @@ def main():
         args.coverage_case=cases[0]
         args.device='cpu' if args.diagnostic else 'cuda'
         args.smoke=args.diagnostic
-        worker(args,coverage_protocol(cases[0],args.diagnostic))
+        worker(args,coverage_protocol(cases[0],args.diagnostic,intensity_adapter=args.intensity_adapter))
         return
     write_new(args.output/'run.json',dict(schema='DFVR-COVERAGE-RUN-1',cases=cases,code_identity=identity,
         roster_sha256=digest(args.roster),hashes_sha256=digest(args.hashes),diagnostic=args.diagnostic,
+        intensity_adapter=args.intensity_adapter,
         note='source snapshot is hash-bound; modified working-tree code is explicitly recorded'))
     import importlib.metadata
     import tarfile
@@ -293,7 +311,7 @@ def main():
         if aborted:
             break
         folder=args.output/case['id']
-        protocol=coverage_protocol(case,args.diagnostic)
+        protocol=coverage_protocol(case,args.diagnostic,intensity_adapter=args.intensity_adapter)
         source_hashes={'volume.nii.gz':hashes[f'{case["dataset"]}/{case["subject"]}/volume.nii.gz'],
             'fiducials.pt':hashes[f'{case["dataset"]}/{case["subject"]}/fiducials.pt']}
         for view in case['views']:
@@ -310,7 +328,8 @@ def main():
                     cmd=[sys.executable,'-m','experiments.exp35_coverage','--roster',str(args.roster.resolve()),
                          '--hashes',str(args.hashes.resolve()),'--catalog',str(args.catalog.resolve()),
                          '--data-root',private,'--output',str(folder.resolve()),
-                         '--case-id',case['id'],'--worker',method,'--resource-gated','--gpu-index',str(args.gpu_index)]
+                         '--case-id',case['id'],'--intensity-adapter',args.intensity_adapter,
+                         '--worker',method,'--resource-gated','--gpu-index',str(args.gpu_index)]
                     if args.freeze:
                         cmd += ['--freeze',str(args.freeze.resolve())]
                     if args.diagnostic:
@@ -329,7 +348,7 @@ def main():
             aborted=f'{type(exc).__name__}: {exc}'
             write_new(args.output/'aborted.json',dict(case_id=case['id'],error=aborted,
                 remaining='not started: clean worker termination cannot be assumed'))
-    summary=summarize(args.output,cases,args.diagnostic)
+    summary=summarize(args.output,cases,args.diagnostic,intensity_adapter=args.intensity_adapter)
     if aborted or failures or summary['status']!='complete':
         raise SystemExit('Coverage run incomplete; all attempt artifacts retained')
 
