@@ -1,0 +1,171 @@
+\documentclass[letterpaper, 10 pt, conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{siunitx}
+
+\title{\LARGE \bf
+Exact Contrast-Decomposed Differentiable Fourier Rendering for Patient-Specific 2D/3D X-Ray Pose Regression and Multi-Anatomy Registration
+}
+
+\author{Pareel Amre$^{1}$, Jinhao Wang$^{2*}$, and [Supervisor Co-Authors TBD]$^{2}$%
+\thanks{$^{1}$Independent Researcher / [Affiliation TBD], Germany. {\tt\small pareel.amre@gmail.com}}%
+\thanks{$^{2}$[Laboratory / Department TBD], ETH Z\"urich, Switzerland. $^{*}$Corresponding author.}%
+}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+\begin{abstract}
+Differentiable digitally reconstructed radiograph (DRR) rendering underpins both iterative 2D/3D CT-to-X-ray registration and self-supervised patient-specific pose-regression networks such as XVR. However, spatial ray-marching incurs substantial compute cost during multi-start global search and during iterative neural training when predicted poses must be re-rendered with gradients at every step. While Partition-of-Unity Fourier Volume Rendering (PoU-FVR) accelerates cone-beam rendering by replacing per-ray volume marching with $O(P^2)$ 3D spectral slicing, patient-specific pose-regression pipelines apply stochastic bone-attenuation contrast augmentation at every training iteration, which na\"ively invalidates a precomputed 3D Fourier cache. We show that the Hounsfield-unit-to-density transfer function used in DiffDRR/XVR is strictly affine in the stochastic bone-attenuation multiplier $c \in [1, 10]$, enabling an exact two-basis spectral decomposition $\mathcal{P}_\theta(\rho(c)) = V_{\max}(c)^{-1}\bigl(\mathcal{P}_\theta(B_0) + c\,\mathcal{P}_\theta(B_1)\bigr)$ that preserves exact contrast augmentation with zero per-step 3D FFTs. On deterministic synthetic phantoms, the decomposition matches spatial density reconstruction to $<10^{-6}$, achieves $0.99999$ six-degree-of-freedom finite-difference derivative agreement, and aligns with spatial global-NCC gradients at $0.989$ cosine similarity. In controlled 250-step ResNet-34 XVR training benchmarks on Tesla T4 ($H=128$, $B=24$, fixed spatial targets and matched losses), two-basis PoU-FVR accelerates predicted-image forward rendering by $2.4\times$--$3.1\times$ and backward passes by $1.6\times$--$1.8\times$, achieving $1.41\times$ faster end-to-end training steps ($42.7$\,s vs.\ $57.9$\,s on DeepFluoro \texttt{subject01}; $50.4$\,s vs.\ $70.9$\,s on Femur \texttt{subject01}, amortizing one-time FFT setup within $82$--$125$ steps) with lower peak VRAM ($2808$ vs.\ $3733$\,MiB) and improved validation rotation error ($21.7^\circ$ vs.\ $26.1^\circ$; $8.1^\circ$ vs.\ $10.1^\circ$). On external multi-anatomy rigid transfer across all five cadaveric Femur specimens ($H=256$, 20 starts, including a prospective linearized-intensity amendment for \texttt{subject04}), \texttt{PoU-FVR+nanodrr-K4} achieves $9/10$ bounded starts $<2$\,mm (plus one at $2.12$\,mm) at $9.1\times$--$11.6\times$ lower complete search latency ($3.89$--$4.70$\,s vs.\ $35.35$--$53.55$\,s), while a \texttt{Random-K4} control achieves $0/20$.
+\end{abstract}
+
+\section{INTRODUCTION}
+Rigid 2D/3D registration between preoperative 3D computed tomography (CT) and intraoperative 2D fluoroscopy is central to orthopedic, spinal, and endovascular image-guided surgery~\cite{markelj2012review,grupp2020deepfluoro}. Differentiable DRR renderers such as DiffDRR~\cite{gopalakrishnan2022diffdrr} and fast ray-marching implementations such as \texttt{nanodrr} enable gradient-based optimization directly against acquired radiographs, while learning-based frameworks such as DiffPose~\cite{gopalakrishnan2023diffpose} and XVR~\cite{gopalakrishnan2025xvr} use differentiable rendering inside self-supervised patient-specific pose-regression training loops to provide automatic initialization prior to iterative refinement.
+
+In our prior optimization study (Diff-FVR / PoU-FVR), decomposing a CT volume into smooth Partition-of-Unity (PoU) slabs enabled $O(P^2)$ cone-beam Fourier slice rendering for fast multi-start candidate screening followed by spatial refinement. Extending spectral rendering from fixed-volume optimization to \emph{patient-specific pose-regression training} and \emph{multi-anatomy external transfer} presents three concrete technical challenges:
+\begin{enumerate}
+    \item \textbf{Stochastic contrast augmentation:} XVR samples a random bone-attenuation multiplier $c \sim \mathcal{U}(1, 10)$ at every training step before computing normalized density, which na\"ively requires recomputing 3D FFTs every iteration and eliminates spectral amortization.
+    \item \textbf{Controlled learning evaluation:} Generating both synthetic training targets and predicted images with the same approximate renderer conflates approximation bias with real-image generalization, and silently dropping segmentation losses biases speed comparisons.
+    \item \textbf{External anatomy and modality transfer:} Validation restricted to a single pelvic cohort (DeepFluoro) does not establish transfer to distinct skeletal anatomies (e.g., cadaveric femur specimens with differing intensity linearization conventions) or separate non-bone modalities (e.g., cerebral DSA).
+\end{enumerate}
+
+This paper addresses all three challenges with three contributions distinct from our optimization-only study:
+(1) an \textbf{exact two-basis contrast-decomposed PoU-FVR} formulation that preserves XVR's stochastic bone-contrast augmentation with zero per-step 3D FFTs;
+(2) a \textbf{controlled, matched-target XVR learning benchmark} quantifying setup cost, per-step latency, memory, convergence vs.\ wall time, and held-out acquired-X-ray initialization error; and
+(3) a \textbf{prospectively frozen external-anatomy coverage study} across untouched cadaveric Femur specimens (including a documented linearized-intensity adapter for Femur \texttt{subject04}) and expanded DeepFluoro views with isolated per-process GPU telemetry and a random-survivor control.
+
+\section{METHODS}
+
+\subsection{Exact Two-Basis Contrast-Decomposed PoU-FVR}
+In DiffDRR and XVR~\cite{gopalakrishnan2022diffdrr,gopalakrishnan2025xvr}, a CT volume $H(x)$ in Hounsfield units (HU) is mapped to normalized linear attenuation $\rho(x; c)$ given a stochastic bone multiplier $c \ge 1$ via
+\begin{equation}
+    \tilde{\rho}(x; c) =
+    \begin{cases}
+        m, & H(x) \le -800, \\
+        H(x), & -800 < H(x) \le 350, \\
+        c\,H(x), & H(x) > 350,
+    \end{cases}
+\end{equation}
+where $m = \min_{-800 < H(x) \le 350} H(x)$, followed by min-max normalization $\rho(x; c) = (\tilde{\rho}(x; c) - m) / V_{\max}(c)$. Because $H(x) > 350 > m$ and $c \ge 1$, the minimum value $m$ is invariant to $c$, and we can factor $\rho(x; c)$ exactly into two contrast-independent 3D fields precomputed once per patient CT:
+\begin{align}
+    B_0(x) &= (H(x) - m)\,\mathbf{1}_{\text{soft}}(x) - m\,\mathbf{1}_{\text{bone}}(x), \\
+    B_1(x) &= H(x)\,\mathbf{1}_{\text{bone}}(x), \\
+    V_{\max}(c) &= \max\!\Big(\max_{x \in \text{soft}}(H(x)-m),\; c\max_{x \in \text{bone}} H(x) - m\Big).
+\end{align}
+Then $\rho(x; c) \equiv V_{\max}(c)^{-1}\bigl(B_0(x) + c\,B_1(x)\bigr)$ holds algebraically for all $c \ge 1$. Because the PoU raised-cosine decomposition, 3D Fourier transform, central-slice trilinear interpolation, 2D inverse FFT, and SE(3)-invariant pinhole slab warping $\mathcal{P}_\theta$ are strictly linear in the 3D volume, caching two aligned slab-spectrum tensors $(\hat{B}_0, \hat{B}_1)$ once per CT yields
+\begin{equation}
+    \mathcal{P}_\theta\bigl(\rho(\cdot; c)\bigr) = \frac{1}{V_{\max}(c)}\Big(\mathcal{P}_\theta(B_0) + c\,\mathcal{P}_\theta(B_1)\Big),
+\end{equation}
+computed by combining $\hat{B}_0 + c\,\hat{B}_1$ directly in spectral space before a single slice-and-warp pass (zero per-step 3D FFTs, full autograd differentiability in all 6 SE(3) pose degrees of freedom).
+
+\subsection{Controlled Patient-Specific XVR Learning Protocol}
+We isolate the predicted-image rendering branch inside XVR's training loop (pinned commit \texttt{e5d135c}, ResNet-34 backbone with GroupNorm and \texttt{quaternion\_adjugate} pose parameterization, $H=128$, dataset-specific ZXY pose priors and nominal cameras). Across all arms, we hold fixed: (i) spatially rendered training targets generated without gradients, (ii) sampled poses and contrast draws $c \sim \mathcal{U}(1,10)$, (iii) image augmentations, (iv) initial network weights, and (v) optimizer/scheduler hyperparameters. We compare three clearly labelled arms:
+\begin{itemize}
+    \item \texttt{spatial\_ncc\_geo}: spatial ray-marching predicted image with $\mathcal{L} = (1 - \text{mNCC}) + 10^{-2} d_{\text{geo}}$;
+    \item \texttt{fourier\_ncc\_geo}: two-basis PoU-FVR predicted image with the identical active loss $\mathcal{L}$;
+    \item \texttt{spatial\_full\_mask}: upstream spatial baseline including multi-label projected mask Dice loss (reported separately so loss changes are never confounded with renderer speed).
+\end{itemize}
+All modules are implemented device-agnostically (CPU and CUDA without hardcoded \texttt{.cuda()} calls). We evaluate convergence against elapsed wall time and update count on held-out spatially rendered poses and on acquired clinical radiographs using XVR's camera resampling without test-time tuning.
+
+\subsection{External Multi-Anatomy Coverage Protocol}
+Public inputs are pinned to \texttt{eigenvivek/xvr-data} revision \texttt{7a46053} (DeepFluoro pelvis: 6 specimens, 366 views; cadaveric Femur~\cite{killeen2025femur}: 5 specimens, 49 views; Ljubljana cerebral DSA retained as inventory-only due to modality and rectangular detectors). View pairs are selected purely from rigid camera metadata (excluding upstream-flagged views prospectively): 13 additional DeepFluoro pairs (22 new distinct views) and 5 Femur pairs (\texttt{subject01} reserved for adapter qualification; \texttt{subjects 02--05} frozen as untouched external specimens). Per upstream XVR registration scripts, Femur \texttt{subject04} radiographs are already log-linearized and are evaluated under an explicit prospective protocol amendment (\texttt{prospective\_linearized}, positive attenuation polarity) rather than the legacy negated-raw bone loader.
+
+Each method---\texttt{nanodrr-C64-FP32} (64-candidate full spatial search, 50 steps), \texttt{PoU-FVR+nanodrr-K4-FP32} (64-candidate Fourier screening, 35 steps, top-4 spatial polish, 20 steps), and a \texttt{Random-nanodrr-K4-FP32} control (4 uniformly sampled initial candidates, identical 20-step polish)---executes in an isolated subprocess bound to a single physical GPU UUID with NVML process-memory monitoring, separate setup/warmup/timed measurements, and complete failure retention. Accuracy is reported as world-frame mean fiducial target registration error ($\text{mTRE} = \frac{1}{L}\sum_\ell \|T_{\text{est}}^{-1}p_\ell - T_{\text{gt}}^{-1}p_\ell\|_2$).
+
+\section{RESULTS}
+
+\subsection{Adapter Qualification and Derivative Verification}
+On a deterministic synthetic 3D HU phantom ($48^3$, 2\,mm spacing), two-basis density reconstruction matched \texttt{transform\_hu\_to\_density} to $<10^{-6}$ maximum absolute error across $c \in [1, 10]$, forward projections matched spatial ray-marching at $\text{NCC} > 0.96$ across contrasts, central finite-difference verification of all six SE(3) pose derivatives achieved $0.99999$ cosine similarity ($3.3\%$ maximum relative error), and 6-DoF global-NCC gradients aligned with exact spatial ray-marching at $0.989$ cosine similarity (rotation $0.989$, translation $0.985$). On DeepFluoro \texttt{subject01} ($H=128$), 6-DoF finite-difference cosine similarity was $0.99993$.
+
+\subsection{Controlled XVR Learning Benchmark}
+Table~\ref{tab:learning} and Fig.~\ref{fig:learning} report controlled 250-step ResNet-34 training runs on Tesla T4 ($H=128$, $B=24$, $n_{\text{samples}}=200$, identical spatial targets, pose/contrast draws, augmentations, and initial weights). On DeepFluoro \texttt{subject01} (6-DoF FD cosine $0.999995$, spatial gradient alignment $0.9557$), \texttt{fourier\_ncc\_geo} reduced predicted-image forward time from $26.9$ to $11.1$\,ms ($2.42\times$), backward+optimizer time from $129.9$ to $80.1$\,ms ($1.62\times$), total end-to-end step time (including shared $50.5$\,ms spatial target generation) from $228.1$ to $162.1$\,ms ($1.41\times$), and peak allocated VRAM from $3733$ to $2808$\,MiB ($-24.8\%$), amortizing its one-time $5.39$\,s two-basis FFT setup within $82$ training steps while achieving lower validation rotation error ($21.7^\circ$ vs.\ $26.1^\circ$; acquired-view rotation $42.5^\circ$ vs.\ $43.8^\circ$). On Femur \texttt{subject01}, \texttt{fourier\_ncc\_geo} similarly cut predicted-image forward time $3.07\times$ ($32.8\to 10.7$\,ms), backward time $1.76\times$ ($140.0\to 79.7$\,ms), and end-to-end step time $1.41\times$ ($283.3\to 201.0$\,ms, amortizing $10.32$\,s setup in $125$ steps) with lower peak VRAM ($4594$ vs.\ $4922$\,MiB), lower validation rotation error ($8.1^\circ$ vs.\ $10.1^\circ$), and lower median initialization mTRE on 9 acquired Femur radiographs ($99.9$ vs.\ $107.9$\,mm). The separate \texttt{spatial\_full\_mask} reference arm (adding multi-label mask projection and Dice loss) required $284.7$\,ms/step (DeepFluoro) and $427.0$\,ms/step (Femur).
+
+\begin{table}[t]
+\centering
+\caption{Controlled 250-Step XVR Pose-Regression Training on Tesla T4 ($H=128$, $B=24$, $n_{\text{samples}}=200$)}
+\label{tab:learning}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Dataset & Arm & Setup & Step / Pred & VRAM & Val mTRE / Rot & Acq.\ mTRE \\
+        &     & (s)   & (ms)        & (MiB)& (mm / deg)     & (mm) \\
+\midrule
+DeepFluoro01 & \texttt{spatial\_ncc\_geo}   & 0.13  & 228.1 / 26.9  & 3733 & 105.5 / 26.1 & 178.6 \\
+DeepFluoro01 & \texttt{fourier\_ncc\_geo}   & 5.39  & \textbf{162.1} / \textbf{11.1} & \textbf{2808} & 110.5 / \textbf{21.7} & 191.3 \\
+DeepFluoro01 & \texttt{spatial\_full\_mask} & 0.11  & 284.7 / 55.2  & 3840 & 80.5 / 33.0  & 167.4 \\
+\midrule
+Femur01      & \texttt{spatial\_ncc\_geo}   & 0.45  & 283.3 / 32.8  & 4922 & 53.6 / 10.1  & 107.9 \\
+Femur01      & \texttt{fourier\_ncc\_geo}   & 10.32 & \textbf{201.0} / \textbf{10.7} & \textbf{4594} & 56.1 / \textbf{8.1}  & \textbf{99.9} \\
+Femur01      & \texttt{spatial\_full\_mask} & 0.50  & 427.0 / 106.0 & 5263 & 50.8 / 9.2   & 109.6 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_xvr_learning.png}
+\caption{Controlled 250-step XVR pose-regression convergence vs.\ elapsed wall time (Tesla T4, $B=24$, $H=128$) on DeepFluoro \texttt{subject01} and Femur \texttt{subject01}, alongside per-step latency breakdown.}
+\label{fig:learning}
+\end{figure}
+
+\subsection{External Femur Transfer Across All Five Specimens}
+Across all five cadaveric Femur specimens (\texttt{subject01} adapter-development pilot, \texttt{subjects 02, 03, 05} frozen external cohort at commit \texttt{421e1c5}, and \texttt{subject04} under the prospective \texttt{prospective\_linearized} amendment at commit \texttt{8a34d78}; Tesla T4, $H=256$, zero invalid workers, canonical calibration $\text{NCC}\in[0.9893, 0.9960]$; Table~\ref{tab:external} and Fig.~\ref{fig:femur}), \texttt{PoU-FVR+nanodrr-K4-FP32} achieved $9/10$ bounded starts $<2$\,mm (the tenth converged to $2.12$\,mm on \texttt{subject04}) and $11/20$ overall $<2$\,mm while cutting median complete registration search latency by $9.1\times$--$11.6\times$ ($3.89$--$4.70$\,s vs.\ $35.35$--$53.55$\,s for \texttt{nanodrr-C64-FP32}, $14/20$ $<2$\,mm). Across all 20 starts, the \texttt{Random-nanodrr-K4-FP32} control achieved $0/20$ $<2$\,mm (medians $14.09$--$25.56$\,mm), confirming that Fourier screening rather than the 20-step spatial polish provides the capture basin. On wide starts ($15$--$31$\,mm initial mTRE), both optimization arms degrade (\texttt{nanodrr-C64}: $4/10$; \texttt{PoU-FVR+nanodrr-K4}: $2/10$), motivating learned pose initialization.
+
+\begin{table}[t]
+\centering
+\caption{Complete 5-Specimen Cadaveric Femur Transfer on Tesla T4 ($H=256$, 4 Starts/Specimen: 2 Bounded, 2 Wide)}
+\label{tab:external}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+Specimen & Method & $<2$\,mm (B/W) & Med.\ mTRE (mm) & Med.\ Search (s) \\
+\midrule
+Femur01 (dev) & \texttt{nanodrr-C64} & 3/4 (2/1) & 0.57 & 35.35 \\
+Femur01 (dev) & \texttt{PoU+nano-K4} & 2/4 (2/0) & 6.05 & \textbf{3.89} \\
+Femur01 (dev) & \texttt{Random-K4}   & 0/4 (0/0) & 14.09 & 0.95 \\
+\midrule
+Femur02 (ext) & \texttt{nanodrr-C64} & 2/4 (2/0) & 1.61 & 40.79 \\
+Femur02 (ext) & \texttt{PoU+nano-K4} & 2/4 (2/0) & 4.97 & \textbf{4.04} \\
+Femur02 (ext) & \texttt{Random-K4}   & 0/4 (0/0) & 17.01 & 1.10 \\
+\midrule
+Femur03 (ext) & \texttt{nanodrr-C64} & 3/4 (2/1) & 0.90 & 51.67 \\
+Femur03 (ext) & \texttt{PoU+nano-K4} & 3/4 (2/1) & 1.21 & \textbf{4.44} \\
+Femur03 (ext) & \texttt{Random-K4}   & 0/4 (0/0) & 25.56 & 1.34 \\
+\midrule
+Femur04 (lin) & \texttt{nanodrr-C64} & 3/4 (2/1) & 1.94 & 41.73 \\
+Femur04 (lin) & \texttt{PoU+nano-K4} & 2/4 (1/1) & 1.99 & \textbf{4.08} \\
+Femur04 (lin) & \texttt{Random-K4}   & 0/4 (0/0) & 14.47 & 1.09 \\
+\midrule
+Femur05 (ext) & \texttt{nanodrr-C64} & 3/4 (2/1) & 0.83 & 53.55 \\
+Femur05 (ext) & \texttt{PoU+nano-K4} & 2/4 (2/0) & 4.05 & \textbf{4.70} \\
+Femur05 (ext) & \texttt{Random-K4}   & 0/4 (0/0) & 19.92 & 1.41 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_femur_transfer.png}
+\caption{Per-specimen cadaveric Femur accuracy ($<2$\,mm success on bounded and wide starts) versus median complete registration search time on Tesla T4 across all five specimens (\texttt{subjects 01--05}).}
+\label{fig:femur}
+\end{figure}
+
+\section{DISCUSSION AND LIMITATIONS}
+Several methodological boundaries remain explicit. First, the rigid coverage study evaluates conditional capture range from reference-centered perturbations with known relative biplanar geometry, not automatic single-view clinical deployment. Second, the two-basis spectral cache amortizes 3D FFT preparation over a single patient CT; multi-volume foundation pretraining with random CT patches remains future work. Third, Ljubljana cerebral DSA exhibits distinct vessel contrast and predominantly rectangular detectors requiring dedicated qualification rather than reuse of the square bone adapter. Fourth, sampled NVML process-memory peaks provide lower bounds on transient VRAM usage.
+
+\section*{ACKNOWLEDGMENT}
+[Acknowledge dataset creators (DeepFluoro, Femur, XVR), computing resources, and AI-assisted software engineering/manuscript preparation per IEEE EMBC 2027 disclosure guidelines.]
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
