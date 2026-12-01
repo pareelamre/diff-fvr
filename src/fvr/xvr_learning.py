@@ -240,27 +240,28 @@ class ContrastDecomposedPoUFVR(nn.Module):
         """Build two-basis PoU-FVR directly from a DiffDRR Subject's HU volume."""
         vol_hu = subject.volume.data.squeeze(0).float()
         b0, b1, stats = decompose_hu_density_bases(vol_hu)
-        b0_world = b0.flip(0, 1)
-        b1_world = b1.flip(0, 1)
-        nx, ny, nz = b0_world.shape
         aff = subject.density.affine
-        sx, sy, sz = abs(float(aff[0, 0])), abs(float(aff[1, 1])), abs(float(aff[2, 2]))
-        origin = (
-            -(nx - 1) * sx + float(aff[0, 3]),
-            -(ny - 1) * sy + float(aff[1, 3]),
-            float(aff[2, 3]),
+        flip_dims = [i for i in range(3) if float(aff[i, i]) < 0]
+        b0_world = b0.flip(flip_dims) if flip_dims else b0
+        b1_world = b1.flip(flip_dims) if flip_dims else b1
+        shape = b0_world.shape
+        sp = tuple(abs(float(aff[i, i])) for i in range(3))
+        origin = tuple(
+            (-(shape[i] - 1) * sp[i] + float(aff[i, 3])) if float(aff[i, i]) < 0 else float(aff[i, 3])
+            for i in range(3)
         )
         return cls(
             b0_world,
             b1_world,
             stats,
-            vox_mm=(sx, sy, sz),
+            vox_mm=sp,
             origin_world_mm=origin,
             axis_signs=(1.0, 1.0, 1.0),
             grid_blocks=grid_blocks,
             block_res=block_res,
             pad_mult=pad_mult,
             overlap=overlap,
+            energy_thresh=1e-4,
             dtype=dtype,
             use_triton=use_triton,
         )

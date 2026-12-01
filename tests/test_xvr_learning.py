@@ -183,6 +183,46 @@ class TestXVRLearningAdapter(unittest.TestCase):
         self.assertIsNotNone(head[-1].weight.grad)
         self.assertTrue(torch.isfinite(head[-1].weight.grad).all())
 
+    def test_sign_aware_affine_and_rectangular_detector(self):
+        """Verify LAS-style positive-Y affine (like Ljubljana 3D-RA) and rectangular (H, W) detector parity."""
+        from src.fvr.cone_beam_fvr import PerspectiveSlabFVR
+
+        nz, ny, nx = 32, 32, 32
+        hu = torch.full((nz, ny, nx), -1000.0, dtype=torch.float32)
+        hu[8:24, 10:22, 12:20] = 50.0
+        hu[10:20, 14:24, 14:19] = 900.0  # asymmetric off-center vessel/bone block
+        spacing = 2.0
+        # Mixed affine signs: [-spacing, +spacing, +spacing] like Ljubljana
+        affine = np.diag([-spacing, +spacing, +spacing, 1.0]).astype(np.float64)
+        affine[:3, 3] = [spacing * (nx - 1) / 2.0, -spacing * (ny - 1) / 2.0, -spacing * (nz - 1) / 2.0]
+        density = transform_hu_to_density(hu, 1.0)
+        subj = tio.Subject(
+            volume=tio.ScalarImage(tensor=hu.unsqueeze(0), affine=affine),
+            density=tio.ScalarImage(tensor=density.unsqueeze(0), affine=affine),
+            mask=None,
+        )
+        subj.reorient = torch.tensor(
+            [[1.0, 0.0, 0.0, 0.0], [0.0, 0.0, -1.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0]],
+            dtype=torch.float32,
+        )
+        H, W = 36, 48  # rectangular detector
+        drr = DRR(subj, sdd=1200.0, height=H, width=W, delx=4.0, dely=4.0, x0=10.0, y0=-4.0, reverse_x_axis=False)
+        pou = PerspectiveSlabFVR.from_diffdrr_subject(subj, grid_blocks=(2, 2, 2), block_res=32, use_triton=False)
+        lat = pou.cache_diffdrr_geometry(drr, (H, W))
+        pose = convert(
+            torch.tensor([[math.radians(10.0), math.radians(-5.0), math.radians(3.0)]]),
+            torch.tensor([[10.0, 720.0, -5.0]]),
+            parameterization="euler_angles",
+            convention="ZXY",
+        )
+        with torch.no_grad():
+            im_drr = drr(pose)
+            im_pou = pou._forward_from_lattice(pose.matrix, lat)
+        self.assertEqual(tuple(im_pou.shape), (1, 1, H, W))
+        a, b = im_drr.flatten() - im_drr.mean(), im_pou.flatten() - im_pou.mean()
+        ncc = float((a * b).sum() / (a.norm() * b.norm() + 1e-8))
+        self.assertGreater(ncc, 0.94, f"Rectangular LAS-affine parity failed: NCC={ncc}")
+
 
 if __name__ == "__main__":
     unittest.main()

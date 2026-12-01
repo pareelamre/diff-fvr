@@ -74,6 +74,18 @@ PROFILES: Dict[str, Dict[str, object]] = {
         "sdd": 1150.0, "height": 128, "delx": 2.31796875,
         "crop": 20,
     },
+    "ljubljana": {
+        "alphamin": -45.0, "alphamax": 105.0,
+        "betamin": -5.0, "betamax": 5.0,
+        "gammamin": -5.0, "gammamax": 5.0,
+        "txmin": -25.0, "txmax": 25.0,
+        "tymin": 700.0, "tymax": 800.0,
+        "tzmin": -25.0, "tzmax": 25.0,
+        "sdd": 1250.0, "height": 128, "delx": 2.31,
+        "crop": 0,
+        "subtract_background": True,
+        "flip_x0": True,
+    },
 }
 
 
@@ -241,17 +253,21 @@ def evaluate_acquired_views(
             img = center_crop(img, (h0 - crop, w0 - crop))
         # Log-linearize transmitted X-ray matching XVR io/xray.py
         img = (img - img.min()) / (img.max() - img.min() + 1e-6)
+        if profile.get("subtract_background"):
+            bg = img.flatten().mode().values.item()
+            img = torch.clamp(img - bg, -1.0, 0.0) + 1.0
         img = img + 1.0
         img = img.max().log() - img.log()
         # Resample to model nominal intrinsics matching XVR model/inference.py
         _, _, h_cur, w_cur = img.shape
         subsample = min(h_cur, w_cur) / float(profile["height"])
         new_delx = float(profile["delx"]) / subsample
+        x0_val = -float(intr["x0"]) if profile.get("flip_x0") else float(intr["x0"])
         img_res = resample(
             img,
             float(intr["sdd"]),
             float(intr["delx"]),
-            float(intr["x0"]),
+            x0_val,
             float(intr["y0"]),
             float(profile["sdd"]),
             new_delx,
@@ -475,7 +491,7 @@ def run_arm(
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--dataset", choices=("deepfluoro", "femur"), default="deepfluoro")
+    p.add_argument("--dataset", choices=("deepfluoro", "femur", "ljubljana"), default="deepfluoro")
     p.add_argument("--subject", default="subject01")
     p.add_argument("--data-root", type=Path, required=True)
     p.add_argument("--mask-path", type=Path)

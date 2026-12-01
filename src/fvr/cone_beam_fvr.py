@@ -395,27 +395,28 @@ class PerspectiveSlabFVR(nn.Module):
             dtype,
         )
         vol_raw = subject.density.data.squeeze(0).float()
-        vol_world = vol_raw.flip(0, 1)  # align (+x, +y, +z) in RAS order
-        nx, ny, nz = vol_world.shape
         aff = subject.density.affine
+        flip_dims = [i for i in range(3) if float(aff[i, i]) < 0]
+        vol_world = vol_raw.flip(flip_dims) if flip_dims else vol_raw
+        shape = vol_world.shape
         sx = abs(float(aff[0, 0]))
         sy = abs(float(aff[1, 1]))
         sz = abs(float(aff[2, 2]))
-        origin = (
-            -(nx - 1) * sx + float(aff[0, 3]),
-            -(ny - 1) * sy + float(aff[1, 3]),
-            float(aff[2, 3]),
+        sp = (sx, sy, sz)
+        origin = tuple(
+            (-(shape[i] - 1) * sp[i] + float(aff[i, 3])) if float(aff[i, i]) < 0 else float(aff[i, 3])
+            for i in range(3)
         )
         return cls(
             vol_world,
-            vox_mm=(sx, sy, sz),
+            vox_mm=sp,
             origin_world_mm=origin,
             axis_signs=(1.0, 1.0, 1.0),
             grid_blocks=gb,
             block_res=br,
             pad_mult=pad_mult,
             overlap=overlap,
-            energy_thresh=1e-3,
+            energy_thresh=kwargs.pop("energy_thresh", 1e-3),
             dtype=dt,
             **kwargs,
         )
@@ -632,14 +633,21 @@ class PerspectiveSlabFVR(nn.Module):
         ).squeeze(0)
 
     def cache_diffdrr_geometry(
-        self, drr_mod, out_res: int
+        self, drr_mod, out_res: Optional[Union[int, Tuple[int, int]]] = None
     ) -> Tuple[torch.Tensor, ...]:
         """Cache camera-frame detector lattice & SE(3)-invariant ray coefficients once per DiffDRR config."""
         det = drr_mod.detector
+        if out_res is None:
+            out_h, out_w = int(det.height), int(det.width)
+        elif isinstance(out_res, (tuple, list)):
+            out_h, out_w = int(out_res[0]), int(out_res[1])
+        else:
+            out_h = out_w = int(out_res)
         device = self.centers.device
         key = (
             float(det.sdd),
-            int(out_res),
+            out_h,
+            out_w,
             int(det.height),
             int(det.width),
             float(det.delx),
@@ -659,7 +667,7 @@ class PerspectiveSlabFVR(nn.Module):
         with torch.no_grad():
             src0, trg0 = det(ident, calibration=None)
             src0 = src0.squeeze(0).squeeze(0).to(device=device, dtype=torch.float32)
-            trg0 = trg0.squeeze(0).view(out_res, out_res, 3).to(device=device, dtype=torch.float32)
+            trg0 = trg0.squeeze(0).view(out_h, out_w, 3).to(device=device, dtype=torch.float32)
             u0, v0, n0 = self._extract_detector_basis(src0.unsqueeze(0), trg0.unsqueeze(0))
             u0s, v0s, n0s = u0.squeeze(0), v0.squeeze(0), n0.squeeze(0)
             ray_cache = self._make_ray_cache(src0, trg0, u0s, v0s, n0s)
