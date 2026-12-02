@@ -22,8 +22,10 @@ The active *Array* manuscript `ARRAY-D-26-08644` concerns optimization-based PoU
 | Synthetic spine CT (VerSe) | Included (`verse-independent-results.json`) | Excluded | **Disjoint** |
 | Cadaveric Femur (`n=5`) | Absent | `01` dev, `02/03/05` frozen, `04` amended (`transfer.json`) | **New to EMBC** |
 | Ljubljana cerebral DSA (`n=10` + `subject01` smoke) | Absent | Exploratory `n=10` + `n=1` repaired smoke (`transfer.json`, `dfviews.json`) | **New to EMBC** |
-| DeepFluoro pelvic specimens (`subject01..06`) | Wide-baseline J34 pairs: `003+017`, `079+098`, `010+016`, `012+036`, `004+024`, `007+011` | Intermediate-baseline `DFVR-COVERAGE-1` pairs: `009-069`, `089-097`, `016-017`, `016-020`, `014-041`, `007-008` | **Same 6 exposed specimens**; **0/6 pairs shared**; **2 single views shared** (`subject03/016`, `subject06/007`). Must be labeled as exposed anatomies and disclosed. |
-| Figures & tables | J34 figures (`outputs/array_submission_documents/`) | Newly generated `fig_transfer_coverage.png`, `fig_native_controls.png`, Tables I–II | **Zero reused figures or tables** |
+| DeepFluoro pelvic specimens (`subject01..06`), all used for development in *Array* | Wide-baseline J34 pairs: `003+017`, `079+098`, `010+016`, `012+036`, `004+024`, `007+011` | Intermediate-baseline `DFVR-COVERAGE-1` pairs: `009-069`, `089-097`, `016-017`, `016-020`, `014-041`, `007-008` | **Same 6 exposed specimens**; **0/6 pairs shared**; **2 single views shared** (`subject03/016`, `subject06/007`). Must be labeled as exposed anatomies and disclosed. |
+| Figures & tables | J34 figures (`outputs/array_submission_documents/`), including the DeepFluoro-panel method overview reproduced with permission | New `figures/fig1_method_overview.pdf` (synthetic phantom only), `fig2_transfer.pdf`, `fig3_qualification.pdf`, Table I (2 Dec 2026 rewrite) | **Zero reused figures or tables**; the EMBC overview deliberately shows no DeepFluoro pixels |
+| Gradient-alignment ablation (`exp41`) | Absent | Slab-count/resolution ablation of the failed gate plus spatial-vs-spatial noise floor (complete 2 Dec 2026; Table II) | **New to EMBC** |
+| Repaired Ljubljana cohort | Absent | `DFVR-LJ-REPAIRED-COHORT-1`, frozen 2 Dec 2026 (`docs/plans/2026-12-02-ljubljana-repaired-cohort-freeze.json`), running on Colab T4 | **New to EMBC**; replaces the exploratory batch once complete |
 
 ## Evidence roles and excluded drafts
 

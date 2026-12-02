@@ -1,0 +1,116 @@
+{
+  "schema": "DFVR-GRADIENT-ABLATION-1-EVIDENCE",
+  "devices": {
+    "deepfluoro": "cpu",
+    "femur": "cpu"
+  },
+  "file_sha256": {
+    "outputs\\gradient-ablation-20261202\\ga-cpu1\\deepfluoro.json": "d5a8586ec93088ab80931207b7ef86ccd3c43d277e4bdf35e05f8cbb0ea62ba6",
+    "outputs\\gradient-ablation-20261202\\ga-cpu1\\femur-a.json": "47330646267c30fe36d59c6d942aff9b551858e4d3327a730666e6393a7f48f9"
+  },
+  "summary": {
+    "deepfluoro": {
+      "4^3@64": {
+        "qualified": false,
+        "n": 9,
+        "median_rotation_cosine": 0.5248558989062285,
+        "median_translation_cosine": 0.9090347147536967,
+        "both_positive_fraction": 0.4444444444444444,
+        "self_fd_pass": 2,
+        "median_image_ncc": 0.984957754611969
+      },
+      "8^3@32": {
+        "qualified": false,
+        "n": 9,
+        "median_rotation_cosine": 0.6970720212748424,
+        "median_translation_cosine": 0.9266279812727116,
+        "both_positive_fraction": 0.8888888888888888,
+        "self_fd_pass": 3,
+        "median_image_ncc": 0.9914464354515076
+      },
+      "2^3@128": {
+        "qualified": false,
+        "n": 9,
+        "median_rotation_cosine": 0.6382990631931074,
+        "median_translation_cosine": 0.9051323047335315,
+        "both_positive_fraction": 0.5555555555555556,
+        "self_fd_pass": 3,
+        "median_image_ncc": 0.9829597473144531
+      },
+      "4^3@32": {
+        "qualified": false,
+        "n": 9,
+        "median_rotation_cosine": 0.2554301922431043,
+        "median_translation_cosine": 0.8590221039638894,
+        "both_positive_fraction": 0.4444444444444444,
+        "self_fd_pass": 2,
+        "median_image_ncc": 0.9806778430938721
+      },
+      "2^3@64": {
+        "qualified": false,
+        "n": 9,
+        "median_rotation_cosine": 0.7588527332152455,
+        "median_translation_cosine": 0.8082590619235452,
+        "both_positive_fraction": 0.5555555555555556,
+        "self_fd_pass": 0,
+        "median_image_ncc": 0.9718517065048218
+      },
+      "spatial_trilinear_250_vs_500": {
+        "qualified": false,
+        "n": 9,
+        "median_rotation_cosine": 0.4245907191214752,
+        "median_translation_cosine": 0.5684866948156884,
+        "both_positive_fraction": 0.7777777777777778,
+        "self_fd_pass": 1,
+        "median_image_ncc": 0.9989215135574341
+      }
+    },
+    "femur": {
+      "4^3@64": {
+        "qualified": false,
+        "n": 9,
+        "median_rotation_cosine": 0.5080333846022743,
+        "median_translation_cosine": 0.8000786003842225,
+        "both_positive_fraction": 0.6666666666666666,
+        "self_fd_pass": 2,
+        "median_image_ncc": 0.9671620726585388
+      },
+      "8^3@32": {
+        "qualified": false,
+        "n": 9,
+        "median_rotation_cosine": 0.3544411462515434,
+        "median_translation_cosine": 0.8113836179241674,
+        "both_positive_fraction": 0.6666666666666666,
+        "self_fd_pass": 0,
+        "median_image_ncc": 0.9792299866676331
+      },
+      "4^3@32": {
+        "qualified": false,
+        "n": 9,
+        "median_rotation_cosine": 0.2222909106304963,
+        "median_translation_cosine": -0.6654334084646102,
+        "both_positive_fraction": 0.4444444444444444,
+        "self_fd_pass": 2,
+        "median_image_ncc": 0.9183011054992676
+      },
+      "2^3@64": {
+        "qualified": false,
+        "n": 9,
+        "median_rotation_cosine": 0.46265483620020814,
+        "median_translation_cosine": -0.4902135617823329,
+        "both_positive_fraction": 0.3333333333333333,
+        "self_fd_pass": 4,
+        "median_image_ncc": 0.9063866138458252
+      },
+      "spatial_trilinear_250_vs_500": {
+        "qualified": false,
+        "n": 9,
+        "median_rotation_cosine": 0.842913990134495,
+        "median_translation_cosine": 0.9140565814061491,
+        "both_positive_fraction": 0.8888888888888888,
+        "self_fd_pass": 0,
+        "median_image_ncc": 0.9918220639228821
+      }
+    }
+  }
+}

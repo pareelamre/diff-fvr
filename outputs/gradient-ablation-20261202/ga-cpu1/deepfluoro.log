@@ -1,0 +1,60 @@
+[deepfluoro] 4^3@64 pose0 c=1 rot=-0.711 trans=+0.394 ncc=0.9954 fd=False
+[deepfluoro] 4^3@64 pose0 c=5 rot=+0.711 trans=+0.930 ncc=0.9793 fd=False
+[deepfluoro] 4^3@64 pose0 c=10 rot=+0.657 trans=+0.909 ncc=0.9659 fd=False
+[deepfluoro] 4^3@64 pose1 c=1 rot=+0.723 trans=-0.059 ncc=0.9881 fd=True
+[deepfluoro] 4^3@64 pose1 c=5 rot=-0.433 trans=+0.932 ncc=0.9850 fd=False
+[deepfluoro] 4^3@64 pose1 c=10 rot=-0.610 trans=+0.883 ncc=0.9818 fd=False
+[deepfluoro] 4^3@64 pose2 c=1 rot=+0.962 trans=+0.955 ncc=0.9989 fd=True
+[deepfluoro] 4^3@64 pose2 c=5 rot=+0.525 trans=+0.963 ncc=0.9923 fd=False
+[deepfluoro] 4^3@64 pose2 c=10 rot=-0.027 trans=-0.455 ncc=0.9821 fd=False
+[deepfluoro] 8^3@32 pose0 c=1 rot=+0.363 trans=+0.963 ncc=0.9984 fd=False
+[deepfluoro] 8^3@32 pose0 c=5 rot=+0.685 trans=+0.934 ncc=0.9914 fd=False
+[deepfluoro] 8^3@32 pose0 c=10 rot=+0.697 trans=+0.927 ncc=0.9860 fd=True
+[deepfluoro] 8^3@32 pose1 c=1 rot=+0.626 trans=-0.036 ncc=0.9896 fd=False
+[deepfluoro] 8^3@32 pose1 c=5 rot=+0.936 trans=+0.919 ncc=0.9885 fd=True
+[deepfluoro] 8^3@32 pose1 c=10 rot=+0.938 trans=+0.950 ncc=0.9871 fd=True
+[deepfluoro] 8^3@32 pose2 c=1 rot=+0.974 trans=+0.985 ncc=0.9996 fd=False
+[deepfluoro] 8^3@32 pose2 c=5 rot=+0.828 trans=+0.898 ncc=0.9971 fd=False
+[deepfluoro] 8^3@32 pose2 c=10 rot=+0.558 trans=+0.765 ncc=0.9932 fd=False
+[deepfluoro] 2^3@128 pose0 c=1 rot=-0.132 trans=+0.944 ncc=0.9882 fd=False
+[deepfluoro] 2^3@128 pose0 c=5 rot=+0.860 trans=+0.934 ncc=0.9627 fd=True
+[deepfluoro] 2^3@128 pose0 c=10 rot=+0.828 trans=+0.933 ncc=0.9408 fd=True
+[deepfluoro] 2^3@128 pose1 c=1 rot=-0.793 trans=+0.071 ncc=0.9920 fd=False
+[deepfluoro] 2^3@128 pose1 c=5 rot=+0.898 trans=+0.905 ncc=0.9830 fd=False
+[deepfluoro] 2^3@128 pose1 c=10 rot=+0.955 trans=+0.930 ncc=0.9766 fd=True
+[deepfluoro] 2^3@128 pose2 c=1 rot=+0.638 trans=+0.284 ncc=0.9968 fd=False
+[deepfluoro] 2^3@128 pose2 c=5 rot=-0.779 trans=-0.123 ncc=0.9844 fd=False
+[deepfluoro] 2^3@128 pose2 c=10 rot=-0.996 trans=+0.406 ncc=0.9644 fd=False
+[deepfluoro] 4^3@32 pose0 c=1 rot=+0.395 trans=-0.009 ncc=0.9934 fd=False
+[deepfluoro] 4^3@32 pose0 c=5 rot=+0.896 trans=+0.885 ncc=0.9721 fd=False
+[deepfluoro] 4^3@32 pose0 c=10 rot=+0.985 trans=+0.859 ncc=0.9541 fd=False
+[deepfluoro] 4^3@32 pose1 c=1 rot=-0.957 trans=-0.068 ncc=0.9848 fd=True
+[deepfluoro] 4^3@32 pose1 c=5 rot=+0.255 trans=+0.944 ncc=0.9719 fd=False
+[deepfluoro] 4^3@32 pose1 c=10 rot=-0.216 trans=+0.984 ncc=0.9628 fd=True
+[deepfluoro] 4^3@32 pose2 c=1 rot=+0.681 trans=+0.910 ncc=0.9986 fd=False
+[deepfluoro] 4^3@32 pose2 c=5 rot=-0.706 trans=+0.290 ncc=0.9915 fd=False
+[deepfluoro] 4^3@32 pose2 c=10 rot=-0.972 trans=+0.462 ncc=0.9807 fd=False
+[deepfluoro] 2^3@64 pose0 c=1 rot=-0.482 trans=+0.255 ncc=0.9873 fd=False
+[deepfluoro] 2^3@64 pose0 c=5 rot=+0.969 trans=+0.808 ncc=0.9608 fd=False
+[deepfluoro] 2^3@64 pose0 c=10 rot=+0.987 trans=+0.868 ncc=0.9378 fd=False
+[deepfluoro] 2^3@64 pose1 c=1 rot=+0.921 trans=+0.016 ncc=0.9899 fd=False
+[deepfluoro] 2^3@64 pose1 c=5 rot=+0.759 trans=+0.982 ncc=0.9719 fd=False
+[deepfluoro] 2^3@64 pose1 c=10 rot=+0.818 trans=+0.991 ncc=0.9598 fd=False
+[deepfluoro] 2^3@64 pose2 c=1 rot=-0.196 trans=+0.627 ncc=0.9967 fd=False
+[deepfluoro] 2^3@64 pose2 c=5 rot=-0.754 trans=+0.997 ncc=0.9859 fd=False
+[deepfluoro] 2^3@64 pose2 c=10 rot=-0.611 trans=+0.673 ncc=0.9682 fd=False
+[deepfluoro] spatial@250 pose0 c=1 rot=+0.227 trans=+0.881 ncc=0.9996 fd=False
+[deepfluoro] spatial@250 pose0 c=5 rot=+0.236 trans=+0.949 ncc=0.9980 fd=False
+[deepfluoro] spatial@250 pose0 c=10 rot=+0.053 trans=+0.983 ncc=0.9966 fd=False
+[deepfluoro] spatial@250 pose1 c=1 rot=-0.000 trans=-0.892 ncc=0.9989 fd=True
+[deepfluoro] spatial@250 pose1 c=5 rot=+0.514 trans=+0.494 ncc=0.9973 fd=False
+[deepfluoro] spatial@250 pose1 c=10 rot=+0.629 trans=+0.568 ncc=0.9959 fd=False
+[deepfluoro] spatial@250 pose2 c=1 rot=+1.000 trans=+0.833 ncc=1.0000 fd=False
+[deepfluoro] spatial@250 pose2 c=5 rot=+0.817 trans=+0.340 ncc=0.9996 fd=False
+[deepfluoro] spatial@250 pose2 c=10 rot=+0.425 trans=-0.377 ncc=0.9990 fd=False
+SUMMARY deepfluoro 4^3@64 {"qualified": false, "n": 9, "median_rotation_cosine": 0.5248558989062285, "median_translation_cosine": 0.9090347147536967, "both_positive_fraction": 0.4444444444444444, "self_fd_pass": 2, "median_image_ncc": 0.984957754611969}
+SUMMARY deepfluoro 8^3@32 {"qualified": false, "n": 9, "median_rotation_cosine": 0.6970720212748424, "median_translation_cosine": 0.9266279812727116, "both_positive_fraction": 0.8888888888888888, "self_fd_pass": 3, "median_image_ncc": 0.9914464354515076}
+SUMMARY deepfluoro 2^3@128 {"qualified": false, "n": 9, "median_rotation_cosine": 0.6382990631931074, "median_translation_cosine": 0.9051323047335315, "both_positive_fraction": 0.5555555555555556, "self_fd_pass": 3, "median_image_ncc": 0.9829597473144531}
+SUMMARY deepfluoro 4^3@32 {"qualified": false, "n": 9, "median_rotation_cosine": 0.2554301922431043, "median_translation_cosine": 0.8590221039638894, "both_positive_fraction": 0.4444444444444444, "self_fd_pass": 2, "median_image_ncc": 0.9806778430938721}
+SUMMARY deepfluoro 2^3@64 {"qualified": false, "n": 9, "median_rotation_cosine": 0.7588527332152455, "median_translation_cosine": 0.8082590619235452, "both_positive_fraction": 0.5555555555555556, "self_fd_pass": 0, "median_image_ncc": 0.9718517065048218}
+SUMMARY deepfluoro spatial_trilinear_250_vs_500 {"qualified": false, "n": 9, "median_rotation_cosine": 0.4245907191214752, "median_translation_cosine": 0.5684866948156884, "both_positive_fraction": 0.7777777777777778, "self_fd_pass": 1, "median_image_ncc": 0.9989215135574341}

@@ -55,6 +55,41 @@ from src.fvr.cone_beam_fvr import PerspectiveSlabFVR, edge_dominant_ncc
 from experiments.learning_protocol import run_stages,write_new,verify_development_inputs
 
 METHODS = ["DiffDRR-C64-FP32", "PoU-FVR+DiffDRR-K4-FP32", "Random-DiffDRR-K4-FP32"]
+COHORT_SCHEMA = "DFVR-LJ-REPAIRED-COHORT-1"
+FROZEN_SETTINGS = ("scale", "micro_batch", "grid_blocks", "block_res", "methods")
+
+
+def load_cohort_freeze(path: Path, expected_sha256: str) -> Dict[str, object]:
+    """Load a pre-registered vessel roster; any byte change invalidates it."""
+    raw = Path(path).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise ValueError("Cohort freeze differs from its pre-registered SHA-256")
+    freeze = json.loads(raw)
+    if freeze.get("schema") != COHORT_SCHEMA:
+        raise ValueError(f"Expected freeze schema {COHORT_SCHEMA}")
+    if not freeze.get("subjects") or set(freeze["subjects"]) != set(freeze.get("roles", {})):
+        raise ValueError("Freeze must assign a role to every rostered subject")
+    if any(key not in freeze.get("settings", {}) for key in FROZEN_SETTINGS):
+        raise ValueError("Freeze must fix every numerical setting")
+    return freeze
+
+
+def validate_cohort_request(freeze, subjects: List[str], settings: Dict[str, object]) -> None:
+    """Without a freeze only development subject01 may run; with one, nothing may drift."""
+    if freeze is None:
+        if list(subjects) != ["subject01"]:
+            raise ValueError("Repaired vessel adapter is development-only until a new qualified freeze exists")
+        return
+    if not subjects or any(s not in freeze["subjects"] for s in subjects):
+        raise ValueError("Requested subject is not in the frozen roster")
+    for key in FROZEN_SETTINGS:
+        got = list(settings[key]) if isinstance(settings[key], (list, tuple)) else settings[key]
+        if key == "methods":
+            # Each isolated worker runs one frozen arm; no unfrozen arm may appear.
+            if not got or any(m not in freeze["settings"]["methods"] for m in got):
+                raise ValueError("Requested method is not a frozen arm")
+        elif got != freeze["settings"][key]:
+            raise ValueError(f"Setting {key} differs from the frozen protocol")
 
 
 def load_ljubljana_view(
@@ -330,24 +365,34 @@ def main():
     p.add_argument("--smoke", action="store_true")
     p.add_argument('--worker',action='store_true')
     p.add_argument('--resource-gated',action='store_true')
+    p.add_argument('--freeze',type=Path,help='pre-registered DFVR-LJ-REPAIRED-COHORT-1 roster')
+    p.add_argument('--freeze-sha256')
     args = p.parse_args()
 
     from experiments.coverage_validation import require_release,check_decode_bounds
     require_release(args.worker,args.resource_gated,sys.stdin.buffer)
-    if args.subjects!=['subject01']:
-        raise ValueError('Repaired vessel adapter is development-only until a new qualified freeze exists')
+    if (args.freeze is None)!=(args.freeze_sha256 is None):
+        raise ValueError('--freeze and --freeze-sha256 must be supplied together')
+    freeze=load_cohort_freeze(args.freeze,args.freeze_sha256) if args.freeze else None
+    if freeze is not None and args.smoke:
+        raise ValueError('A frozen cohort always runs the full protocol')
+    validate_cohort_request(freeze,args.subjects,dict(scale=args.scale,micro_batch=args.micro_batch,
+        grid_blocks=args.grid_blocks,block_res=args.block_res,methods=args.methods))
     if not 1<=args.micro_batch<=4 or args.scale<4 or any(m not in METHODS for m in args.methods):
         raise ValueError('Invalid bounded vessel profile')
     if args.worker:
-        if len(args.methods)!=1:raise ValueError('One isolated method per worker')
+        if len(args.methods)!=1 or len(args.subjects)!=1:raise ValueError('One isolated subject/method per worker')
+        subject=args.subjects[0]
         args.output.mkdir(parents=True,exist_ok=False)
-        case=dict(dataset='ljubljana',subject='subject01',views=['frontal','lateral'])
-        verify_development_inputs(args.data_root,'ljubljana','subject01',case['views'])
+        case=dict(dataset='ljubljana',subject=subject,views=['frontal','lateral'])
+        verify_development_inputs(args.data_root,'ljubljana',subject,case['views'])
         journal=args.output/'trials.jsonl'
         with journal.open('x'):pass
-        result=run_subject('subject01',args.data_root,device=torch.device(args.device),scale=args.scale,
+        result=run_subject(subject,args.data_root,device=torch.device(args.device),scale=args.scale,
             grid_blocks=tuple(args.grid_blocks),block_res=args.block_res,micro_batch=args.micro_batch,
             methods=args.methods,smoke=args.smoke,journal=journal)
+        if freeze is not None:
+            result['cohort_role']=freeze['roles'][subject]
         write_new(args.output/'result.json',result)
         return
     from experiments.process_resources import run_profiled
@@ -358,24 +403,31 @@ def main():
     with tarfile.open(args.output/'executed-source.tar.gz','x:gz') as archive:
         for path in sorted((ROOT/'src').rglob('*.py'))+sorted((ROOT/'experiments').glob('*.py')):
             archive.add(path,arcname=path.relative_to(ROOT).as_posix())
-    write_new(args.output/'manifest.json',dict(schema='DFVR-LJ-REPAIRED-DEVELOPMENT-1',code_identity=identity,
+    write_new(args.output/'manifest.json',dict(
+        schema=COHORT_SCHEMA if freeze else 'DFVR-LJ-REPAIRED-DEVELOPMENT-1',code_identity=identity,
+        freeze_sha256=args.freeze_sha256,
         scale=args.scale,micro_batch=args.micro_batch,smoke=args.smoke,subjects=args.subjects,
         renderer='trilinear',samples=500,planned_trials_per_method=1 if args.smoke else 4,
-        limitations=['subject01 adapter development','reference-centred starts and known relative geometry',
-            'sampled process peaks are lower bounds']))
-    def execute(method):
-        folder=args.output/method
+        limitations=freeze['limitations'] if freeze else ['subject01 adapter development',
+            'reference-centred starts and known relative geometry','sampled process peaks are lower bounds']))
+    # Full 64x50 spatial search with trilinear DiffDRR is far slower than the n=1 smoke.
+    timeout_s=900 if args.smoke else 7200
+    def execute(subject,method):
+        folder=args.output/subject/method
         cmd=[sys.executable,'-m','experiments.exp37_ljubljana_vessels','--data-root',str(args.data_root),
-            '--output',str(folder),'--subjects','subject01','--methods',method,'--worker','--resource-gated',
+            '--output',str(folder),'--subjects',subject,'--methods',method,'--worker','--resource-gated',
             '--device',args.device,'--scale',str(args.scale),'--micro-batch',str(args.micro_batch),
             '--block-res',str(args.block_res),'--grid-blocks',*map(str,args.grid_blocks)]
+        if freeze:cmd+=['--freeze',str(args.freeze),'--freeze-sha256',args.freeze_sha256]
         if args.smoke:cmd.append('--smoke')
-        with (args.output/(method+'.log')).open('x') as log:
-            result=run_profiled(cmd,args.output/(method+'.resources.json'),gpu_required=True,stdout=log,
-                env=dict(os.environ),gpu_index=0,timeout_s=900,result_path=folder/'result.json')
+        (args.output/subject).mkdir(exist_ok=True)
+        with (args.output/subject/(method+'.log')).open('x') as log:
+            result=run_profiled(cmd,args.output/subject/(method+'.resources.json'),gpu_required=True,stdout=log,
+                env=dict(os.environ),gpu_index=0,timeout_s=timeout_s,result_path=folder/'result.json')
         if result['status']!='ok' or result['returncode']!=0:raise RuntimeError('Worker failed; journal/resources retained')
         return json.loads((folder/'result.json').read_text())
-    rows=run_stages([(m,lambda m=m:execute(m)) for m in args.methods],args.output/'attempts')
+    rows=run_stages([(f'{s}/{m}',lambda s=s,m=m:execute(s,m)) for s in args.subjects for m in args.methods],
+        args.output/'attempts')
     write_new(args.output/'summary.json',dict(status='complete' if all(r['status']=='complete' for r in rows) else 'incomplete',attempts=rows))
 
 
