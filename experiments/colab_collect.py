@@ -42,6 +42,16 @@ def promote_download(partial,output):
             time.sleep(.25)
 
 
+def probe_snapshot(colab,session,probe,expected,env):
+    try:
+        result=subprocess.run([colab,'exec','-s',session,'-f',str(probe),'--timeout','60'],
+            capture_output=True,text=True,encoding='utf-8',env=env,timeout=120)
+    except subprocess.TimeoutExpired:
+        print('PROBE_RETRY: Colab connection timeout; runtime unchanged',flush=True)
+        return None
+    return parse_snapshot(result.stdout,expected) if result.returncode==0 else None
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--colab',required=True);p.add_argument('--session',required=True)
@@ -65,9 +75,7 @@ print('DFVR_EXPORT '+json.dumps(dict(ready=ready,gpu_pids=gpu)))
         probe=Path(tmp)/'probe.py';probe.write_text(code,encoding='utf-8')
         deadline=time.monotonic()+args.max_wait_s
         while time.monotonic()<deadline:
-            result=subprocess.run([args.colab,'exec','-s',args.session,'-f',str(probe),'--timeout','60'],
-                capture_output=True,text=True,encoding='utf-8',env=env,timeout=120)
-            snapshot=parse_snapshot(result.stdout,expected)
+            snapshot=probe_snapshot(args.colab,args.session,probe,expected,env)
             if snapshot is None or snapshot['ready'] is None:
                 time.sleep(30);continue
             ready=snapshot['ready']
@@ -79,10 +87,10 @@ print('DFVR_EXPORT '+json.dumps(dict(ready=ready,gpu_pids=gpu)))
                         check=True,env=env,timeout=600)
                 verify_download(partial,ready);promote_download(partial,args.output)
             print('ARTIFACT_VERIFIED',args.output,ready['sha256'],flush=True)
-            result=subprocess.run([args.colab,'exec','-s',args.session,'-f',str(probe),'--timeout','60'],
-                capture_output=True,text=True,encoding='utf-8',env=env,timeout=120)
-            current=parse_snapshot(result.stdout,expected)
-            if current is None or current['gpu_pids']:
+            current=probe_snapshot(args.colab,args.session,probe,expected,env)
+            if current is None:
+                time.sleep(30);continue
+            if current['gpu_pids']:
                 print('RUNTIME_RETAINED: another GPU context is active',flush=True);return
             subprocess.run([args.colab,'stop','-s',args.session],check=True,env=env,timeout=120)
             print('RUNTIME_RELEASED',args.session,flush=True);return

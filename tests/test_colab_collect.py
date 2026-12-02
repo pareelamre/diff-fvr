@@ -6,6 +6,15 @@ import os
 
 
 class CollectorTests(unittest.TestCase):
+    def test_connection_timeout_can_retry_before_runtime_release(self):
+        import subprocess
+        from unittest.mock import patch
+        from experiments.colab_collect import probe_snapshot
+        reply = subprocess.CompletedProcess(['colab'], 0, 'DFVR_EXPORT {"ready": null, "gpu_pids": ["42"]}')
+        with patch('experiments.colab_collect.subprocess.run', side_effect=[subprocess.TimeoutExpired(['colab'], 120), reply]):
+            self.assertIsNone(probe_snapshot('colab', 'owned', Path('probe.py'), '/content/qualified-gpu-owned.zip', {}))
+            self.assertEqual(probe_snapshot('colab', 'owned', Path('probe.py'), '/content/qualified-gpu-owned.zip', {})['gpu_pids'], ['42'])
+
     @unittest.skipUnless(os.name=='nt','Windows file sharing semantics')
     def test_transient_windows_lock_does_not_lose_verified_archive(self):
         import threading
