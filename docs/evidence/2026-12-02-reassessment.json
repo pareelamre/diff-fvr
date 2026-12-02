@@ -1,0 +1,299 @@
+{
+  "schema": "DFVR-REASSESSMENT-1",
+  "verified_at": "2026-12-02T17:05:12.629756+00:00",
+  "reviewed_commit": "d39f0c4ac66ba62f7bf74b428fdb6b909a5af702",
+  "main_checkout_head_observed": "d39f0c4ac66ba62f7bf74b428fdb6b909a5af702",
+  "scope": "paper reporting corrections and reassessment only; no numerical code or measurements changed",
+  "archives": [
+    {
+      "local_archive": "outputs/qualification-20261202/qualified-gpu-dfviews.zip",
+      "bytes": 1375050,
+      "sha256": "68573661affb95aa71e7c57ee7028328cd00a900645d1beca781ad4c37cd7b4b"
+    },
+    {
+      "local_archive": "outputs/qualification-20261202/qualified-gpu-native500.zip",
+      "bytes": 631905442,
+      "sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446"
+    }
+  ],
+  "coverage_recheck": {
+    "archive_sha256": "68573661affb95aa71e7c57ee7028328cd00a900645d1beca781ad4c37cd7b4b",
+    "registrations": 72,
+    "valid_workers": 21,
+    "gpu_uuid": [
+      "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3"
+    ],
+    "counts": {
+      "nanodrr-C64-FP32": 24,
+      "PoU-FVR+nanodrr-K4-FP32": 24,
+      "Random-nanodrr-K4-FP32": 0
+    },
+    "search_speed_ratio_range": [
+      6.040140564507529,
+      8.640576320670156
+    ],
+    "worker_wall_speed_ratio_range": [
+      3.9739328959241376,
+      4.971094116765097
+    ],
+    "cases": [
+      {
+        "id": "deepfluoro_subject01_009-069",
+        "views": [
+          "009",
+          "069"
+        ],
+        "angle_deg": 36.71986625557139
+      },
+      {
+        "id": "deepfluoro_subject02_089-097",
+        "views": [
+          "089",
+          "097"
+        ],
+        "angle_deg": 40.30191192609702
+      },
+      {
+        "id": "deepfluoro_subject03_016-017",
+        "views": [
+          "016",
+          "017"
+        ],
+        "angle_deg": 9.588868680935848
+      },
+      {
+        "id": "deepfluoro_subject04_016-020",
+        "views": [
+          "016",
+          "020"
+        ],
+        "angle_deg": 34.49022628122646
+      },
+      {
+        "id": "deepfluoro_subject05_014-041",
+        "views": [
+          "014",
+          "041"
+        ],
+        "angle_deg": 40.897573487766216
+      },
+      {
+        "id": "deepfluoro_subject06_007-008",
+        "views": [
+          "007",
+          "008"
+        ],
+        "angle_deg": 29.875023667427033
+      }
+    ],
+    "smoke": [
+      {
+        "method": "DiffDRR-C64-FP32",
+        "error_mm": 2.728301763534546,
+        "spectral_dtype": null
+      },
+      {
+        "method": "PoU-FVR+DiffDRR-K4-FP32",
+        "error_mm": 1.1028618812561035,
+        "spectral_dtype": "bfloat16"
+      },
+      {
+        "method": "Random-DiffDRR-K4-FP32",
+        "error_mm": 3.41153621673584,
+        "spectral_dtype": null
+      }
+    ]
+  },
+  "native500": {
+    "source_manifest": "docs/evidence/2026-12-02-native500.json",
+    "source_manifest_sha256": "d03aac73e96b901135655b081ab82072fe74e466a72e48b07d83b6c670923bfd",
+    "datasets": [
+      "deepfluoro_subject01",
+      "femur_subject01"
+    ],
+    "training_updates_per_spatial_control": 500,
+    "training_batch": 16,
+    "native_published_batch": 116,
+    "fourier_training_executed": false,
+    "fourier_qualification": "all four grid/precision configurations per dataset rejected",
+    "planned_refinement_attempts": 64,
+    "finite_refinement_attempts": 46,
+    "qualification_boundary": "native Trainer/inference with custom fixed-resolution C64/50-step search; upstream multiscale Register not evaluated"
+  },
+  "posthoc": {
+    "role": "post hoc descriptive diagnostic; original qualification decisions unchanged; pose-index confounds base pose and perturbation range",
+    "groups": 24,
+    "fd_components_below_1e_6": 0,
+    "near_zero_spatial_vectors": 0,
+    "selected_local_fp32_rows": [
+      {
+        "dataset": "deepfluoro",
+        "blocks": 2,
+        "precision": "float32",
+        "pose_index": 0,
+        "n": 3,
+        "rotation_cosine_median": 0.9686262493239898,
+        "translation_cosine_median": 0.8082338036745159,
+        "self_fd_pass": 0,
+        "fd_components_below_floor": 0,
+        "near_zero_spatial_vectors": 0
+      },
+      {
+        "dataset": "deepfluoro",
+        "blocks": 4,
+        "precision": "float32",
+        "pose_index": 0,
+        "n": 3,
+        "rotation_cosine_median": 0.656902854181775,
+        "translation_cosine_median": 0.9092226967772697,
+        "self_fd_pass": 0,
+        "fd_components_below_floor": 0,
+        "near_zero_spatial_vectors": 0
+      },
+      {
+        "dataset": "femur",
+        "blocks": 2,
+        "precision": "float32",
+        "pose_index": 0,
+        "n": 3,
+        "rotation_cosine_median": -0.8087017360654629,
+        "translation_cosine_median": -0.6909442682670525,
+        "self_fd_pass": 2,
+        "fd_components_below_floor": 0,
+        "near_zero_spatial_vectors": 0
+      },
+      {
+        "dataset": "femur",
+        "blocks": 4,
+        "precision": "float32",
+        "pose_index": 0,
+        "n": 3,
+        "rotation_cosine_median": 0.7639564398275235,
+        "translation_cosine_median": 0.8329879291130284,
+        "self_fd_pass": 2,
+        "fd_components_below_floor": 0,
+        "near_zero_spatial_vectors": 0
+      }
+    ],
+    "original_gate_decisions_unchanged": true
+  },
+  "synthetic_parity_recheck": {
+    "reviewed_commit": "d39f0c4ac66ba62f7bf74b428fdb6b909a5af702",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "torch": "2.15.0+cpu",
+      "diffdrr": "0.6.1",
+      "torchio": "1.2.1",
+      "numpy": "2.5.4"
+    },
+    "test": "tests.test_xvr_learning.TestXVRLearningAdapter.test_combined_spectrum_vs_direct_render_fp32_bf16_and_domain_guards",
+    "rows": [
+      {
+        "relative_error": 1.154505895328839e-07,
+        "tolerance": 1e-05,
+        "message": "Spectral combination error too high (torch.float32, c=1.0): 1.154505895328839e-07",
+        "dtype": "float32",
+        "contrast": 1
+      },
+      {
+        "relative_error": 1.1878575634227673e-07,
+        "tolerance": 1e-05,
+        "message": "Spectral combination error too high (torch.float32, c=5.0): 1.1878575634227673e-07",
+        "dtype": "float32",
+        "contrast": 5
+      },
+      {
+        "relative_error": 2.3841721485950984e-07,
+        "tolerance": 1e-05,
+        "message": "Spectral combination error too high (torch.float32, c=10.0): 2.3841721485950984e-07",
+        "dtype": "float32",
+        "contrast": 10
+      },
+      {
+        "relative_error": 0.0004647319146897644,
+        "tolerance": 0.005,
+        "message": "Spectral combination error too high (torch.bfloat16, c=1.0): 0.0004647319146897644",
+        "dtype": "bfloat16",
+        "contrast": 1
+      },
+      {
+        "relative_error": 0.0002791567239910364,
+        "tolerance": 0.005,
+        "message": "Spectral combination error too high (torch.bfloat16, c=5.0): 0.0002791567239910364",
+        "dtype": "bfloat16",
+        "contrast": 5
+      },
+      {
+        "relative_error": 0.0003414730599615723,
+        "tolerance": 0.005,
+        "message": "Spectral combination error too high (torch.bfloat16, c=10.0): 0.0003414730599615723",
+        "dtype": "bfloat16",
+        "contrast": 10
+      }
+    ],
+    "limitations": [
+      "small synthetic CPU fixture only",
+      "does not establish cone-beam physical equality or native-objective gradient fidelity"
+    ]
+  },
+  "array_submission": {
+    "id": "ARRAY-D-26-08644",
+    "title": "Diff-FVR: Differentiable Spectral and Local Perspective Projection for 3D-2D Registration",
+    "author": "Pareel Amre",
+    "pages": 11,
+    "bytes": 1909799,
+    "sha256": "119e04fbadff8608ef847c0f9ea4a67692e41c1d42e7e9a80bfe4a359da0ee2b",
+    "source_relative_to_main": "outputs/array_submission_documents/Diff-FVR_Anonymous_Manuscript.pdf",
+    "technical_overlap": "Sections 2.2-2.4 cover spectral pose optimization, PoU perspective approximation and screening/spatial refinement; contrast-basis and neural-training experiments absent",
+    "policy_or_coauthor_approval": false
+  },
+  "tests": {
+    "command": "python -m unittest tests.test_learning_protocol tests.test_colab_prepared_runner tests.test_colab_collect tests.test_coverage_gate tests.test_process_resources tests.test_xvr_learning",
+    "passed": 59,
+    "exit_code": 0,
+    "seconds": 7.123,
+    "log_sha256": "501b1243f5debf898f4420c674d2462ac17309db3c51126d9a019524c2be51b7",
+    "scope": "small synthetic CPU fixtures and mocked controller/resource tests"
+  },
+  "paper": {
+    "pdf_path": "outputs/qualification-20261202/review-deliverables/Diff-FVR_EMBC_Reviewed_Draft_2026-12-02.pdf",
+    "sha256": "bce80d12477608bc9c392fd99f515b31547175f26ea26cc3b610e906c66c0859",
+    "bytes": 286872,
+    "pages": 5,
+    "layout": "four technical pages plus acknowledgments/references",
+    "rendered_pages_inspected": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "overfull_boxes": false,
+    "undefined_references": false,
+    "warnings": [
+      "underfull boxes",
+      "font-shape substitutions; generic IEEE working draft, final submission font/template compliance remains an author check"
+    ],
+    "submission_ready": false
+  },
+  "reviews": {
+    "source_audit": "aud_ZeXad1sidb",
+    "source_adjudication": "adj-pjx8_aDVVYfffDoT",
+    "consolidation_audit": "aud_fnBCIObEvE",
+    "consolidation_adjudication": "adj-jh2TQezHBr2HK5Qx",
+    "verified_rows": 15,
+    "accepted": 12,
+    "rejected": 1,
+    "needs_user_decision": 2,
+    "new_external_audit": "not required for deterministic paper/reporting corrections"
+  },
+  "protected_boundaries": [
+    "submitted Array manuscript",
+    "frozen J34 measurements",
+    "journal portals",
+    "Gemini main checkout",
+    "external communications",
+    "private ETH data",
+    "no new GPU experiment or purchase"
+  ]
+}
