@@ -28,7 +28,7 @@ def make_xvr_learning_figure():
     df = json.loads((base / "xvr_learning_deepfluoro_subject01.json").read_text())
     fm = json.loads((base / "xvr_learning_femur_subject01.json").read_text())
 
-    fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.2), constrained_layout=True)
+    fig, axes = plt.subplots(1, 3, figsize=(7.1, 2.5), constrained_layout=True)
 
     colors = {
         "spatial_ncc_geo": "#1f77b4",
@@ -42,18 +42,18 @@ def make_xvr_learning_figure():
     }
 
     for ax, data, title, leg_loc in [
-        (axes[0], df, "DeepFluoro01: Val Rot Error vs. Wall Time", "lower left"),
-        (axes[1], fm, "Femur01: Val Rot Error vs. Wall Time", "upper right"),
+        (axes[0], df, "DeepFluoro01 (development)", "upper right"),
+        (axes[1], fm, "Femur01 (development)", "upper right"),
     ]:
         for arm in ("spatial_ncc_geo", "fourier_ncc_geo", "spatial_full_mask"):
             d = data["arms"][arm]
             setup = d["setup_s"]
             xs = [setup + h["cum_wall_s"] for h in d["history"] if h["step"] > 0]
-            ys = [h["val"]["median_rot_deg"] for h in d["history"] if h["step"] > 0]
+            ys = [h["val"]["median_mtre_mm"] for h in d["history"] if h["step"] > 0]
             ax.plot(xs, ys, marker="o", ms=4, lw=1.8, color=colors[arm], label=labels[arm])
         ax.set_title(title)
         ax.set_xlabel("Elapsed Wall Time incl. Setup (s)")
-        ax.set_ylabel("Median Val Rotation Error (deg)")
+        ax.set_ylabel("Median validation mTRE (mm)")
         ax.grid(True, alpha=0.3)
         ax.legend(frameon=False, loc=leg_loc)
 
@@ -111,7 +111,7 @@ def make_femur_transfer_figure():
     m_labels = ["nanodrr-C64 (full search)", "PoU-FVR+nanodrr-K4 (ours)", "Random-K4 (control)"]
     m_colors = ["#1f77b4", "#d62728", "#7f7f7f"]
 
-    fig, axes = plt.subplots(1, 2, figsize=(9.0, 3.3), constrained_layout=True)
+    fig, axes = plt.subplots(1, 2, figsize=(7.1, 2.6), constrained_layout=True)
 
     x = np.arange(len(subjects))
     w = 0.25
@@ -124,7 +124,7 @@ def make_femur_transfer_figure():
             b_rows = [r["final_mtre_mm"] for r in by_subj[s]["methods"][m]["rows"] if r["tier"] == "bounded"]
             vals.append(float(np.mean(b_rows)))
         ax.bar(x + (idx - 1) * w, vals, w, label=lbl, color=col)
-    ax.axhline(2.0, color="black", linestyle="--", lw=1.0, label="2.0 mm clinical threshold")
+    ax.axhline(2.0, color="black", linestyle="--", lw=1.0, label="2.0 mm study criterion")
     ax.set_xticks(x)
     ax.set_xticklabels(labels_x)
     ax.set_ylabel("Mean Bounded Final mTRE (mm)")
@@ -157,6 +157,43 @@ def make_femur_transfer_figure():
     print("WROTE", out_path)
 
 
+def make_transfer_coverage_figure():
+    """Show every specimen; avoid pooling starts into independent-patient claims."""
+    evidence = json.loads((ROOT / "docs/evidence/2026-12-02-transfer.json").read_text())
+    femur = sorted(evidence["femur"], key=lambda item: item["subject"])
+    vessels = evidence["ljubljana"]["methods"]
+    fig, axes = plt.subplots(1, 2, figsize=(7.1, 2.35), constrained_layout=True)
+    for ax, title, labels, full, hybrid, random in (
+        (axes[0], "Femur: five cadaveric specimens",
+         ["F01*", "F02", "F03", "F04†", "F05"],
+         [c["methods"]["nanodrr-C64-FP32"]["below_2mm"] for c in femur],
+         [c["methods"]["PoU-FVR+nanodrr-K4-FP32"]["below_2mm"] for c in femur],
+         [c["methods"]["Random-nanodrr-K4-FP32"]["below_2mm"] for c in femur]),
+        (axes[1], "Ljubljana: exploratory vessel transfer",
+         [str(i) for i in range(1, 11)],
+         [s["below_2mm"] for s in vessels[0]["per_subject"]],
+         [s["below_2mm"] for s in vessels[1]["per_subject"]],
+         [s["below_2mm"] for s in vessels[2]["per_subject"]]),
+    ):
+        x = np.arange(len(labels))
+        ax.bar(x - .18, full, .36, label="Full spatial", color="#32688e")
+        ax.bar(x + .18, hybrid, .36, label="Fourier + spatial", color="#cf6848")
+        ax.plot(x, random, "ko", markersize=3, label="Raw random + polish", clip_on=False)
+        ax.set_xticks(x, labels)
+        ax.set_yticks(range(5))
+        ax.set_ylim(-.12, 4.65)
+        ax.set_ylabel("Starts below 2 mm / four planned")
+        ax.set_xlabel("Specimen / subject")
+        ax.set_title(title)
+        ax.grid(axis="y", alpha=.2)
+    axes[0].legend(frameon=False, loc="upper left", ncol=1, fontsize=6.5)
+    path = OUT_DIR / "fig_transfer_coverage.png"
+    fig.savefig(path, dpi=300)
+    plt.close(fig)
+    print("WROTE", path)
+
+
 if __name__ == "__main__":
     make_xvr_learning_figure()
     make_femur_transfer_figure()
+    make_transfer_coverage_figure()

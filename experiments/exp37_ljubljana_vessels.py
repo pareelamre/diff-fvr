@@ -1,16 +1,16 @@
 """
 Experiment 37: Ljubljana 2D/3D Cerebral Angiography (DSA Vessels) Multi-Start Benchmark.
 
-Dedicated modality-qualified evaluation for the 10-subject Ljubljana cerebral DSA
+Development-only adapter for the 10-subject Ljubljana cerebral DSA
 dataset (eigenvivek/xvr-data@7a46053, Mitrovic et al. 2013):
   - Native rectangular detectors (1920x2480, 2480x1920, 1920x1920) downsampled 10x
-    preserving exact aspect ratio and square pixel pitch (1.54 mm).
+    using actual resized dimensions to preserve physical detector extent.
   - Affine-sign-aware RAS alignment for 3D-RA vessel volumes ([-sx, +sy, +sz]).
   - Exact upstream XVR preprocessing (skip *_max.dcm MIPs, linearize + subtract
     background mode, x0 = -intrinsics.x0, reverse_x_axis=False).
   - Three matched arms using DiffDRR (exact upstream spatial renderer):
       1. DiffDRR-C64-FP32          : 64 candidates, 50 spatial steps (micro-batched)
-      2. PoU-FVR+DiffDRR-K4-FP32   : 64 candidates, 35 PoU-FVR screen -> 4 survivors -> 20 DiffDRR steps
+      2. PoU-FVR+DiffDRR-K4-FP32   : legacy name; BF16 spectra, FP32 spatial polish
       3. Random-DiffDRR-K4-FP32    : random 4 initial candidates -> identical 20 DiffDRR steps
   - 4 starts/subject (2 bounded + 2 wide, matching J34/J35 capture-range tiers),
     world-frame fiducial mTRE over vessel centerline fiducials.
@@ -52,6 +52,7 @@ from experiments.exp32_reviewer_rebuttal_gpu import (
 from experiments.exp33_softspot_fixes_gpu import _optimize_multistart_topk
 from experiments.journal_protocol import PROTOCOL
 from src.fvr.cone_beam_fvr import PerspectiveSlabFVR, edge_dominant_ncc
+from experiments.learning_protocol import run_stages,write_new,verify_development_inputs
 
 METHODS = ["DiffDRR-C64-FP32", "PoU-FVR+DiffDRR-K4-FP32", "Random-DiffDRR-K4-FP32"]
 
@@ -83,8 +84,8 @@ def load_ljubljana_view(
         device=device, dtype=torch.float32
     )
 
-    delx_s = float(intr["delx"]) * scale
-    dely_s = float(intr["dely"]) * scale
+    delx_s = float(intr["delx"]) * raw_w/W
+    dely_s = float(intr["dely"]) * raw_h/H
     # Upstream register.py line 159: intrinsics.x0 = -intrinsics.x0, reverse_x_axis=False
     drr = DRR(
         subject,
@@ -96,6 +97,8 @@ def load_ljubljana_view(
         x0=-float(intr["x0"]),
         y0=float(intr["y0"]),
         reverse_x_axis=False,
+        renderer='trilinear',
+        voxel_shift=0.,
     ).to(device)
     meta = {
         "view": view,
@@ -120,6 +123,7 @@ def run_subject(
     micro_batch: int,
     methods: List[str],
     smoke: bool = False,
+    journal: Path = None,
 ) -> Dict[str, object]:
     def sync():
         if device.type == "cuda":
@@ -268,11 +272,18 @@ def run_subject(
                     "warmup_s": warmup_s,
                     "peak_allocated_MiB": peak_mib,
                 })
+                if journal is not None:
+                    with journal.open('a') as stream:
+                        stream.write(json.dumps(dict(method=method,**rows[-1]),allow_nan=False)+'\n')
+                        stream.flush()
 
         good = [r for r in rows if r["status"] == "ok"]
         b_ok = sum(1 for r in good if r["tier"] == "bounded" and r["final_mtre_mm"] < 2.0)
         w_ok = sum(1 for r in good if r["tier"] == "wide" and r["final_mtre_mm"] < 2.0)
         results_by_method[method] = {
+            "spectral_dtype": ("bfloat16" if device.type == "cuda" else "float32") if method.startswith("PoU-") else None,
+            "spatial_dtype": "float32",
+            "method_label_note": "Historical FP32 label describes spatial refinement; Fourier spectra are BF16",
             "status": "ok" if len(good) == len(rows) else "partial",
             "below_2mm": b_ok + w_ok,
             "bounded_below_2mm": b_ok,
@@ -309,48 +320,63 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data-root", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
-    p.add_argument("--subjects", nargs="+", default=[f"subject{i:02d}" for i in range(1, 11)])
-    p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    p.add_argument("--subjects", nargs="+", default=['subject01'])
+    p.add_argument("--device", default="cuda")
     p.add_argument("--scale", type=int, default=10)
     p.add_argument("--grid-blocks", type=int, nargs=3, default=[4, 4, 4])
     p.add_argument("--block-res", type=int, default=64)
-    p.add_argument("--micro-batch", type=int, default=8)
+    p.add_argument("--micro-batch", type=int, default=1)
     p.add_argument("--methods", nargs="+", default=METHODS)
     p.add_argument("--smoke", action="store_true")
+    p.add_argument('--worker',action='store_true')
+    p.add_argument('--resource-gated',action='store_true')
     args = p.parse_args()
 
-    device = torch.device(args.device)
-    args.output.mkdir(parents=True, exist_ok=True)
-    cases = []
-    for subj in args.subjects:
-        res = run_subject(
-            subj,
-            args.data_root,
-            device=device,
-            scale=args.scale,
-            grid_blocks=tuple(args.grid_blocks),
-            block_res=args.block_res,
-            micro_batch=args.micro_batch,
-            methods=args.methods,
-            smoke=args.smoke,
-        )
-        cases.append(res)
-        (args.output / f"ljubljana_{subj}.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
-
-    summary = {
-        "schema": "DFVR-LJUBLJANA-DSA-1",
-        "device": str(device),
-        "gpu_name": torch.cuda.get_device_name(0) if device.type == "cuda" else None,
-        "scale": args.scale,
-        "grid_blocks": list(args.grid_blocks),
-        "block_res": args.block_res,
-        "micro_batch": args.micro_batch,
-        "smoke": args.smoke,
-        "cases": cases,
-    }
-    out_file = args.output / "summary.json"
-    out_file.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print("WROTE_LJUBLJANA_SUMMARY", out_file, flush=True)
+    from experiments.coverage_validation import require_release,check_decode_bounds
+    require_release(args.worker,args.resource_gated,sys.stdin.buffer)
+    if args.subjects!=['subject01']:
+        raise ValueError('Repaired vessel adapter is development-only until a new qualified freeze exists')
+    if not 1<=args.micro_batch<=4 or args.scale<4 or any(m not in METHODS for m in args.methods):
+        raise ValueError('Invalid bounded vessel profile')
+    if args.worker:
+        if len(args.methods)!=1:raise ValueError('One isolated method per worker')
+        args.output.mkdir(parents=True,exist_ok=False)
+        case=dict(dataset='ljubljana',subject='subject01',views=['frontal','lateral'])
+        verify_development_inputs(args.data_root,'ljubljana','subject01',case['views'])
+        journal=args.output/'trials.jsonl'
+        with journal.open('x'):pass
+        result=run_subject('subject01',args.data_root,device=torch.device(args.device),scale=args.scale,
+            grid_blocks=tuple(args.grid_blocks),block_res=args.block_res,micro_batch=args.micro_batch,
+            methods=args.methods,smoke=args.smoke,journal=journal)
+        write_new(args.output/'result.json',result)
+        return
+    from experiments.process_resources import run_profiled
+    from experiments.exp34_journal_replication import code_identity
+    args.output.mkdir(parents=True,exist_ok=False)
+    identity=code_identity()
+    import tarfile
+    with tarfile.open(args.output/'executed-source.tar.gz','x:gz') as archive:
+        for path in sorted((ROOT/'src').rglob('*.py'))+sorted((ROOT/'experiments').glob('*.py')):
+            archive.add(path,arcname=path.relative_to(ROOT).as_posix())
+    write_new(args.output/'manifest.json',dict(schema='DFVR-LJ-REPAIRED-DEVELOPMENT-1',code_identity=identity,
+        scale=args.scale,micro_batch=args.micro_batch,smoke=args.smoke,subjects=args.subjects,
+        renderer='trilinear',samples=500,planned_trials_per_method=1 if args.smoke else 4,
+        limitations=['subject01 adapter development','reference-centred starts and known relative geometry',
+            'sampled process peaks are lower bounds']))
+    def execute(method):
+        folder=args.output/method
+        cmd=[sys.executable,'-m','experiments.exp37_ljubljana_vessels','--data-root',str(args.data_root),
+            '--output',str(folder),'--subjects','subject01','--methods',method,'--worker','--resource-gated',
+            '--device',args.device,'--scale',str(args.scale),'--micro-batch',str(args.micro_batch),
+            '--block-res',str(args.block_res),'--grid-blocks',*map(str,args.grid_blocks)]
+        if args.smoke:cmd.append('--smoke')
+        with (args.output/(method+'.log')).open('x') as log:
+            result=run_profiled(cmd,args.output/(method+'.resources.json'),gpu_required=True,stdout=log,
+                env=dict(os.environ),gpu_index=0,timeout_s=900,result_path=folder/'result.json')
+        if result['status']!='ok' or result['returncode']!=0:raise RuntimeError('Worker failed; journal/resources retained')
+        return json.loads((folder/'result.json').read_text())
+    rows=run_stages([(m,lambda m=m:execute(m)) for m in args.methods],args.output/'attempts')
+    write_new(args.output/'summary.json',dict(status='complete' if all(r['status']=='complete' for r in rows) else 'incomplete',attempts=rows))
 
 
 if __name__ == "__main__":

@@ -60,6 +60,7 @@ from experiments.exp36_xvr_learning import (
 from experiments.exp37_ljubljana_vessels import load_ljubljana_view
 from src.fvr.cone_beam_fvr import PerspectiveSlabFVR
 from src.fvr.xvr_learning import ContrastDecomposedPoUFVR, render_xvr_spatial
+from experiments.learning_protocol import make_training_drr
 
 
 def train_and_return_model(
@@ -92,7 +93,7 @@ def train_and_return_model(
 
     H = int(profile["height"])
     t_setup0 = time.perf_counter()
-    drr = DRR(subject, sdd=float(profile["sdd"]), height=H, delx=float(profile["delx"])).to(device)
+    drr = make_training_drr(subject,profile).to(device)
     offset = make_offset(subject, device)
     vol_hu = subject.volume.data.squeeze(0).to(device=device, dtype=torch.float32)
 
@@ -237,7 +238,7 @@ def main():
     fids = torch.load(subj_dir / "fiducials.pt", map_location="cpu", weights_only=True).to(dtype=torch.float32)
 
     H = int(profile["height"])
-    drr_val = DRR(subject, sdd=float(profile["sdd"]), height=H, delx=float(profile["delx"])).to(device)
+    drr_val = make_training_drr(subject,profile).to(device)
     offset = make_offset(subject, device)
     vol_hu = subject.volume.data.squeeze(0).to(device=device, dtype=torch.float32)
     gen_val = torch.Generator(device="cpu").manual_seed(args.seed + 55555)
@@ -292,7 +293,7 @@ def main():
 
     args.output.mkdir(parents=True, exist_ok=True)
     report = {
-        "schema": "DFVR-XVR-LONG-CONVERGENCE-1",
+        "schema": "DFVR-XVR-LONG-CONVERGENCE-2-NATIVE-CAMERA",
         "dataset": args.dataset,
         "subject": args.subject,
         "device": str(device),
