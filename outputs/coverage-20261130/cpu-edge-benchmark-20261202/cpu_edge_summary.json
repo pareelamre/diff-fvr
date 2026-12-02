@@ -1,0 +1,298 @@
+{
+  "schema": "DFVR-CPU-EDGE-1",
+  "cpu_model": "12th Gen Intel(R) Core(TM) i7-1260P",
+  "physical_cores": 12,
+  "logical_cores": 16,
+  "torch_threads": 12,
+  "ram_gb": 15.7,
+  "pytorch_version": "2.15.0+cpu",
+  "height": 128,
+  "grid_blocks": [
+    2,
+    2,
+    2
+  ],
+  "block_res": 64,
+  "n_points_spatial": 200,
+  "datasets": [
+    {
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "image_shape": [
+        128,
+        128
+      ],
+      "volume_shape": [
+        398,
+        197,
+        341
+      ],
+      "pou_setup_s": 0.535,
+      "two_basis_setup_s": 1.697,
+      "ncc_pou_vs_drr": 0.9842,
+      "ncc_drr_vs_xray": -0.2818,
+      "ncc_pou_vs_xray": -0.288,
+      "per_batch": {
+        "B1": {
+          "batch_size": 1,
+          "spatial_fwd": {
+            "median_ms": 307.18,
+            "min_ms": 288.04,
+            "max_ms": 317.25
+          },
+          "spatial_fwd_bwd": {
+            "median_ms": 684.71,
+            "min_ms": 671.76,
+            "max_ms": 732.45
+          },
+          "pou_fwd": {
+            "median_ms": 5.88,
+            "min_ms": 5.38,
+            "max_ms": 6.67
+          },
+          "pou_fwd_bwd": {
+            "median_ms": 16.45,
+            "min_ms": 13.97,
+            "max_ms": 19.49
+          },
+          "two_basis_fwd_bwd": {
+            "median_ms": 57.6,
+            "min_ms": 52.52,
+            "max_ms": 95.94
+          },
+          "speedup_fwd": 52.24,
+          "speedup_fwd_bwd": 41.62,
+          "speedup_two_basis_fwd_bwd": 11.89
+        },
+        "B16": {
+          "batch_size": 16,
+          "spatial_fwd": {
+            "median_ms": 2262.88,
+            "min_ms": 2218.24,
+            "max_ms": 2324.83
+          },
+          "spatial_fwd_bwd": {
+            "median_ms": 5145.7,
+            "min_ms": 5023.75,
+            "max_ms": 5635.3
+          },
+          "pou_fwd": {
+            "median_ms": 72.0,
+            "min_ms": 68.56,
+            "max_ms": 85.77
+          },
+          "pou_fwd_bwd": {
+            "median_ms": 162.5,
+            "min_ms": 144.53,
+            "max_ms": 197.42
+          },
+          "two_basis_fwd_bwd": {
+            "median_ms": 273.21,
+            "min_ms": 273.05,
+            "max_ms": 306.94
+          },
+          "speedup_fwd": 31.43,
+          "speedup_fwd_bwd": 31.67,
+          "speedup_two_basis_fwd_bwd": 18.83
+        }
+      },
+      "cpu_multistart_c16": {
+        "init_mtre_mm": 13.682,
+        "hybrid_final_mtre_mm": 36.392,
+        "hybrid_screen_20step_s": 13.092,
+        "hybrid_polish_10step_s": 11.773,
+        "hybrid_total_search_s": 24.865,
+        "spatial_c16_step_s": 6.008,
+        "spatial_c16_30step_est_s": 180.23,
+        "hybrid_speedup_vs_spatial_30step": 7.25
+      },
+      "rss_MiB": 2909.5
+    },
+    {
+      "dataset": "femur",
+      "subject": "subject01",
+      "image_shape": [
+        128,
+        128
+      ],
+      "volume_shape": [
+        450,
+        450,
+        439
+      ],
+      "pou_setup_s": 0.875,
+      "two_basis_setup_s": 2.529,
+      "ncc_pou_vs_drr": 0.9527,
+      "ncc_drr_vs_xray": -0.6973,
+      "ncc_pou_vs_xray": -0.7289,
+      "per_batch": {
+        "B1": {
+          "batch_size": 1,
+          "spatial_fwd": {
+            "median_ms": 549.83,
+            "min_ms": 520.86,
+            "max_ms": 575.2
+          },
+          "spatial_fwd_bwd": {
+            "median_ms": 1496.91,
+            "min_ms": 1458.93,
+            "max_ms": 2179.85
+          },
+          "pou_fwd": {
+            "median_ms": 17.4,
+            "min_ms": 14.63,
+            "max_ms": 20.14
+          },
+          "pou_fwd_bwd": {
+            "median_ms": 149.45,
+            "min_ms": 47.45,
+            "max_ms": 241.45
+          },
+          "two_basis_fwd_bwd": {
+            "median_ms": 122.42,
+            "min_ms": 84.72,
+            "max_ms": 344.93
+          },
+          "speedup_fwd": 31.6,
+          "speedup_fwd_bwd": 10.02,
+          "speedup_two_basis_fwd_bwd": 12.23
+        },
+        "B16": {
+          "batch_size": 16,
+          "spatial_fwd": {
+            "median_ms": 3044.42,
+            "min_ms": 2713.18,
+            "max_ms": 3401.73
+          },
+          "spatial_fwd_bwd": {
+            "median_ms": 5515.05,
+            "min_ms": 5416.78,
+            "max_ms": 7700.42
+          },
+          "pou_fwd": {
+            "median_ms": 133.32,
+            "min_ms": 128.9,
+            "max_ms": 137.98
+          },
+          "pou_fwd_bwd": {
+            "median_ms": 253.94,
+            "min_ms": 248.53,
+            "max_ms": 271.59
+          },
+          "two_basis_fwd_bwd": {
+            "median_ms": 346.77,
+            "min_ms": 322.03,
+            "max_ms": 380.08
+          },
+          "speedup_fwd": 22.84,
+          "speedup_fwd_bwd": 21.72,
+          "speedup_two_basis_fwd_bwd": 15.9
+        }
+      },
+      "cpu_multistart_c16": {
+        "init_mtre_mm": 7.761,
+        "hybrid_final_mtre_mm": 53.399,
+        "hybrid_screen_20step_s": 5.289,
+        "hybrid_polish_10step_s": 17.602,
+        "hybrid_total_search_s": 22.891,
+        "spatial_c16_step_s": 6.331,
+        "spatial_c16_30step_est_s": 189.94,
+        "hybrid_speedup_vs_spatial_30step": 8.3
+      },
+      "rss_MiB": 3022.8
+    },
+    {
+      "dataset": "ljubljana",
+      "subject": "subject01",
+      "image_shape": [
+        128,
+        165
+      ],
+      "volume_shape": [
+        512,
+        512,
+        391
+      ],
+      "pou_setup_s": 0.853,
+      "two_basis_setup_s": 6.828,
+      "ncc_pou_vs_drr": 0.8892,
+      "ncc_drr_vs_xray": 0.866,
+      "ncc_pou_vs_xray": 0.8031,
+      "per_batch": {
+        "B1": {
+          "batch_size": 1,
+          "spatial_fwd": {
+            "median_ms": 736.54,
+            "min_ms": 657.12,
+            "max_ms": 974.12
+          },
+          "spatial_fwd_bwd": {
+            "median_ms": 1464.22,
+            "min_ms": 1346.34,
+            "max_ms": 1530.4
+          },
+          "pou_fwd": {
+            "median_ms": 5.74,
+            "min_ms": 5.45,
+            "max_ms": 6.66
+          },
+          "pou_fwd_bwd": {
+            "median_ms": 15.82,
+            "min_ms": 14.73,
+            "max_ms": 20.02
+          },
+          "two_basis_fwd_bwd": {
+            "median_ms": 56.53,
+            "min_ms": 53.67,
+            "max_ms": 68.38
+          },
+          "speedup_fwd": 128.32,
+          "speedup_fwd_bwd": 92.55,
+          "speedup_two_basis_fwd_bwd": 25.9
+        },
+        "B16": {
+          "batch_size": 16,
+          "spatial_fwd": {
+            "median_ms": 3053.03,
+            "min_ms": 2954.65,
+            "max_ms": 3120.92
+          },
+          "spatial_fwd_bwd": {
+            "median_ms": 7357.68,
+            "min_ms": 6898.37,
+            "max_ms": 7451.98
+          },
+          "pou_fwd": {
+            "median_ms": 63.47,
+            "min_ms": 59.12,
+            "max_ms": 79.79
+          },
+          "pou_fwd_bwd": {
+            "median_ms": 139.25,
+            "min_ms": 132.73,
+            "max_ms": 145.42
+          },
+          "two_basis_fwd_bwd": {
+            "median_ms": 188.01,
+            "min_ms": 173.48,
+            "max_ms": 190.39
+          },
+          "speedup_fwd": 48.1,
+          "speedup_fwd_bwd": 52.84,
+          "speedup_two_basis_fwd_bwd": 39.13
+        }
+      },
+      "cpu_multistart_c16": {
+        "init_mtre_mm": 7.507,
+        "hybrid_final_mtre_mm": 9.049,
+        "hybrid_screen_20step_s": 4.975,
+        "hybrid_polish_10step_s": 24.687,
+        "hybrid_total_search_s": 29.662,
+        "spatial_c16_step_s": 8.265,
+        "spatial_c16_30step_est_s": 247.95,
+        "hybrid_speedup_vs_spatial_30step": 8.36
+      },
+      "rss_MiB": 3687.7
+    }
+  ]
+}

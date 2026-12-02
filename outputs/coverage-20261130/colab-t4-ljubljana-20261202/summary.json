@@ -1,0 +1,2337 @@
+{
+  "schema": "DFVR-LJUBLJANA-DSA-2",
+  "device": "cuda",
+  "gpu_name": "Tesla T4",
+  "scale": 15,
+  "n_samples": 250,
+  "grid_blocks": [
+    2,
+    2,
+    2
+  ],
+  "block_res": 80,
+  "micro_batch": 16,
+  "smoke": false,
+  "cases": [
+    {
+      "subject": "subject01",
+      "dataset": "ljubljana",
+      "modality": "3D-RA / 2D-DSA cerebral vessels",
+      "angle_deg": 106.37065729118248,
+      "views": [
+        {
+          "view": "frontal",
+          "sdd": 1196.3883056640625,
+          "height": 128,
+          "width": 165,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": 24.881847381591797,
+          "y0": -0.8912994265556335
+        },
+        {
+          "view": "lateral",
+          "sdd": 1249.52392578125,
+          "height": 128,
+          "width": 165,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": 10.951577186584473,
+          "y0": -1.5337587594985962
+        }
+      ],
+      "reference_drr_vs_dsa_ncc": [
+        0.8665180802345276,
+        0.8732466697692871
+      ],
+      "nanodrr_vs_drr_ncc": [
+        0.9980925917625427,
+        0.9958844780921936
+      ],
+      "nanodrr_n_samples": 250,
+      "n_fiducials": 1204,
+      "methods": {
+        "nanodrr-C64-FP32": {
+          "status": "ok",
+          "below_2mm": 4,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 2,
+          "planned_trials": 4,
+          "median_mtre_mm": 0.212361179292202,
+          "median_registration_s": 149.63193367400004,
+          "setup_s": 1.8512999758968363e-05,
+          "warmup_s": 12.112304483000116,
+          "peak_allocated_MiB": 2003.02734375,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject01",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 5.696557998657227,
+              "final_mtre_mm": 0.21003130078315735,
+              "status": "ok",
+              "reg_time_s": 152.16400442099985,
+              "setup_s": 1.8512999758968363e-05,
+              "warmup_s": 12.112304483000116,
+              "peak_allocated_MiB": 2003.025390625
+            },
+            {
+              "subject": "subject01",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 9.099385261535645,
+              "final_mtre_mm": 0.20413801074028015,
+              "status": "ok",
+              "reg_time_s": 154.80810575299984,
+              "setup_s": 1.8512999758968363e-05,
+              "warmup_s": 12.112304483000116,
+              "peak_allocated_MiB": 2003.02734375
+            },
+            {
+              "subject": "subject01",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 13.660785675048828,
+              "final_mtre_mm": 0.21642203629016876,
+              "status": "ok",
+              "reg_time_s": 147.09986292700023,
+              "setup_s": 1.8512999758968363e-05,
+              "warmup_s": 12.112304483000116,
+              "peak_allocated_MiB": 2003.02734375
+            },
+            {
+              "subject": "subject01",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 14.562636375427246,
+              "final_mtre_mm": 0.21469105780124664,
+              "status": "ok",
+              "reg_time_s": 135.35426352499962,
+              "setup_s": 1.8512999758968363e-05,
+              "warmup_s": 12.112304483000116,
+              "peak_allocated_MiB": 2003.02734375
+            }
+          ]
+        },
+        "PoU-FVR+nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 4,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 2,
+          "planned_trials": 4,
+          "median_mtre_mm": 0.2372967079281807,
+          "median_registration_s": 6.511959213999944,
+          "setup_s": 5.2202522439997665,
+          "warmup_s": 2.4186204329998873,
+          "peak_allocated_MiB": 2771.08740234375,
+          "pou_vs_drr_ncc": [
+            0.8898166418075562,
+            0.9325048327445984
+          ],
+          "rows": [
+            {
+              "subject": "subject01",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 5.696557998657227,
+              "final_mtre_mm": 0.2101212441921234,
+              "status": "ok",
+              "reg_time_s": 6.502074830999845,
+              "setup_s": 5.2202522439997665,
+              "warmup_s": 2.4186204329998873,
+              "peak_allocated_MiB": 2771.08740234375
+            },
+            {
+              "subject": "subject01",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 9.099385261535645,
+              "final_mtre_mm": 0.2177266925573349,
+              "status": "ok",
+              "reg_time_s": 6.521843597000043,
+              "setup_s": 5.2202522439997665,
+              "warmup_s": 2.4186204329998873,
+              "peak_allocated_MiB": 2771.08642578125
+            },
+            {
+              "subject": "subject01",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 13.660785675048828,
+              "final_mtre_mm": 0.2568667232990265,
+              "status": "ok",
+              "reg_time_s": 6.439552631999959,
+              "setup_s": 5.2202522439997665,
+              "warmup_s": 2.4186204329998873,
+              "peak_allocated_MiB": 2771.08642578125
+            },
+            {
+              "subject": "subject01",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 14.562636375427246,
+              "final_mtre_mm": 0.27285701036453247,
+              "status": "ok",
+              "reg_time_s": 6.529113200000211,
+              "setup_s": 5.2202522439997665,
+              "warmup_s": 2.4186204329998873,
+              "peak_allocated_MiB": 2771.08642578125
+            }
+          ]
+        },
+        "Random-nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 0,
+          "bounded_below_2mm": 0,
+          "wide_below_2mm": 0,
+          "planned_trials": 4,
+          "median_mtre_mm": 12.823976516723633,
+          "median_registration_s": 3.6976623840000684,
+          "setup_s": 6.345400015561609e-05,
+          "warmup_s": 0.6522218719996999,
+          "peak_allocated_MiB": 1984.84130859375,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject01",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 5.696557998657227,
+              "final_mtre_mm": 12.640424728393555,
+              "status": "ok",
+              "reg_time_s": 3.742384468000182,
+              "setup_s": 6.345400015561609e-05,
+              "warmup_s": 0.6522218719996999,
+              "peak_allocated_MiB": 1984.84130859375
+            },
+            {
+              "subject": "subject01",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 9.099385261535645,
+              "final_mtre_mm": 6.964987754821777,
+              "status": "ok",
+              "reg_time_s": 3.9963829630000873,
+              "setup_s": 6.345400015561609e-05,
+              "warmup_s": 0.6522218719996999,
+              "peak_allocated_MiB": 1984.84130859375
+            },
+            {
+              "subject": "subject01",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 13.660785675048828,
+              "final_mtre_mm": 13.007528305053711,
+              "status": "ok",
+              "reg_time_s": 3.6529402999999547,
+              "setup_s": 6.345400015561609e-05,
+              "warmup_s": 0.6522218719996999,
+              "peak_allocated_MiB": 1984.84130859375
+            },
+            {
+              "subject": "subject01",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 14.562636375427246,
+              "final_mtre_mm": 15.9154052734375,
+              "status": "ok",
+              "reg_time_s": 3.4497679669998433,
+              "setup_s": 6.345400015561609e-05,
+              "warmup_s": 0.6522218719996999,
+              "peak_allocated_MiB": 1984.84130859375
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "subject02",
+      "dataset": "ljubljana",
+      "modality": "3D-RA / 2D-DSA cerebral vessels",
+      "angle_deg": 103.26280908911207,
+      "views": [
+        {
+          "view": "frontal",
+          "sdd": 1193.67333984375,
+          "height": 128,
+          "width": 165,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": 6.132741451263428,
+          "y0": 0.019071411341428757
+        },
+        {
+          "view": "lateral",
+          "sdd": 1215.44384765625,
+          "height": 128,
+          "width": 165,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": 28.395893096923828,
+          "y0": 0.331329345703125
+        }
+      ],
+      "reference_drr_vs_dsa_ncc": [
+        0.8232684135437012,
+        0.7994705438613892
+      ],
+      "nanodrr_vs_drr_ncc": [
+        0.9955029487609863,
+        0.9928797483444214
+      ],
+      "nanodrr_n_samples": 250,
+      "n_fiducials": 2203,
+      "methods": {
+        "nanodrr-C64-FP32": {
+          "status": "ok",
+          "below_2mm": 4,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 2,
+          "planned_trials": 4,
+          "median_mtre_mm": 0.34689997881650925,
+          "median_registration_s": 141.32726488499998,
+          "setup_s": 1.580400021339301e-05,
+          "warmup_s": 10.494790716999887,
+          "peak_allocated_MiB": 2003.03857421875,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject02",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 7.8512444496154785,
+              "final_mtre_mm": 0.204629048705101,
+              "status": "ok",
+              "reg_time_s": 145.72788572599984,
+              "setup_s": 1.580400021339301e-05,
+              "warmup_s": 10.494790716999887,
+              "peak_allocated_MiB": 2003.03662109375
+            },
+            {
+              "subject": "subject02",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 6.622717380523682,
+              "final_mtre_mm": 0.207988902926445,
+              "status": "ok",
+              "reg_time_s": 147.0843527889997,
+              "setup_s": 1.580400021339301e-05,
+              "warmup_s": 10.494790716999887,
+              "peak_allocated_MiB": 2003.03857421875
+            },
+            {
+              "subject": "subject02",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 19.841236114501953,
+              "final_mtre_mm": 0.581579327583313,
+              "status": "ok",
+              "reg_time_s": 136.7306170830002,
+              "setup_s": 1.580400021339301e-05,
+              "warmup_s": 10.494790716999887,
+              "peak_allocated_MiB": 2003.03857421875
+            },
+            {
+              "subject": "subject02",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 14.92519474029541,
+              "final_mtre_mm": 0.4858110547065735,
+              "status": "ok",
+              "reg_time_s": 136.9266440440001,
+              "setup_s": 1.580400021339301e-05,
+              "warmup_s": 10.494790716999887,
+              "peak_allocated_MiB": 2003.03857421875
+            }
+          ]
+        },
+        "PoU-FVR+nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 3,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 1,
+          "planned_trials": 4,
+          "median_mtre_mm": 0.8709745034575462,
+          "median_registration_s": 6.368015523499935,
+          "setup_s": 3.8878560170001037,
+          "warmup_s": 0.9842396960002588,
+          "peak_allocated_MiB": 2771.0986328125,
+          "pou_vs_drr_ncc": [
+            0.8700900077819824,
+            0.9113211631774902
+          ],
+          "rows": [
+            {
+              "subject": "subject02",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 7.8512444496154785,
+              "final_mtre_mm": 0.2327214926481247,
+              "status": "ok",
+              "reg_time_s": 6.396938799000054,
+              "setup_s": 3.8878560170001037,
+              "warmup_s": 0.9842396960002588,
+              "peak_allocated_MiB": 2771.0986328125
+            },
+            {
+              "subject": "subject02",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 6.622717380523682,
+              "final_mtre_mm": 0.24013416469097137,
+              "status": "ok",
+              "reg_time_s": 6.329601262999859,
+              "setup_s": 3.8878560170001037,
+              "warmup_s": 0.9842396960002588,
+              "peak_allocated_MiB": 2771.09765625
+            },
+            {
+              "subject": "subject02",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 19.841236114501953,
+              "final_mtre_mm": 23.342363357543945,
+              "status": "ok",
+              "reg_time_s": 6.339092247999815,
+              "setup_s": 3.8878560170001037,
+              "warmup_s": 0.9842396960002588,
+              "peak_allocated_MiB": 2771.09765625
+            },
+            {
+              "subject": "subject02",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 14.92519474029541,
+              "final_mtre_mm": 1.501814842224121,
+              "status": "ok",
+              "reg_time_s": 6.420619514000009,
+              "setup_s": 3.8878560170001037,
+              "warmup_s": 0.9842396960002588,
+              "peak_allocated_MiB": 2771.09765625
+            }
+          ]
+        },
+        "Random-nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 0,
+          "bounded_below_2mm": 0,
+          "wide_below_2mm": 0,
+          "planned_trials": 4,
+          "median_mtre_mm": 17.93330669403076,
+          "median_registration_s": 3.5460858855001334,
+          "setup_s": 6.38880001133657e-05,
+          "warmup_s": 0.6248298529999374,
+          "peak_allocated_MiB": 1984.8525390625,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject02",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 7.8512444496154785,
+              "final_mtre_mm": 5.629410266876221,
+              "status": "ok",
+              "reg_time_s": 3.5629848240000683,
+              "setup_s": 6.38880001133657e-05,
+              "warmup_s": 0.6248298529999374,
+              "peak_allocated_MiB": 1984.8525390625
+            },
+            {
+              "subject": "subject02",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 6.622717380523682,
+              "final_mtre_mm": 14.1851806640625,
+              "status": "ok",
+              "reg_time_s": 3.5830090979998204,
+              "setup_s": 6.38880001133657e-05,
+              "warmup_s": 0.6248298529999374,
+              "peak_allocated_MiB": 1984.8525390625
+            },
+            {
+              "subject": "subject02",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 19.841236114501953,
+              "final_mtre_mm": 38.54128646850586,
+              "status": "ok",
+              "reg_time_s": 3.2802759680002964,
+              "setup_s": 6.38880001133657e-05,
+              "warmup_s": 0.6248298529999374,
+              "peak_allocated_MiB": 1984.8525390625
+            },
+            {
+              "subject": "subject02",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 14.92519474029541,
+              "final_mtre_mm": 21.681432723999023,
+              "status": "ok",
+              "reg_time_s": 3.5291869470001984,
+              "setup_s": 6.38880001133657e-05,
+              "warmup_s": 0.6248298529999374,
+              "peak_allocated_MiB": 1984.8525390625
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "subject03",
+      "dataset": "ljubljana",
+      "modality": "3D-RA / 2D-DSA cerebral vessels",
+      "angle_deg": 89.96531644401878,
+      "views": [
+        {
+          "view": "frontal",
+          "sdd": 1185.197509765625,
+          "height": 165,
+          "width": 128,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": -0.12398766726255417,
+          "y0": 4.140254020690918
+        },
+        {
+          "view": "lateral",
+          "sdd": 1218.4903564453125,
+          "height": 165,
+          "width": 128,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": 21.715465545654297,
+          "y0": 0.3136960566043854
+        }
+      ],
+      "reference_drr_vs_dsa_ncc": [
+        0.8093612790107727,
+        0.8357323408126831
+      ],
+      "nanodrr_vs_drr_ncc": [
+        0.9944813251495361,
+        0.9957484602928162
+      ],
+      "nanodrr_n_samples": 250,
+      "n_fiducials": 2045,
+      "methods": {
+        "nanodrr-C64-FP32": {
+          "status": "ok",
+          "below_2mm": 4,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 2,
+          "planned_trials": 4,
+          "median_mtre_mm": 0.30686312913894653,
+          "median_registration_s": 113.71395443350025,
+          "setup_s": 1.5668000287405448e-05,
+          "warmup_s": 9.089522701000078,
+          "peak_allocated_MiB": 1994.0625,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject03",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 13.228243827819824,
+              "final_mtre_mm": 0.3118153512477875,
+              "status": "ok",
+              "reg_time_s": 108.03819754799997,
+              "setup_s": 1.5668000287405448e-05,
+              "warmup_s": 9.089522701000078,
+              "peak_allocated_MiB": 1994.060546875
+            },
+            {
+              "subject": "subject03",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 10.349190711975098,
+              "final_mtre_mm": 0.3019109070301056,
+              "status": "ok",
+              "reg_time_s": 114.99068259200021,
+              "setup_s": 1.5668000287405448e-05,
+              "warmup_s": 9.089522701000078,
+              "peak_allocated_MiB": 1994.0625
+            },
+            {
+              "subject": "subject03",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 15.667999267578125,
+              "final_mtre_mm": 0.3255676031112671,
+              "status": "ok",
+              "reg_time_s": 112.43722627500028,
+              "setup_s": 1.5668000287405448e-05,
+              "warmup_s": 9.089522701000078,
+              "peak_allocated_MiB": 1994.0625
+            },
+            {
+              "subject": "subject03",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 14.808015823364258,
+              "final_mtre_mm": 0.290062814950943,
+              "status": "ok",
+              "reg_time_s": 121.82551254099963,
+              "setup_s": 1.5668000287405448e-05,
+              "warmup_s": 9.089522701000078,
+              "peak_allocated_MiB": 1994.0625
+            }
+          ]
+        },
+        "PoU-FVR+nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 4,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 2,
+          "planned_trials": 4,
+          "median_mtre_mm": 0.3257185220718384,
+          "median_registration_s": 5.68959116149972,
+          "setup_s": 3.946540847000506,
+          "warmup_s": 0.8173213910004051,
+          "peak_allocated_MiB": 2761.0966796875,
+          "pou_vs_drr_ncc": [
+            0.8879409432411194,
+            0.9186410903930664
+          ],
+          "rows": [
+            {
+              "subject": "subject03",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 13.228243827819824,
+              "final_mtre_mm": 0.33000287413597107,
+              "status": "ok",
+              "reg_time_s": 5.6696333029995,
+              "setup_s": 3.946540847000506,
+              "warmup_s": 0.8173213910004051,
+              "peak_allocated_MiB": 2761.0966796875
+            },
+            {
+              "subject": "subject03",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 10.349190711975098,
+              "final_mtre_mm": 0.30426540970802307,
+              "status": "ok",
+              "reg_time_s": 5.598168926000653,
+              "setup_s": 3.946540847000506,
+              "warmup_s": 0.8173213910004051,
+              "peak_allocated_MiB": 2761.095703125
+            },
+            {
+              "subject": "subject03",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 15.667999267578125,
+              "final_mtre_mm": 0.3214341700077057,
+              "status": "ok",
+              "reg_time_s": 5.7462632260003375,
+              "setup_s": 3.946540847000506,
+              "warmup_s": 0.8173213910004051,
+              "peak_allocated_MiB": 2761.095703125
+            },
+            {
+              "subject": "subject03",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 14.808015823364258,
+              "final_mtre_mm": 0.7228168845176697,
+              "status": "ok",
+              "reg_time_s": 5.70954901999994,
+              "setup_s": 3.946540847000506,
+              "warmup_s": 0.8173213910004051,
+              "peak_allocated_MiB": 2761.095703125
+            }
+          ]
+        },
+        "Random-nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 0,
+          "bounded_below_2mm": 0,
+          "wide_below_2mm": 0,
+          "planned_trials": 4,
+          "median_mtre_mm": 24.400009155273438,
+          "median_registration_s": 2.7693429920004746,
+          "setup_s": 0.00010043500060419319,
+          "warmup_s": 0.4443427819996941,
+          "peak_allocated_MiB": 1975.14697265625,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject03",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 13.228243827819824,
+              "final_mtre_mm": 17.343137741088867,
+              "status": "ok",
+              "reg_time_s": 2.5779724209996857,
+              "setup_s": 0.00010043500060419319,
+              "warmup_s": 0.4443427819996941,
+              "peak_allocated_MiB": 1975.14697265625
+            },
+            {
+              "subject": "subject03",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 10.349190711975098,
+              "final_mtre_mm": 21.38223648071289,
+              "status": "ok",
+              "reg_time_s": 2.9599456160003683,
+              "setup_s": 0.00010043500060419319,
+              "warmup_s": 0.4443427819996941,
+              "peak_allocated_MiB": 1975.14697265625
+            },
+            {
+              "subject": "subject03",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 15.667999267578125,
+              "final_mtre_mm": 38.54627227783203,
+              "status": "ok",
+              "reg_time_s": 2.671416426000178,
+              "setup_s": 0.00010043500060419319,
+              "warmup_s": 0.4443427819996941,
+              "peak_allocated_MiB": 1975.14697265625
+            },
+            {
+              "subject": "subject03",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 14.808015823364258,
+              "final_mtre_mm": 27.417781829833984,
+              "status": "ok",
+              "reg_time_s": 2.867269558000771,
+              "setup_s": 0.00010043500060419319,
+              "warmup_s": 0.4443427819996941,
+              "peak_allocated_MiB": 1975.14697265625
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "subject04",
+      "dataset": "ljubljana",
+      "modality": "3D-RA / 2D-DSA cerebral vessels",
+      "angle_deg": 89.83234688454559,
+      "views": [
+        {
+          "view": "frontal",
+          "sdd": 1133.8922119140625,
+          "height": 128,
+          "width": 165,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": 2.1559813022613525,
+          "y0": -0.36169883608818054
+        },
+        {
+          "view": "lateral",
+          "sdd": 1220.6866455078125,
+          "height": 128,
+          "width": 128,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": 1.0276849269866943,
+          "y0": -0.8020520210266113
+        }
+      ],
+      "reference_drr_vs_dsa_ncc": [
+        0.7910501956939697,
+        0.8633151054382324
+      ],
+      "nanodrr_vs_drr_ncc": [
+        0.9950425028800964,
+        0.9926924705505371
+      ],
+      "nanodrr_n_samples": 250,
+      "n_fiducials": 1451,
+      "methods": {
+        "nanodrr-C64-FP32": {
+          "status": "ok",
+          "below_2mm": 3,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 1,
+          "planned_trials": 4,
+          "median_mtre_mm": 0.7806913927197456,
+          "median_registration_s": 116.66541977299994,
+          "setup_s": 1.0969999493681826e-05,
+          "warmup_s": 8.410287423999762,
+          "peak_allocated_MiB": 1999.61962890625,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject04",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 10.151765823364258,
+              "final_mtre_mm": 0.1915159374475479,
+              "status": "ok",
+              "reg_time_s": 115.44485743299992,
+              "setup_s": 1.0969999493681826e-05,
+              "warmup_s": 8.410287423999762,
+              "peak_allocated_MiB": 1999.61767578125
+            },
+            {
+              "subject": "subject04",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 10.439099311828613,
+              "final_mtre_mm": 0.18651515245437622,
+              "status": "ok",
+              "reg_time_s": 114.21251641900017,
+              "setup_s": 1.0969999493681826e-05,
+              "warmup_s": 8.410287423999762,
+              "peak_allocated_MiB": 1999.61962890625
+            },
+            {
+              "subject": "subject04",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 22.16710662841797,
+              "final_mtre_mm": 1.3698668479919434,
+              "status": "ok",
+              "reg_time_s": 120.81988927099974,
+              "setup_s": 1.0969999493681826e-05,
+              "warmup_s": 8.410287423999762,
+              "peak_allocated_MiB": 1999.61962890625
+            },
+            {
+              "subject": "subject04",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 11.888040542602539,
+              "final_mtre_mm": 8.983733177185059,
+              "status": "ok",
+              "reg_time_s": 117.88598211299995,
+              "setup_s": 1.0969999493681826e-05,
+              "warmup_s": 8.410287423999762,
+              "peak_allocated_MiB": 1999.61962890625
+            }
+          ]
+        },
+        "PoU-FVR+nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 3,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 1,
+          "planned_trials": 4,
+          "median_mtre_mm": 0.2104855328798294,
+          "median_registration_s": 5.596747314999902,
+          "setup_s": 4.405945038999562,
+          "warmup_s": 1.1325333200002206,
+          "peak_allocated_MiB": 2769.74951171875,
+          "pou_vs_drr_ncc": [
+            0.9127489328384399,
+            0.9232474565505981
+          ],
+          "rows": [
+            {
+              "subject": "subject04",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 10.151765823364258,
+              "final_mtre_mm": 0.1829126477241516,
+              "status": "ok",
+              "reg_time_s": 5.544569183000021,
+              "setup_s": 4.405945038999562,
+              "warmup_s": 1.1325333200002206,
+              "peak_allocated_MiB": 2769.74951171875
+            },
+            {
+              "subject": "subject04",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 10.439099311828613,
+              "final_mtre_mm": 0.20054465532302856,
+              "status": "ok",
+              "reg_time_s": 5.616086680999615,
+              "setup_s": 4.405945038999562,
+              "warmup_s": 1.1325333200002206,
+              "peak_allocated_MiB": 2769.74853515625
+            },
+            {
+              "subject": "subject04",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 22.16710662841797,
+              "final_mtre_mm": 2.6702022552490234,
+              "status": "ok",
+              "reg_time_s": 5.5774079490001895,
+              "setup_s": 4.405945038999562,
+              "warmup_s": 1.1325333200002206,
+              "peak_allocated_MiB": 2769.74853515625
+            },
+            {
+              "subject": "subject04",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 11.888040542602539,
+              "final_mtre_mm": 0.22042641043663025,
+              "status": "ok",
+              "reg_time_s": 5.6573228400002336,
+              "setup_s": 4.405945038999562,
+              "warmup_s": 1.1325333200002206,
+              "peak_allocated_MiB": 2769.74853515625
+            }
+          ]
+        },
+        "Random-nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 1,
+          "bounded_below_2mm": 1,
+          "wide_below_2mm": 0,
+          "planned_trials": 4,
+          "median_mtre_mm": 23.449417114257812,
+          "median_registration_s": 2.8233768449999843,
+          "setup_s": 9.155800034932327e-05,
+          "warmup_s": 0.5025889080006891,
+          "peak_allocated_MiB": 1983.8310546875,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject04",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 10.151765823364258,
+              "final_mtre_mm": 26.23467445373535,
+              "status": "ok",
+              "reg_time_s": 2.8075959460002196,
+              "setup_s": 9.155800034932327e-05,
+              "warmup_s": 0.5025889080006891,
+              "peak_allocated_MiB": 1983.8310546875
+            },
+            {
+              "subject": "subject04",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 10.439099311828613,
+              "final_mtre_mm": 0.8566043972969055,
+              "status": "ok",
+              "reg_time_s": 2.839157743999749,
+              "setup_s": 9.155800034932327e-05,
+              "warmup_s": 0.5025889080006891,
+              "peak_allocated_MiB": 1983.8310546875
+            },
+            {
+              "subject": "subject04",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 22.16710662841797,
+              "final_mtre_mm": 34.07657241821289,
+              "status": "ok",
+              "reg_time_s": 2.8058461620003072,
+              "setup_s": 9.155800034932327e-05,
+              "warmup_s": 0.5025889080006891,
+              "peak_allocated_MiB": 1983.8310546875
+            },
+            {
+              "subject": "subject04",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 11.888040542602539,
+              "final_mtre_mm": 20.664159774780273,
+              "status": "ok",
+              "reg_time_s": 2.856434842999988,
+              "setup_s": 9.155800034932327e-05,
+              "warmup_s": 0.5025889080006891,
+              "peak_allocated_MiB": 1983.8310546875
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "subject05",
+      "dataset": "ljubljana",
+      "modality": "3D-RA / 2D-DSA cerebral vessels",
+      "angle_deg": 111.47072432887359,
+      "views": [
+        {
+          "view": "frontal",
+          "sdd": 1198.726318359375,
+          "height": 128,
+          "width": 165,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": -5.501232624053955,
+          "y0": -0.12265295535326004
+        },
+        {
+          "view": "lateral",
+          "sdd": 1199.1131591796875,
+          "height": 128,
+          "width": 165,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": -4.637426376342773,
+          "y0": -0.1777523159980774
+        }
+      ],
+      "reference_drr_vs_dsa_ncc": [
+        0.797518789768219,
+        0.7407798171043396
+      ],
+      "nanodrr_vs_drr_ncc": [
+        0.9960077404975891,
+        0.9926367402076721
+      ],
+      "nanodrr_n_samples": 250,
+      "n_fiducials": 1169,
+      "methods": {
+        "nanodrr-C64-FP32": {
+          "status": "ok",
+          "below_2mm": 4,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 2,
+          "planned_trials": 4,
+          "median_mtre_mm": 0.09885546192526817,
+          "median_registration_s": 152.9316297520004,
+          "setup_s": 1.0476999705133494e-05,
+          "warmup_s": 10.926445523000439,
+          "peak_allocated_MiB": 1993.02685546875,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject05",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 9.889820098876953,
+              "final_mtre_mm": 0.09507574141025543,
+              "status": "ok",
+              "reg_time_s": 151.9734657580002,
+              "setup_s": 1.0476999705133494e-05,
+              "warmup_s": 10.926445523000439,
+              "peak_allocated_MiB": 1993.02490234375
+            },
+            {
+              "subject": "subject05",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 10.568011283874512,
+              "final_mtre_mm": 0.10210967808961868,
+              "status": "ok",
+              "reg_time_s": 151.99724273300035,
+              "setup_s": 1.0476999705133494e-05,
+              "warmup_s": 10.926445523000439,
+              "peak_allocated_MiB": 1993.02685546875
+            },
+            {
+              "subject": "subject05",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 23.391658782958984,
+              "final_mtre_mm": 0.10337142646312714,
+              "status": "ok",
+              "reg_time_s": 156.99598757900003,
+              "setup_s": 1.0476999705133494e-05,
+              "warmup_s": 10.926445523000439,
+              "peak_allocated_MiB": 1993.02685546875
+            },
+            {
+              "subject": "subject05",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 19.760339736938477,
+              "final_mtre_mm": 0.09560124576091766,
+              "status": "ok",
+              "reg_time_s": 153.86601677100043,
+              "setup_s": 1.0476999705133494e-05,
+              "warmup_s": 10.926445523000439,
+              "peak_allocated_MiB": 1993.02685546875
+            }
+          ]
+        },
+        "PoU-FVR+nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 4,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 2,
+          "planned_trials": 4,
+          "median_mtre_mm": 0.1079464703798294,
+          "median_registration_s": 6.73068385400029,
+          "setup_s": 3.823442048999823,
+          "warmup_s": 1.0010081700002047,
+          "peak_allocated_MiB": 2761.0869140625,
+          "pou_vs_drr_ncc": [
+            0.7869123220443726,
+            0.8878538012504578
+          ],
+          "rows": [
+            {
+              "subject": "subject05",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 9.889820098876953,
+              "final_mtre_mm": 0.10315302014350891,
+              "status": "ok",
+              "reg_time_s": 6.703972289000376,
+              "setup_s": 3.823442048999823,
+              "warmup_s": 1.0010081700002047,
+              "peak_allocated_MiB": 2761.0869140625
+            },
+            {
+              "subject": "subject05",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 10.568011283874512,
+              "final_mtre_mm": 0.11088936775922775,
+              "status": "ok",
+              "reg_time_s": 6.668623328000649,
+              "setup_s": 3.823442048999823,
+              "warmup_s": 1.0010081700002047,
+              "peak_allocated_MiB": 2761.0859375
+            },
+            {
+              "subject": "subject05",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 23.391658782958984,
+              "final_mtre_mm": 1.2036523818969727,
+              "status": "ok",
+              "reg_time_s": 6.867049605999455,
+              "setup_s": 3.823442048999823,
+              "warmup_s": 1.0010081700002047,
+              "peak_allocated_MiB": 2761.0859375
+            },
+            {
+              "subject": "subject05",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 19.760339736938477,
+              "final_mtre_mm": 0.10500357300043106,
+              "status": "ok",
+              "reg_time_s": 6.757395419000204,
+              "setup_s": 3.823442048999823,
+              "warmup_s": 1.0010081700002047,
+              "peak_allocated_MiB": 2761.0859375
+            }
+          ]
+        },
+        "Random-nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 1,
+          "bounded_below_2mm": 1,
+          "wide_below_2mm": 0,
+          "planned_trials": 4,
+          "median_mtre_mm": 22.31594753265381,
+          "median_registration_s": 3.8739999610002087,
+          "setup_s": 6.32050005151541e-05,
+          "warmup_s": 0.6787426320006489,
+          "peak_allocated_MiB": 1974.8408203125,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject05",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 9.889820098876953,
+              "final_mtre_mm": 1.1816421747207642,
+              "status": "ok",
+              "reg_time_s": 3.896290186000442,
+              "setup_s": 6.32050005151541e-05,
+              "warmup_s": 0.6787426320006489,
+              "peak_allocated_MiB": 1974.8408203125
+            },
+            {
+              "subject": "subject05",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 10.568011283874512,
+              "final_mtre_mm": 21.41335105895996,
+              "status": "ok",
+              "reg_time_s": 3.7749572329994407,
+              "setup_s": 6.32050005151541e-05,
+              "warmup_s": 0.6787426320006489,
+              "peak_allocated_MiB": 1974.8408203125
+            },
+            {
+              "subject": "subject05",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 23.391658782958984,
+              "final_mtre_mm": 23.218544006347656,
+              "status": "ok",
+              "reg_time_s": 4.049784716999966,
+              "setup_s": 6.32050005151541e-05,
+              "warmup_s": 0.6787426320006489,
+              "peak_allocated_MiB": 1974.8408203125
+            },
+            {
+              "subject": "subject05",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 19.760339736938477,
+              "final_mtre_mm": 39.2105598449707,
+              "status": "ok",
+              "reg_time_s": 3.8517097359999752,
+              "setup_s": 6.32050005151541e-05,
+              "warmup_s": 0.6787426320006489,
+              "peak_allocated_MiB": 1974.8408203125
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "subject06",
+      "dataset": "ljubljana",
+      "modality": "3D-RA / 2D-DSA cerebral vessels",
+      "angle_deg": 110.81767804392233,
+      "views": [
+        {
+          "view": "frontal",
+          "sdd": 1206.760498046875,
+          "height": 128,
+          "width": 165,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": 10.430360794067383,
+          "y0": -0.33238208293914795
+        },
+        {
+          "view": "lateral",
+          "sdd": 1204.732177734375,
+          "height": 128,
+          "width": 165,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": 4.934372901916504,
+          "y0": -0.6920506358146667
+        }
+      ],
+      "reference_drr_vs_dsa_ncc": [
+        0.9108535051345825,
+        0.8276972770690918
+      ],
+      "nanodrr_vs_drr_ncc": [
+        0.9947164058685303,
+        0.9914870262145996
+      ],
+      "nanodrr_n_samples": 250,
+      "n_fiducials": 2100,
+      "methods": {
+        "nanodrr-C64-FP32": {
+          "status": "ok",
+          "below_2mm": 2,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 0,
+          "planned_trials": 4,
+          "median_mtre_mm": 2.703663617372513,
+          "median_registration_s": 159.07931650199998,
+          "setup_s": 1.7178000234707724e-05,
+          "warmup_s": 11.212321383999551,
+          "peak_allocated_MiB": 2023.03759765625,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject06",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 6.24161434173584,
+              "final_mtre_mm": 0.15876013040542603,
+              "status": "ok",
+              "reg_time_s": 154.07377105900014,
+              "setup_s": 1.7178000234707724e-05,
+              "warmup_s": 11.212321383999551,
+              "peak_allocated_MiB": 2023.03564453125
+            },
+            {
+              "subject": "subject06",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 12.471092224121094,
+              "final_mtre_mm": 0.14592017233371735,
+              "status": "ok",
+              "reg_time_s": 144.07902539099996,
+              "setup_s": 1.7178000234707724e-05,
+              "warmup_s": 11.212321383999551,
+              "peak_allocated_MiB": 2023.03759765625
+            },
+            {
+              "subject": "subject06",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 16.04373550415039,
+              "final_mtre_mm": 5.2485671043396,
+              "status": "ok",
+              "reg_time_s": 166.19323458500003,
+              "setup_s": 1.7178000234707724e-05,
+              "warmup_s": 11.212321383999551,
+              "peak_allocated_MiB": 2023.03759765625
+            },
+            {
+              "subject": "subject06",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 23.779705047607422,
+              "final_mtre_mm": 9.511171340942383,
+              "status": "ok",
+              "reg_time_s": 164.08486194499983,
+              "setup_s": 1.7178000234707724e-05,
+              "warmup_s": 11.212321383999551,
+              "peak_allocated_MiB": 2023.03759765625
+            }
+          ]
+        },
+        "PoU-FVR+nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 2,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 0,
+          "planned_trials": 4,
+          "median_mtre_mm": 1.537299782037735,
+          "median_registration_s": 6.784581591500228,
+          "setup_s": 3.7874891090004894,
+          "warmup_s": 1.0146472879996509,
+          "peak_allocated_MiB": 2791.09765625,
+          "pou_vs_drr_ncc": [
+            0.904681384563446,
+            0.8912163972854614
+          ],
+          "rows": [
+            {
+              "subject": "subject06",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 6.24161434173584,
+              "final_mtre_mm": 0.14002235233783722,
+              "status": "ok",
+              "reg_time_s": 6.686949533000188,
+              "setup_s": 3.7874891090004894,
+              "warmup_s": 1.0146472879996509,
+              "peak_allocated_MiB": 2791.09765625
+            },
+            {
+              "subject": "subject06",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 12.471092224121094,
+              "final_mtre_mm": 0.3149738907814026,
+              "status": "ok",
+              "reg_time_s": 6.662671300000511,
+              "setup_s": 3.7874891090004894,
+              "warmup_s": 1.0146472879996509,
+              "peak_allocated_MiB": 2791.0966796875
+            },
+            {
+              "subject": "subject06",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 16.04373550415039,
+              "final_mtre_mm": 19.663236618041992,
+              "status": "ok",
+              "reg_time_s": 6.882213650000267,
+              "setup_s": 3.7874891090004894,
+              "warmup_s": 1.0146472879996509,
+              "peak_allocated_MiB": 2791.0966796875
+            },
+            {
+              "subject": "subject06",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 23.779705047607422,
+              "final_mtre_mm": 2.7596256732940674,
+              "status": "ok",
+              "reg_time_s": 7.247374780999962,
+              "setup_s": 3.7874891090004894,
+              "warmup_s": 1.0146472879996509,
+              "peak_allocated_MiB": 2791.0966796875
+            }
+          ]
+        },
+        "Random-nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 0,
+          "bounded_below_2mm": 0,
+          "wide_below_2mm": 0,
+          "planned_trials": 4,
+          "median_mtre_mm": 17.813159942626953,
+          "median_registration_s": 4.027563542499593,
+          "setup_s": 8.768399948166916e-05,
+          "warmup_s": 0.6472356630001741,
+          "peak_allocated_MiB": 2004.8515625,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject06",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 6.24161434173584,
+              "final_mtre_mm": 12.391402244567871,
+              "status": "ok",
+              "reg_time_s": 3.6714193279995015,
+              "setup_s": 8.768399948166916e-05,
+              "warmup_s": 0.6472356630001741,
+              "peak_allocated_MiB": 2004.8515625
+            },
+            {
+              "subject": "subject06",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 12.471092224121094,
+              "final_mtre_mm": 16.271554946899414,
+              "status": "ok",
+              "reg_time_s": 3.5443207810003514,
+              "setup_s": 8.768399948166916e-05,
+              "warmup_s": 0.6472356630001741,
+              "peak_allocated_MiB": 2004.8515625
+            },
+            {
+              "subject": "subject06",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 16.04373550415039,
+              "final_mtre_mm": 19.354764938354492,
+              "status": "ok",
+              "reg_time_s": 4.43315467299999,
+              "setup_s": 8.768399948166916e-05,
+              "warmup_s": 0.6472356630001741,
+              "peak_allocated_MiB": 2004.8515625
+            },
+            {
+              "subject": "subject06",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 23.779705047607422,
+              "final_mtre_mm": 27.305830001831055,
+              "status": "ok",
+              "reg_time_s": 4.383707756999684,
+              "setup_s": 8.768399948166916e-05,
+              "warmup_s": 0.6472356630001741,
+              "peak_allocated_MiB": 2004.8515625
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "subject07",
+      "dataset": "ljubljana",
+      "modality": "3D-RA / 2D-DSA cerebral vessels",
+      "angle_deg": 104.24026399053541,
+      "views": [
+        {
+          "view": "frontal",
+          "sdd": 1220.7352294921875,
+          "height": 128,
+          "width": 165,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": -12.481989860534668,
+          "y0": 0.0580131821334362
+        },
+        {
+          "view": "lateral",
+          "sdd": 1187.1822509765625,
+          "height": 128,
+          "width": 165,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": 8.856597900390625,
+          "y0": 0.12520959973335266
+        }
+      ],
+      "reference_drr_vs_dsa_ncc": [
+        0.7501857876777649,
+        0.8971230387687683
+      ],
+      "nanodrr_vs_drr_ncc": [
+        0.9983705282211304,
+        0.9969895482063293
+      ],
+      "nanodrr_n_samples": 250,
+      "n_fiducials": 1131,
+      "methods": {
+        "nanodrr-C64-FP32": {
+          "status": "ok",
+          "below_2mm": 4,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 2,
+          "planned_trials": 4,
+          "median_mtre_mm": 0.2737499475479126,
+          "median_registration_s": 142.13399446799986,
+          "setup_s": 1.4293999811343383e-05,
+          "warmup_s": 10.937261368999316,
+          "peak_allocated_MiB": 1993.0263671875,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject07",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 10.59588623046875,
+              "final_mtre_mm": 0.2673344910144806,
+              "status": "ok",
+              "reg_time_s": 147.95098391699958,
+              "setup_s": 1.4293999811343383e-05,
+              "warmup_s": 10.937261368999316,
+              "peak_allocated_MiB": 1993.0244140625
+            },
+            {
+              "subject": "subject07",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 7.8971710205078125,
+              "final_mtre_mm": 0.2737123966217041,
+              "status": "ok",
+              "reg_time_s": 145.22637992899945,
+              "setup_s": 1.4293999811343383e-05,
+              "warmup_s": 10.937261368999316,
+              "peak_allocated_MiB": 1993.0263671875
+            },
+            {
+              "subject": "subject07",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 21.918621063232422,
+              "final_mtre_mm": 0.2944197356700897,
+              "status": "ok",
+              "reg_time_s": 137.80256792100045,
+              "setup_s": 1.4293999811343383e-05,
+              "warmup_s": 10.937261368999316,
+              "peak_allocated_MiB": 1993.0263671875
+            },
+            {
+              "subject": "subject07",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 18.282398223876953,
+              "final_mtre_mm": 0.2737874984741211,
+              "status": "ok",
+              "reg_time_s": 139.04160900700026,
+              "setup_s": 1.4293999811343383e-05,
+              "warmup_s": 10.937261368999316,
+              "peak_allocated_MiB": 1993.0263671875
+            }
+          ]
+        },
+        "PoU-FVR+nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 4,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 2,
+          "planned_trials": 4,
+          "median_mtre_mm": 0.3345123678445816,
+          "median_registration_s": 6.432578806499805,
+          "setup_s": 3.9271825700006957,
+          "warmup_s": 1.0053786810003658,
+          "peak_allocated_MiB": 2761.08642578125,
+          "pou_vs_drr_ncc": [
+            0.9077633619308472,
+            0.9552334547042847
+          ],
+          "rows": [
+            {
+              "subject": "subject07",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 10.59588623046875,
+              "final_mtre_mm": 0.27890199422836304,
+              "status": "ok",
+              "reg_time_s": 6.4396820809997735,
+              "setup_s": 3.9271825700006957,
+              "warmup_s": 1.0053786810003658,
+              "peak_allocated_MiB": 2761.08642578125
+            },
+            {
+              "subject": "subject07",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 7.8971710205078125,
+              "final_mtre_mm": 0.39012274146080017,
+              "status": "ok",
+              "reg_time_s": 6.425475531999837,
+              "setup_s": 3.9271825700006957,
+              "warmup_s": 1.0053786810003658,
+              "peak_allocated_MiB": 2761.08544921875
+            },
+            {
+              "subject": "subject07",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 21.918621063232422,
+              "final_mtre_mm": 1.580496072769165,
+              "status": "ok",
+              "reg_time_s": 6.608174792000682,
+              "setup_s": 3.9271825700006957,
+              "warmup_s": 1.0053786810003658,
+              "peak_allocated_MiB": 2761.08544921875
+            },
+            {
+              "subject": "subject07",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 18.282398223876953,
+              "final_mtre_mm": 0.24740663170814514,
+              "status": "ok",
+              "reg_time_s": 6.387249827999767,
+              "setup_s": 3.9271825700006957,
+              "warmup_s": 1.0053786810003658,
+              "peak_allocated_MiB": 2761.08544921875
+            }
+          ]
+        },
+        "Random-nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 0,
+          "bounded_below_2mm": 0,
+          "wide_below_2mm": 0,
+          "planned_trials": 4,
+          "median_mtre_mm": 10.367881059646606,
+          "median_registration_s": 3.6775215225002285,
+          "setup_s": 6.842899983894313e-05,
+          "warmup_s": 0.6502291070000865,
+          "peak_allocated_MiB": 1974.84033203125,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject07",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 10.59588623046875,
+              "final_mtre_mm": 5.722723960876465,
+              "status": "ok",
+              "reg_time_s": 3.7571052690000215,
+              "setup_s": 6.842899983894313e-05,
+              "warmup_s": 0.6502291070000865,
+              "peak_allocated_MiB": 1974.84033203125
+            },
+            {
+              "subject": "subject07",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 7.8971710205078125,
+              "final_mtre_mm": 6.559652805328369,
+              "status": "ok",
+              "reg_time_s": 3.6761284490003163,
+              "setup_s": 6.842899983894313e-05,
+              "warmup_s": 0.6502291070000865,
+              "peak_allocated_MiB": 1974.84033203125
+            },
+            {
+              "subject": "subject07",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 21.918621063232422,
+              "final_mtre_mm": 14.176109313964844,
+              "status": "ok",
+              "reg_time_s": 3.6595267960001365,
+              "setup_s": 6.842899983894313e-05,
+              "warmup_s": 0.6502291070000865,
+              "peak_allocated_MiB": 1974.84033203125
+            },
+            {
+              "subject": "subject07",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 18.282398223876953,
+              "final_mtre_mm": 25.40630340576172,
+              "status": "ok",
+              "reg_time_s": 3.6789145960001406,
+              "setup_s": 6.842899983894313e-05,
+              "warmup_s": 0.6502291070000865,
+              "peak_allocated_MiB": 1974.84033203125
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "subject08",
+      "dataset": "ljubljana",
+      "modality": "3D-RA / 2D-DSA cerebral vessels",
+      "angle_deg": 89.86124116961761,
+      "views": [
+        {
+          "view": "frontal",
+          "sdd": 1207.404296875,
+          "height": 165,
+          "width": 128,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": 0.1111762672662735,
+          "y0": -0.1827998012304306
+        },
+        {
+          "view": "lateral",
+          "sdd": 1203.8155517578125,
+          "height": 165,
+          "width": 128,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": 4.962589740753174,
+          "y0": -0.3424394428730011
+        }
+      ],
+      "reference_drr_vs_dsa_ncc": [
+        0.8074253797531128,
+        0.8112945556640625
+      ],
+      "nanodrr_vs_drr_ncc": [
+        0.9947361946105957,
+        0.9942954182624817
+      ],
+      "nanodrr_n_samples": 250,
+      "n_fiducials": 2424,
+      "methods": {
+        "nanodrr-C64-FP32": {
+          "status": "ok",
+          "below_2mm": 4,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 2,
+          "planned_trials": 4,
+          "median_mtre_mm": 0.20851857960224152,
+          "median_registration_s": 111.78024712100023,
+          "setup_s": 1.0344999282096978e-05,
+          "warmup_s": 7.53424937499949,
+          "peak_allocated_MiB": 1994.06689453125,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject08",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 9.919281005859375,
+              "final_mtre_mm": 0.2081320732831955,
+              "status": "ok",
+              "reg_time_s": 104.81873424999958,
+              "setup_s": 1.0344999282096978e-05,
+              "warmup_s": 7.53424937499949,
+              "peak_allocated_MiB": 1994.06494140625
+            },
+            {
+              "subject": "subject08",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 9.974124908447266,
+              "final_mtre_mm": 0.19102169573307037,
+              "status": "ok",
+              "reg_time_s": 109.23401534599998,
+              "setup_s": 1.0344999282096978e-05,
+              "warmup_s": 7.53424937499949,
+              "peak_allocated_MiB": 1994.06689453125
+            },
+            {
+              "subject": "subject08",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 22.268468856811523,
+              "final_mtre_mm": 0.20918700098991394,
+              "status": "ok",
+              "reg_time_s": 121.00116997199984,
+              "setup_s": 1.0344999282096978e-05,
+              "warmup_s": 7.53424937499949,
+              "peak_allocated_MiB": 1994.06689453125
+            },
+            {
+              "subject": "subject08",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 14.674056053161621,
+              "final_mtre_mm": 0.20890508592128754,
+              "status": "ok",
+              "reg_time_s": 114.32647889600048,
+              "setup_s": 1.0344999282096978e-05,
+              "warmup_s": 7.53424937499949,
+              "peak_allocated_MiB": 1994.06689453125
+            }
+          ]
+        },
+        "PoU-FVR+nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 4,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 2,
+          "planned_trials": 4,
+          "median_mtre_mm": 0.18333864957094193,
+          "median_registration_s": 5.55674850000014,
+          "setup_s": 4.2705125849997785,
+          "warmup_s": 0.7935397999999623,
+          "peak_allocated_MiB": 2761.10107421875,
+          "pou_vs_drr_ncc": [
+            0.8734867572784424,
+            0.9226091504096985
+          ],
+          "rows": [
+            {
+              "subject": "subject08",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 9.919281005859375,
+              "final_mtre_mm": 0.170243039727211,
+              "status": "ok",
+              "reg_time_s": 5.486792773999696,
+              "setup_s": 4.2705125849997785,
+              "warmup_s": 0.7935397999999623,
+              "peak_allocated_MiB": 2761.10107421875
+            },
+            {
+              "subject": "subject08",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 9.974124908447266,
+              "final_mtre_mm": 0.19643425941467285,
+              "status": "ok",
+              "reg_time_s": 5.503086679999797,
+              "setup_s": 4.2705125849997785,
+              "warmup_s": 0.7935397999999623,
+              "peak_allocated_MiB": 2761.10009765625
+            },
+            {
+              "subject": "subject08",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 22.268468856811523,
+              "final_mtre_mm": 0.17024017870426178,
+              "status": "ok",
+              "reg_time_s": 5.6566659529999015,
+              "setup_s": 4.2705125849997785,
+              "warmup_s": 0.7935397999999623,
+              "peak_allocated_MiB": 2761.10009765625
+            },
+            {
+              "subject": "subject08",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 14.674056053161621,
+              "final_mtre_mm": 0.20336635410785675,
+              "status": "ok",
+              "reg_time_s": 5.610410320000483,
+              "setup_s": 4.2705125849997785,
+              "warmup_s": 0.7935397999999623,
+              "peak_allocated_MiB": 2761.10009765625
+            }
+          ]
+        },
+        "Random-nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 0,
+          "bounded_below_2mm": 0,
+          "wide_below_2mm": 0,
+          "planned_trials": 4,
+          "median_mtre_mm": 22.12063503265381,
+          "median_registration_s": 2.9087979884998276,
+          "setup_s": 6.279799981712131e-05,
+          "warmup_s": 0.44803851199958444,
+          "peak_allocated_MiB": 1975.1513671875,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject08",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 9.919281005859375,
+              "final_mtre_mm": 7.29746675491333,
+              "status": "ok",
+              "reg_time_s": 2.5958746729993436,
+              "setup_s": 6.279799981712131e-05,
+              "warmup_s": 0.44803851199958444,
+              "peak_allocated_MiB": 1975.1513671875
+            },
+            {
+              "subject": "subject08",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 9.974124908447266,
+              "final_mtre_mm": 20.787425994873047,
+              "status": "ok",
+              "reg_time_s": 2.7967582530000072,
+              "setup_s": 6.279799981712131e-05,
+              "warmup_s": 0.44803851199958444,
+              "peak_allocated_MiB": 1975.1513671875
+            },
+            {
+              "subject": "subject08",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 22.268468856811523,
+              "final_mtre_mm": 23.45384407043457,
+              "status": "ok",
+              "reg_time_s": 3.1726439969997955,
+              "setup_s": 6.279799981712131e-05,
+              "warmup_s": 0.44803851199958444,
+              "peak_allocated_MiB": 1975.1513671875
+            },
+            {
+              "subject": "subject08",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 14.674056053161621,
+              "final_mtre_mm": 26.236989974975586,
+              "status": "ok",
+              "reg_time_s": 3.020837723999648,
+              "setup_s": 6.279799981712131e-05,
+              "warmup_s": 0.44803851199958444,
+              "peak_allocated_MiB": 1975.1513671875
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "subject09",
+      "dataset": "ljubljana",
+      "modality": "3D-RA / 2D-DSA cerebral vessels",
+      "angle_deg": 89.85434423145347,
+      "views": [
+        {
+          "view": "frontal",
+          "sdd": 1100.4127197265625,
+          "height": 128,
+          "width": 165,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": -8.83973503112793,
+          "y0": -3.5635998249053955
+        },
+        {
+          "view": "lateral",
+          "sdd": 1212.58984375,
+          "height": 128,
+          "width": 128,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": -15.387611389160156,
+          "y0": -3.273750066757202
+        }
+      ],
+      "reference_drr_vs_dsa_ncc": [
+        0.7614635825157166,
+        0.8293754458427429
+      ],
+      "nanodrr_vs_drr_ncc": [
+        0.9948577880859375,
+        0.9926535487174988
+      ],
+      "nanodrr_n_samples": 250,
+      "n_fiducials": 1374,
+      "methods": {
+        "nanodrr-C64-FP32": {
+          "status": "ok",
+          "below_2mm": 3,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 1,
+          "planned_trials": 4,
+          "median_mtre_mm": 0.8009170144796371,
+          "median_registration_s": 119.79168300350011,
+          "setup_s": 1.9414000234974083e-05,
+          "warmup_s": 8.653957604000425,
+          "peak_allocated_MiB": 1989.61865234375,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject09",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 9.243988990783691,
+              "final_mtre_mm": 0.22551366686820984,
+              "status": "ok",
+              "reg_time_s": 121.12971146499967,
+              "setup_s": 1.9414000234974083e-05,
+              "warmup_s": 8.653957604000425,
+              "peak_allocated_MiB": 1989.61669921875
+            },
+            {
+              "subject": "subject09",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 10.299152374267578,
+              "final_mtre_mm": 0.22858425974845886,
+              "status": "ok",
+              "reg_time_s": 118.45365454200055,
+              "setup_s": 1.9414000234974083e-05,
+              "warmup_s": 8.653957604000425,
+              "peak_allocated_MiB": 1989.61865234375
+            },
+            {
+              "subject": "subject09",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 20.125398635864258,
+              "final_mtre_mm": 23.894954681396484,
+              "status": "ok",
+              "reg_time_s": 118.37772559600035,
+              "setup_s": 1.9414000234974083e-05,
+              "warmup_s": 8.653957604000425,
+              "peak_allocated_MiB": 1989.61865234375
+            },
+            {
+              "subject": "subject09",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 19.525657653808594,
+              "final_mtre_mm": 1.3732497692108154,
+              "status": "ok",
+              "reg_time_s": 123.63556177300052,
+              "setup_s": 1.9414000234974083e-05,
+              "warmup_s": 8.653957604000425,
+              "peak_allocated_MiB": 1989.61865234375
+            }
+          ]
+        },
+        "PoU-FVR+nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 2,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 0,
+          "planned_trials": 4,
+          "median_mtre_mm": 4.829694539308548,
+          "median_registration_s": 5.5692235849996905,
+          "setup_s": 3.969274222000422,
+          "warmup_s": 0.8385590930001854,
+          "peak_allocated_MiB": 2759.74853515625,
+          "pou_vs_drr_ncc": [
+            0.8263818621635437,
+            0.8599725365638733
+          ],
+          "rows": [
+            {
+              "subject": "subject09",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 9.243988990783691,
+              "final_mtre_mm": 0.23124746978282928,
+              "status": "ok",
+              "reg_time_s": 5.568605878999733,
+              "setup_s": 3.969274222000422,
+              "warmup_s": 0.8385590930001854,
+              "peak_allocated_MiB": 2759.74853515625
+            },
+            {
+              "subject": "subject09",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 10.299152374267578,
+              "final_mtre_mm": 0.26480919122695923,
+              "status": "ok",
+              "reg_time_s": 5.566790374999982,
+              "setup_s": 3.969274222000422,
+              "warmup_s": 0.8385590930001854,
+              "peak_allocated_MiB": 2759.74755859375
+            },
+            {
+              "subject": "subject09",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 20.125398635864258,
+              "final_mtre_mm": 9.394579887390137,
+              "status": "ok",
+              "reg_time_s": 5.569841290999648,
+              "setup_s": 3.969274222000422,
+              "warmup_s": 0.8385590930001854,
+              "peak_allocated_MiB": 2759.74755859375
+            },
+            {
+              "subject": "subject09",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 19.525657653808594,
+              "final_mtre_mm": 13.403745651245117,
+              "status": "ok",
+              "reg_time_s": 5.747516014999746,
+              "setup_s": 3.969274222000422,
+              "warmup_s": 0.8385590930001854,
+              "peak_allocated_MiB": 2759.74755859375
+            }
+          ]
+        },
+        "Random-nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 0,
+          "bounded_below_2mm": 0,
+          "wide_below_2mm": 0,
+          "planned_trials": 4,
+          "median_mtre_mm": 18.76335334777832,
+          "median_registration_s": 2.9355834779998986,
+          "setup_s": 6.307999956334243e-05,
+          "warmup_s": 0.49425720399995043,
+          "peak_allocated_MiB": 1973.830078125,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject09",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 9.243988990783691,
+              "final_mtre_mm": 15.466428756713867,
+              "status": "ok",
+              "reg_time_s": 2.806176824999966,
+              "setup_s": 6.307999956334243e-05,
+              "warmup_s": 0.49425720399995043,
+              "peak_allocated_MiB": 1973.830078125
+            },
+            {
+              "subject": "subject09",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 10.299152374267578,
+              "final_mtre_mm": 14.91922378540039,
+              "status": "ok",
+              "reg_time_s": 2.9150157290005154,
+              "setup_s": 6.307999956334243e-05,
+              "warmup_s": 0.49425720399995043,
+              "peak_allocated_MiB": 1973.830078125
+            },
+            {
+              "subject": "subject09",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 20.125398635864258,
+              "final_mtre_mm": 44.022743225097656,
+              "status": "ok",
+              "reg_time_s": 2.956151226999282,
+              "setup_s": 6.307999956334243e-05,
+              "warmup_s": 0.49425720399995043,
+              "peak_allocated_MiB": 1973.830078125
+            },
+            {
+              "subject": "subject09",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 19.525657653808594,
+              "final_mtre_mm": 22.060277938842773,
+              "status": "ok",
+              "reg_time_s": 3.0229784900002414,
+              "setup_s": 6.307999956334243e-05,
+              "warmup_s": 0.49425720399995043,
+              "peak_allocated_MiB": 1973.830078125
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "subject10",
+      "dataset": "ljubljana",
+      "modality": "3D-RA / 2D-DSA cerebral vessels",
+      "angle_deg": 89.86357812824865,
+      "views": [
+        {
+          "view": "frontal",
+          "sdd": 1196.614013671875,
+          "height": 128,
+          "width": 165,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": -12.168350219726562,
+          "y0": 0.1435854434967041
+        },
+        {
+          "view": "lateral",
+          "sdd": 1204.32861328125,
+          "height": 128,
+          "width": 128,
+          "delx": 2.3099999874830246,
+          "dely": 2.3099999874830246,
+          "x0": -10.0459623336792,
+          "y0": 0.1772729456424713
+        }
+      ],
+      "reference_drr_vs_dsa_ncc": [
+        0.9035313725471497,
+        0.8868864178657532
+      ],
+      "nanodrr_vs_drr_ncc": [
+        0.9939348697662354,
+        0.9941033720970154
+      ],
+      "nanodrr_n_samples": 250,
+      "n_fiducials": 1327,
+      "methods": {
+        "nanodrr-C64-FP32": {
+          "status": "ok",
+          "below_2mm": 2,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 0,
+          "planned_trials": 4,
+          "median_mtre_mm": 4.222780354321003,
+          "median_registration_s": 114.71934888950045,
+          "setup_s": 1.1724000614776742e-05,
+          "warmup_s": 8.088953403000232,
+          "peak_allocated_MiB": 1989.6181640625,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject10",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 6.485386848449707,
+              "final_mtre_mm": 0.2324535995721817,
+              "status": "ok",
+              "reg_time_s": 112.4184205090005,
+              "setup_s": 1.1724000614776742e-05,
+              "warmup_s": 8.088953403000232,
+              "peak_allocated_MiB": 1989.6162109375
+            },
+            {
+              "subject": "subject10",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 10.553566932678223,
+              "final_mtre_mm": 0.23196297883987427,
+              "status": "ok",
+              "reg_time_s": 111.969309651,
+              "setup_s": 1.1724000614776742e-05,
+              "warmup_s": 8.088953403000232,
+              "peak_allocated_MiB": 1989.6181640625
+            },
+            {
+              "subject": "subject10",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 15.11365795135498,
+              "final_mtre_mm": 25.239280700683594,
+              "status": "ok",
+              "reg_time_s": 117.0202772700004,
+              "setup_s": 1.1724000614776742e-05,
+              "warmup_s": 8.088953403000232,
+              "peak_allocated_MiB": 1989.6181640625
+            },
+            {
+              "subject": "subject10",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 8.224438667297363,
+              "final_mtre_mm": 8.213107109069824,
+              "status": "ok",
+              "reg_time_s": 120.96992594199946,
+              "setup_s": 1.1724000614776742e-05,
+              "warmup_s": 8.088953403000232,
+              "peak_allocated_MiB": 1989.6181640625
+            }
+          ]
+        },
+        "PoU-FVR+nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 3,
+          "bounded_below_2mm": 2,
+          "wide_below_2mm": 1,
+          "planned_trials": 4,
+          "median_mtre_mm": 0.5938862562179565,
+          "median_registration_s": 5.620935152999664,
+          "setup_s": 3.9428561730001093,
+          "warmup_s": 0.8203103250016284,
+          "peak_allocated_MiB": 2759.748046875,
+          "pou_vs_drr_ncc": [
+            0.9027944803237915,
+            0.9203245043754578
+          ],
+          "rows": [
+            {
+              "subject": "subject10",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 6.485386848449707,
+              "final_mtre_mm": 0.22078457474708557,
+              "status": "ok",
+              "reg_time_s": 5.5036483200001385,
+              "setup_s": 3.9428561730001093,
+              "warmup_s": 0.8203103250016284,
+              "peak_allocated_MiB": 2759.748046875
+            },
+            {
+              "subject": "subject10",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 10.553566932678223,
+              "final_mtre_mm": 0.23752957582473755,
+              "status": "ok",
+              "reg_time_s": 5.500152360998982,
+              "setup_s": 3.9428561730001093,
+              "warmup_s": 0.8203103250016284,
+              "peak_allocated_MiB": 2759.7470703125
+            },
+            {
+              "subject": "subject10",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 15.11365795135498,
+              "final_mtre_mm": 0.9502429366111755,
+              "status": "ok",
+              "reg_time_s": 5.738221985999189,
+              "setup_s": 3.9428561730001093,
+              "warmup_s": 0.8203103250016284,
+              "peak_allocated_MiB": 2759.7470703125
+            },
+            {
+              "subject": "subject10",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 8.224438667297363,
+              "final_mtre_mm": 13.37886905670166,
+              "status": "ok",
+              "reg_time_s": 5.930488001000413,
+              "setup_s": 3.9428561730001093,
+              "warmup_s": 0.8203103250016284,
+              "peak_allocated_MiB": 2759.7470703125
+            }
+          ]
+        },
+        "Random-nanodrr-K4-FP32": {
+          "status": "ok",
+          "below_2mm": 0,
+          "bounded_below_2mm": 0,
+          "wide_below_2mm": 0,
+          "planned_trials": 4,
+          "median_mtre_mm": 15.226529598236084,
+          "median_registration_s": 2.81812898950011,
+          "setup_s": 6.369699985953048e-05,
+          "warmup_s": 0.4762279229998967,
+          "peak_allocated_MiB": 1973.82958984375,
+          "pou_vs_drr_ncc": null,
+          "rows": [
+            {
+              "subject": "subject10",
+              "tier": "bounded",
+              "init_idx": 1,
+              "init_mtre_mm": 6.485386848449707,
+              "final_mtre_mm": 11.981974601745605,
+              "status": "ok",
+              "reg_time_s": 2.6724568769986945,
+              "setup_s": 6.369699985953048e-05,
+              "warmup_s": 0.4762279229998967,
+              "peak_allocated_MiB": 1973.82958984375
+            },
+            {
+              "subject": "subject10",
+              "tier": "bounded",
+              "init_idx": 2,
+              "init_mtre_mm": 10.553566932678223,
+              "final_mtre_mm": 8.544175148010254,
+              "status": "ok",
+              "reg_time_s": 2.7552688279993163,
+              "setup_s": 6.369699985953048e-05,
+              "warmup_s": 0.4762279229998967,
+              "peak_allocated_MiB": 1973.82958984375
+            },
+            {
+              "subject": "subject10",
+              "tier": "wide",
+              "init_idx": 1,
+              "init_mtre_mm": 15.11365795135498,
+              "final_mtre_mm": 40.11863708496094,
+              "status": "ok",
+              "reg_time_s": 2.880989151000904,
+              "setup_s": 6.369699985953048e-05,
+              "warmup_s": 0.4762279229998967,
+              "peak_allocated_MiB": 1973.82958984375
+            },
+            {
+              "subject": "subject10",
+              "tier": "wide",
+              "init_idx": 2,
+              "init_mtre_mm": 8.224438667297363,
+              "final_mtre_mm": 18.471084594726562,
+              "status": "ok",
+              "reg_time_s": 2.980246459999762,
+              "setup_s": 6.369699985953048e-05,
+              "warmup_s": 0.4762279229998967,
+              "peak_allocated_MiB": 1973.82958984375
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

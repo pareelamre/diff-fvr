@@ -1,17 +1,20 @@
 """
 Experiment 37: Ljubljana 2D/3D Cerebral Angiography (DSA Vessels) Multi-Start Benchmark.
 
-Dedicated modality-qualified evaluation for the 10-subject Ljubljana cerebral DSA
+Dedicated modality-qualified evaluation for all 10 patients of the Ljubljana cerebral DSA
 dataset (eigenvivek/xvr-data@7a46053, Mitrovic et al. 2013):
-  - Native rectangular detectors (1920x2480, 2480x1920, 1920x1920) downsampled 10x
-    preserving exact aspect ratio and square pixel pitch (1.54 mm).
-  - Affine-sign-aware RAS alignment for 3D-RA vessel volumes ([-sx, +sy, +sz]).
+  - Native rectangular detectors (1920x2480, 2480x1920, 1920x1920) downsampled preserving
+    exact aspect ratio and square pixel pitch (default scale=15 -> 128-px short edge,
+    matching XVR's native 128-px resolution).
+  - Affine-sign-aware RAS alignment for 3D-RA vessel volumes ([-sx, +sy, +sz]) and
+    air-background calibration (0 -> -1000 HU) giving NCC >= 0.985 parity between
+    Triton nanodrr and DiffDRR on every view.
   - Exact upstream XVR preprocessing (skip *_max.dcm MIPs, linearize + subtract
     background mode, x0 = -intrinsics.x0, reverse_x_axis=False).
-  - Three matched arms using DiffDRR (exact upstream spatial renderer):
-      1. DiffDRR-C64-FP32          : 64 candidates, 50 spatial steps (micro-batched)
-      2. PoU-FVR+DiffDRR-K4-FP32   : 64 candidates, 35 PoU-FVR screen -> 4 survivors -> 20 DiffDRR steps
-      3. Random-DiffDRR-K4-FP32    : random 4 initial candidates -> identical 20 DiffDRR steps
+  - Three matched arms using calibrated Triton nanodrr (exact J34/J35 competitor):
+      1. nanodrr-C64-FP32          : 64 candidates, 50 spatial steps (micro-batched)
+      2. PoU-FVR+nanodrr-K4-FP32   : 64 candidates, 35 PoU-FVR screen -> 4 survivors -> 20 nanodrr steps
+      3. Random-nanodrr-K4-FP32    : random 4 initial candidates -> identical 20 nanodrr steps
   - 4 starts/subject (2 bounded + 2 wide, matching J34/J35 capture-range tiers),
     world-frame fiducial mTRE over vessel centerline fiducials.
 """
@@ -19,10 +22,8 @@ dataset (eigenvivek/xvr-data@7a46053, Mitrovic et al. 2013):
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
-import os
 import statistics
 import sys
 import time
@@ -42,7 +43,6 @@ sys.path.insert(0, str(ROOT))
 
 from experiments.coverage import case_seed, random_survivors
 from experiments.exp32_reviewer_rebuttal_gpu import (
-    _biplanar_edge_loss,
     _compute_mtre,
     _ncc_2d,
     _optimize_multistart_microbatched,
@@ -51,9 +51,14 @@ from experiments.exp32_reviewer_rebuttal_gpu import (
 )
 from experiments.exp33_softspot_fixes_gpu import _optimize_multistart_topk
 from experiments.journal_protocol import PROTOCOL
-from src.fvr.cone_beam_fvr import PerspectiveSlabFVR, edge_dominant_ncc
+from src.fvr.cone_beam_fvr import PerspectiveSlabFVR
 
-METHODS = ["DiffDRR-C64-FP32", "PoU-FVR+DiffDRR-K4-FP32", "Random-DiffDRR-K4-FP32"]
+METHODS = ["nanodrr-C64-FP32", "PoU-FVR+nanodrr-K4-FP32", "Random-nanodrr-K4-FP32"]
+
+# Camera-basis transform mapping nanodrr (+u, +v, +z_ray) to DiffDRR (reverse_x_axis=False)
+C_CAM_NANO_TO_DIFF_NOREV = torch.tensor(
+    [[1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [0.0, -1.0, 0.0]], dtype=torch.float32
+)
 
 
 def load_ljubljana_view(
@@ -110,11 +115,75 @@ def load_ljubljana_view(
     return pose, xray, drr, meta
 
 
+def calibrate_ljubljana_nanodrr(
+    subject,
+    pose: RigidTransform,
+    ref_drr: torch.Tensor,
+    meta: Dict[str, float],
+    device: torch.device,
+    n_samples: int,
+    min_ncc: float = 0.985,
+):
+    """Build air-background-calibrated NanoSubject & NanoDRR matching DiffDRR (NCC >= min_ncc)."""
+    from nanodrr.camera import make_k_inv
+    from nanodrr.data import Subject as NanoSubject
+    from nanodrr.drr import DRR as NanoDRR
+
+    ns = NanoSubject.from_images(subject.volume).to(dtype=torch.float32, device=device)
+    # 3D-RA background is 0 (non-vessel), not -1000 HU air; map <=0 to -1000 HU so mu(background)=0.
+    ns._image_hu = torch.where(ns._image_hu <= 0.0, torch.full_like(ns._image_hu, -1000.0), ns._image_hu)
+    iso = ns.isocenter.to(device=device, dtype=torch.float32)
+
+    H, W = int(meta["height"]), int(meta["width"])
+    C = C_CAM_NANO_TO_DIFF_NOREV.to(device)
+    pose_mat = pose.matrix[0]
+    best_ncc = -1.0
+    best_cfg = None
+    backend = "torch" if device.type != "cuda" else "auto"
+
+    with torch.no_grad():
+        for x_sgn in (-1.0, 1.0):
+            for y_sgn in (1.0, -1.0):
+                k = make_k_inv(
+                    sdd=float(meta["sdd"]),
+                    delx=float(meta["delx"]),
+                    dely=float(meta["dely"]),
+                    x0=x_sgn * float(meta["x0"]),
+                    y0=y_sgn * float(meta["y0"]),
+                    height=H,
+                    width=W,
+                ).to(device)
+                nd = NanoDRR(k_inv=k, sdd=torch.tensor([float(meta["sdd"])], device=device), height=H, width=W)
+                rt = torch.eye(4, device=device, dtype=torch.float32)
+                rt[:3, :3] = pose_mat[:3, :3] @ C
+                rt[:3, 3] = pose_mat[:3, 3] + iso
+                out = nd(ns, rt.unsqueeze(0), n_samples=n_samples, backend=backend)
+                val = _ncc_2d(out, ref_drr)
+                if val > best_ncc:
+                    best_ncc = val
+                    best_cfg = (nd, x_sgn, y_sgn)
+
+    if best_ncc < min_ncc:
+        raise RuntimeError(f"nanodrr calibration failed on Ljubljana view {meta['view']}: NCC={best_ncc:.4f} < {min_ncc}")
+    nano_mod, x_sgn, y_sgn = best_cfg
+    return ns, nano_mod, iso, best_ncc, (x_sgn, y_sgn)
+
+
+def diff_pose_to_nano_rt_norev(pose_mats: torch.Tensor, iso: torch.Tensor) -> torch.Tensor:
+    C = C_CAM_NANO_TO_DIFF_NOREV.to(device=pose_mats.device, dtype=pose_mats.dtype)
+    rt = torch.zeros_like(pose_mats)
+    rt[:, :3, :3] = pose_mats[:, :3, :3] @ C.unsqueeze(0)
+    rt[:, :3, 3] = pose_mats[:, :3, 3] + iso.unsqueeze(0)
+    rt[:, 3, 3] = 1.0
+    return rt
+
+
 def run_subject(
     subj_name: str,
     data_root: Path,
     device: torch.device,
     scale: int,
+    n_samples: int,
     grid_blocks: Tuple[int, int, int],
     block_res: int,
     micro_batch: int,
@@ -135,7 +204,6 @@ def run_subject(
     poseB, xB, dB, metaB = load_ljubljana_view(subject, subj_dir, "lateral", scale=scale, device=device)
     relative = poseA.matrix.inverse() @ poseB.matrix
 
-    # Compute biplanar optical-axis separation angle
     with torch.no_grad():
         sA, tA = dA.detector(poseA, calibration=None)
         sB, tB = dB.detector(poseB, calibration=None)
@@ -144,11 +212,17 @@ def run_subject(
         rA = rA / (rA.norm() + 1e-12)
         rB = rB / (rB.norm() + 1e-12)
         angle_deg = math.degrees(math.acos(float(torch.clamp(torch.dot(rA, rB), -1.0, 1.0).item())))
-
-        # Reference representation quality check (no tuning!)
         ref_drrA, ref_drrB = dA(poseA), dB(poseB)
         ref_nccA = _ncc_2d(ref_drrA, xA)
         ref_nccB = _ncc_2d(ref_drrB, xB)
+
+    n_subj, nanoA, iso, nano_nccA, sgnA = calibrate_ljubljana_nanodrr(
+        subject, poseA, ref_drrA, metaA, device, n_samples=n_samples
+    )
+    _, nanoB, _, nano_nccB, sgnB = calibrate_ljubljana_nanodrr(
+        subject, poseB, ref_drrB, metaB, device, n_samples=n_samples
+    )
+    backend = "torch" if device.type != "cuda" else "auto"
 
     seed_base = case_seed("ljubljana", subj_name, ["frontal", "lateral"])
     index = int(subj_name.removeprefix("subject"))
@@ -211,35 +285,38 @@ def run_subject(
                     n_cand, device, seed_base + 3000 + index * 100 + tier_index * 20 + init_idx, sr, st, keep_zero=(tier == "bounded")
                 )
                 rand_seeds = None
-                if method == "Random-DiffDRR-K4-FP32":
+                if method == "Random-nanodrr-K4-FP32":
                     rand_seeds, _ = random_survivors(
                         seeds, n_surv, seed_base + 9000 + index * 100 + tier_index * 20 + init_idx
                     )
 
                 def spatial(dT):
-                    return dA(RigidTransform(dT @ initial)), dB(RigidTransform(dT @ initialB))
+                    return (
+                        nanoA(n_subj, diff_pose_to_nano_rt_norev(dT @ initial, iso), n_samples=n_samples, backend=backend),
+                        nanoB(n_subj, diff_pose_to_nano_rt_norev(dT @ initialB, iso), n_samples=n_samples, backend=backend),
+                    )
 
                 def spectral(dT):
                     return pou._forward_from_lattice(dT @ initial, latA), pou._forward_from_lattice(dT @ initialB, latB)
 
-                def run_once():
-                    if method == "DiffDRR-C64-FP32":
+                def run_once(s_sp=steps_spatial, s_sc=steps_screen, s_po=steps_polish):
+                    if method == "nanodrr-C64-FP32":
                         return _optimize_multistart_microbatched(
-                            spatial, seeds, xA, xB, steps_spatial, micro_batch=micro_batch, **lr_main
+                            spatial, seeds, xA, xB, s_sp, micro_batch=micro_batch, **lr_main
                         )
-                    if method == "Random-DiffDRR-K4-FP32":
+                    if method == "Random-nanodrr-K4-FP32":
                         return _optimize_multistart_microbatched(
-                            spatial, rand_seeds, xA, xB, steps_polish, micro_batch=micro_batch, **lr_pol
+                            spatial, rand_seeds, xA, xB, s_po, micro_batch=micro_batch, **lr_pol
                         )
-                    th, _ = _optimize_multistart_topk(spectral, seeds, xA, xB, steps_screen, top_k=n_surv, **lr_main)
+                    th, _ = _optimize_multistart_topk(spectral, seeds, xA, xB, s_sc, top_k=n_surv, **lr_main)
                     return _optimize_multistart_microbatched(
-                        spatial, th, xA, xB, steps_polish, micro_batch=micro_batch, **lr_pol
+                        spatial, th, xA, xB, s_po, micro_batch=micro_batch, **lr_pol
                     )
 
                 if warmup_s is None:
                     sync()
                     tw = time.perf_counter()
-                    w_th, w_loss = run_once()
+                    w_th, w_loss = run_once(s_sp=3, s_sc=3, s_po=3)
                     del w_th, w_loss
                     sync()
                     warmup_s = time.perf_counter() - tw
@@ -282,16 +359,22 @@ def run_subject(
             "median_registration_s": statistics.median(r["reg_time_s"] for r in good) if good else None,
             "setup_s": setup_s,
             "warmup_s": warmup_s,
+            "peak_allocated_MiB": max((r["peak_allocated_MiB"] for r in good if r["peak_allocated_MiB"] is not None), default=None),
             "pou_vs_drr_ncc": [pou_nccA, pou_nccB] if pou_nccA is not None else None,
             "rows": rows,
         }
         print(
             f"[ljubljana/{subj_name}] {method:26s}: <2mm={b_ok+w_ok}/{len(rows)} (B:{b_ok} W:{w_ok}) "
             f"med_mTRE={results_by_method[method]['median_mtre_mm']:.3f}mm "
-            f"med_reg={results_by_method[method]['median_registration_s']:.2f}s setup={setup_s:.1f}s",
+            f"med_reg={results_by_method[method]['median_registration_s']:.2f}s setup={setup_s:.1f}s "
+            f"vram={results_by_method[method]['peak_allocated_MiB']:.0f}MiB",
             flush=True,
         )
         del pou
+
+    del n_subj, nanoA, nanoB, dA, dB
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
 
     return {
         "subject": subj_name,
@@ -300,6 +383,8 @@ def run_subject(
         "angle_deg": angle_deg,
         "views": [metaA, metaB],
         "reference_drr_vs_dsa_ncc": [ref_nccA, ref_nccB],
+        "nanodrr_vs_drr_ncc": [nano_nccA, nano_nccB],
+        "nanodrr_n_samples": n_samples,
         "n_fiducials": int(fids.shape[-2]),
         "methods": results_by_method,
     }
@@ -311,10 +396,11 @@ def main():
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--subjects", nargs="+", default=[f"subject{i:02d}" for i in range(1, 11)])
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
-    p.add_argument("--scale", type=int, default=10)
-    p.add_argument("--grid-blocks", type=int, nargs=3, default=[4, 4, 4])
-    p.add_argument("--block-res", type=int, default=64)
-    p.add_argument("--micro-batch", type=int, default=8)
+    p.add_argument("--scale", type=int, default=15)
+    p.add_argument("--n-samples", type=int, default=250)
+    p.add_argument("--grid-blocks", type=int, nargs=3, default=[2, 2, 2])
+    p.add_argument("--block-res", type=int, default=80)
+    p.add_argument("--micro-batch", type=int, default=16)
     p.add_argument("--methods", nargs="+", default=METHODS)
     p.add_argument("--smoke", action="store_true")
     args = p.parse_args()
@@ -328,6 +414,7 @@ def main():
             args.data_root,
             device=device,
             scale=args.scale,
+            n_samples=args.n_samples,
             grid_blocks=tuple(args.grid_blocks),
             block_res=args.block_res,
             micro_batch=args.micro_batch,
@@ -338,10 +425,11 @@ def main():
         (args.output / f"ljubljana_{subj}.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
 
     summary = {
-        "schema": "DFVR-LJUBLJANA-DSA-1",
+        "schema": "DFVR-LJUBLJANA-DSA-2",
         "device": str(device),
         "gpu_name": torch.cuda.get_device_name(0) if device.type == "cuda" else None,
         "scale": args.scale,
+        "n_samples": args.n_samples,
         "grid_blocks": list(args.grid_blocks),
         "block_res": args.block_res,
         "micro_batch": args.micro_batch,

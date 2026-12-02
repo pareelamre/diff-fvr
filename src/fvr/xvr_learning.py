@@ -271,12 +271,16 @@ class ContrastDecomposedPoUFVR(nn.Module):
         self.F_blk_ri_1 = self.F_blk_ri_1.to(dtype=dtype)
         return self
 
-    def cache_diffdrr_geometry(self, drr_mod, out_res: int) -> Tuple[torch.Tensor, ...]:
-        """Cache SE(3)-invariant detector lattice for a DiffDRR DRR module."""
+    def cache_diffdrr_geometry(self, drr_mod, out_res: Union[int, Tuple[int, int]]) -> Tuple[torch.Tensor, ...]:
+        """Cache SE(3)-invariant detector lattice for a DiffDRR DRR module (square or rectangular)."""
+        if isinstance(out_res, (tuple, list)):
+            out_h, out_w = int(out_res[0]), int(out_res[1])
+        else:
+            out_h = out_w = int(out_res)
         det = drr_mod.detector
         device = self.centers.device
         key = (
-            float(det.sdd), int(out_res), int(det.height), int(det.width),
+            float(det.sdd), out_h, out_w, int(det.height), int(det.width),
             float(det.delx), float(det.dely), float(det.x0), float(det.y0),
             bool(getattr(det, "reverse_x_axis", False)), str(device),
         )
@@ -290,7 +294,7 @@ class ContrastDecomposedPoUFVR(nn.Module):
         with torch.no_grad():
             src0, trg0 = det(ident, calibration=None)
             src0 = src0.squeeze(0).squeeze(0).to(device=device, dtype=torch.float32)
-            trg0 = trg0.squeeze(0).view(out_res, out_res, 3).to(device=device, dtype=torch.float32)
+            trg0 = trg0.squeeze(0).view(out_h, out_w, 3).to(device=device, dtype=torch.float32)
             u0, v0, n0 = PerspectiveSlabFVR._extract_detector_basis(src0.unsqueeze(0), trg0.unsqueeze(0))
             u0s, v0s, n0s = u0.squeeze(0), v0.squeeze(0), n0.squeeze(0)
             ray_cache = PerspectiveSlabFVR._make_ray_cache(src0, trg0, u0s, v0s, n0s)

@@ -29,19 +29,19 @@ IEEE EMBC requires original work not published or simultaneously under review el
 
 ---
 
-## 3. Compact 3-Figure Plan (4-Page Budget)
+## 3. Compact 3-Figure Plan (4-Page Budget) — Completed
 
-1. **Fig. 1 — System & Two-Basis Contrast Decomposition Diagram:** Shows XVR's dual rendering roles (fixed spatial targets vs. differentiable predicted-image branch), exact algebraic HU decomposition $\rho(c) = V_{\max}(c)^{-1}(B_0 + c\,B_1)$, and explicit timing boundaries (setup/FFT, warmup, per-step forward/backward, and inference/refinement).
-2. **Fig. 2 — Learning Convergence vs. Wall Time & Updates:** Paired curves (`spatial_ncc_geo`, `fourier_ncc_geo`, `spatial_full_mask`) showing validation mTRE / rotation error vs. elapsed wall time and vs. update count on DeepFluoro01 & Femur01, plus acquired-X-ray initialization accuracy before refinement.
-3. **Fig. 3 — Multi-Anatomy External Transfer & Ablation (DeepFluoro + External Femur `02–05`):** Per-specimen accuracy (`< 2 mm` success & mTRE) vs. complete registration search time on matched Tesla T4 hardware, comparing `nanodrr-C64`, `PoU-FVR+nanodrr-K4`, and `Random-nanodrr-K4` control (retaining all failures and setup costs).
+1. **Fig. 1 (`paper/embc2027/fig_xvr_learning.png`) — 1,000-Step XVR Convergence vs. Wall Time & Per-Step Breakdown:** Paired 1,000-step curves (`spatial_ncc_geo` vs. `fourier_ncc_geo`) across all three modalities (DeepFluoro pelvis, Cadaveric Femur, Ljubljana cerebral 3D-RA vessels) showing equal-wall-time mTRE gains and the Amdahl's-law per-step latency breakdown.
+2. **Fig. 2 (`paper/embc2027/fig_multi_anatomy_transfer.png`) — External Multi-Anatomy & Cross-Modality Transfer ($n=15$ Specimens):** Cadaveric Femur (`n=5`, $H=256$, `9.1×–11.6×` speedup) and Ljubljana clinical cerebral DSA vessels (`n=10`, rectangular detectors, `33/40` < 2 mm, `20/20` bounded, `21.8×` median speedup) vs. `nanodrr-C64` and `Random-K4` control.
+3. **Fig. 3 (`paper/embc2027/fig_cpu_edge.png`) — Surgical-Edge Pure-CPU Benchmark (`Intel Core i7-1260P`, zero GPU):** `B=16` differentiable forward+backward latency (`21.7×–52.8×` speedup) and complete `C=16` multi-start CPU search (`22.9–29.7 s`, `7.2×–8.4×` faster, `<3.7 GiB` RAM) across all three modalities.
 
 ---
 
 ## 4. IEEE EMBC 2027 Compliance Checklist
 
-- [ ] Official IEEE `ieeeconf` 2-column US Letter template (`paper/embc2027/main.tex`).
-- [ ] Technical body strictly ≤ 4 pages; references on page 5 only; ≤ 20 references total.
-- [ ] All numerical claims bound by SHA-256 to frozen experiment outputs (`outputs/coverage-20261130/`, `outputs/xvr-learning-20261201/`).
-- [ ] AI-assistance disclosure included per IEEE / EMBC 2027 published author guidelines.
+- [x] Official IEEE `ieeeconf` 2-column US Letter template (`paper/embc2027/main.tex`).
+- [ ] Verify compiled PDF is strictly ≤ 4 technical pages + 1 reference page (7 references ≤ 20 limit) on Overleaf (`pdflatex` not installed locally).
+- [x] All numerical claims bound directly to frozen experiment JSON outputs (`outputs/coverage-20261130/`).
+- [x] AI-assistance disclosure included in `paper/embc2027/main.tex` per IEEE / EMBC 2027 guidelines.
 - [ ] Explicit co-author verification & approval (Pareel Amre, Jinhao Wang, ETH supervisors) before submission.
-- [ ] No raw clinical images/volumes committed to Git or Overleaf.
+- [x] No raw clinical images/volumes committed to Git or Overleaf.
