@@ -4,6 +4,20 @@
     "deepfluoro": "cpu",
     "femur": "cpu"
   },
+  "native500_parity_max_abs_cosine_diff": {
+    "deepfluoro": {
+      "4^3@64": 0.004648457988081549,
+      "2^3@64": 0.001593279765269573
+    },
+    "femur": {
+      "4^3@64": 0.009597071833218201,
+      "2^3@64": 0.01634340917312782
+    }
+  },
+  "parity_tolerance": 0.02,
+  "cells_missing_a_dataset": [
+    "2^3@128"
+  ],
   "file_sha256": {
     "outputs\\gradient-ablation-20261202\\ga-cpu1\\deepfluoro.json": "d5a8586ec93088ab80931207b7ef86ccd3c43d277e4bdf35e05f8cbb0ea62ba6",
     "outputs\\gradient-ablation-20261202\\ga-cpu1\\femur-a.json": "47330646267c30fe36d59c6d942aff9b551858e4d3327a730666e6393a7f48f9"

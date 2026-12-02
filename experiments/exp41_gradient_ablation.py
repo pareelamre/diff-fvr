@@ -2,11 +2,14 @@
 
 Diagnostic ablation of the DFVR-QUALIFIED-PIPELINE-2 qualification (exp39). Probe poses,
 seed, contrasts, perturbations, pinned native XVR loss, finite-difference steps and
-pass thresholds are identical to exp39. Only the slab partition changes:
+pass thresholds follow exp39; make_embc2027_numbers verifies seed, XVR commit and per-probe
+parity of the overlapping cells against the recorded native500 gate before any table is
+written. The renderer varies in block count and per-block resolution, FP32 only
+(exp39 also ran BF16):
 
-  * slab-count series at fixed effective resolution (2^3@128, 4^3@64, 8^3@32: 256 samples/axis),
-  * resolution series at fixed slab count (4^3@32 vs 4^3@64),
-  * exp39 reference config 2^3@64 (re-run here as a cross-device consistency check),
+  * block-count series at fixed effective resolution (2^3@128, 4^3@64, 8^3@32: 256 samples/axis),
+  * resolution series at fixed block count (4^3@32 vs 4^3@64; 2^3@64 vs 2^3@128),
+  * exp39 cells 2^3@64 and 4^3@64 re-run as a cross-device consistency check,
   * a spatial-vs-spatial noise floor: identical trilinear renderer at 250 vs 500 samples,
     scored by the same gate, to show what a faithful approximate renderer achieves.
 
@@ -41,11 +44,12 @@ def summarize(rows):
     from experiments.learning_protocol import qualifies
     rot = [r['rotation_cosine'] for r in rows]
     tr = [r['translation_cosine'] for r in rows]
+    ncc = [r['image_ncc'] for r in rows if 'image_ncc' in r]  # empty-target probes carry no image
     return dict(qualified=qualifies(rows), n=len(rows),
                 median_rotation_cosine=statistics.median(rot), median_translation_cosine=statistics.median(tr),
                 both_positive_fraction=sum(a > 0 and b > 0 for a, b in zip(rot, tr)) / len(rows),
                 self_fd_pass=sum(bool(r.get('self_fd_pass')) for r in rows),
-                median_image_ncc=statistics.median(r['image_ncc'] for r in rows) if 'image_ncc' in rows[0] else None)
+                median_image_ncc=statistics.median(ncc) if ncc else None, image_ncc_probes=len(ncc))
 
 
 def run(args):

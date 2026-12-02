@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -43,7 +44,9 @@ def main():
         run([sys.executable, '-m', 'venv', '--without-pip', '--system-site-packages', str(environment)])
         env = dict(os.environ, DFVR_PRIVATE_ENV='1')
         raise SystemExit(subprocess.call([str(environment / 'bin/python'), str(Path(__file__).resolve())], env=env))
-    source = Path('/content/ga-source.tar.gz')
+    # Hash and extract one private snapshot so a later upload cannot swap the bytes in between.
+    source = Path(f'/content/ga-source-{tag}.snapshot.tar.gz')
+    shutil.copyfile('/content/ga-source.tar.gz', source)
     if sha256(source) != os.environ['DFVR_SOURCE_SHA256']:
         raise ValueError('Uploaded source archive hash mismatch')
     root = Path('/content/ga-source-' + tag)
@@ -91,6 +94,10 @@ def main():
                 status[dataset] = subprocess.call(cmd, stdout=log, stderr=subprocess.STDOUT)
             print('DATASET_EXIT', dataset, status[dataset], flush=True)
     finally:
+        pkgs = subprocess.run([sys.executable, '-m', 'pip', 'freeze'], capture_output=True, text=True).stdout
+        (results / 'provenance.json').write_text(json.dumps(dict(run_id=tag, xvr_commit=XVR,
+            source_sha256=os.environ['DFVR_SOURCE_SHA256'], device=os.environ.get('DFVR_DEVICE', 'cuda'),
+            configs=os.environ.get('DFVR_CONFIGS'), pip_freeze=pkgs.splitlines()), indent=2))
         zip_path = Path(f'/content/ga-results-{tag}.zip')
         with zipfile.ZipFile(zip_path, 'x', zipfile.ZIP_DEFLATED) as archive:
             for path in sorted(results.rglob('*')):
@@ -99,6 +106,8 @@ def main():
         ready = dict(path=str(zip_path), bytes=zip_path.stat().st_size, sha256=sha256(zip_path), status=status)
         Path(f'/content/ga-results-{tag}.ready.json').write_text(json.dumps(ready))
         print('ARTIFACT_READY', json.dumps(ready), flush=True)
+    if len(status) != 2 or any(status.values()):
+        raise SystemExit(f'Ablation incomplete: {status}; partial results retained')
 
 
 if __name__ == '__main__':

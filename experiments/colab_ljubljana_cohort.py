@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -46,7 +47,9 @@ def main():
         env = dict(os.environ, DFVR_PRIVATE_ENV='1')
         raise SystemExit(subprocess.call([str(environment / 'bin/python'), str(Path(__file__).resolve())], env=env))
 
-    source = Path('/content/lj-source.tar.gz')
+    # Hash and extract one private snapshot so a later upload cannot swap the bytes in between.
+    source = Path(f'/content/lj-source-{tag}.snapshot.tar.gz')
+    shutil.copyfile('/content/lj-source.tar.gz', source)
     if sha256(source) != os.environ['DFVR_SOURCE_SHA256']:
         raise ValueError('Uploaded source archive hash mismatch')
     root = Path('/content/lj-source-' + tag)
@@ -101,18 +104,35 @@ def main():
            '--scale', str(s['scale']), '--micro-batch', str(s['micro_batch']),
            '--block-res', str(s['block_res']), '--grid-blocks', *map(str, s['grid_blocks']),
            '--freeze', FREEZE, '--freeze-sha256', os.environ['DFVR_FREEZE_SHA256']]
+    code = None
     try:
         code = subprocess.call(cmd)
         print('CONTROLLER_EXIT', code, flush=True)
     finally:
+        results.mkdir(exist_ok=True)
+        write_provenance(results / 'provenance.json', tag, subjects)
         zip_path = Path(f'/content/lj-results-{tag}.zip')
         with zipfile.ZipFile(zip_path, 'x', zipfile.ZIP_DEFLATED) as archive:
-            for path in sorted(results.rglob('*')) if results.exists() else []:
+            for path in sorted(results.rglob('*')):
                 if path.is_file():
                     archive.write(path, path.relative_to(results).as_posix())
-        ready = dict(path=str(zip_path), bytes=zip_path.stat().st_size, sha256=sha256(zip_path))
+        ready = dict(path=str(zip_path), bytes=zip_path.stat().st_size, sha256=sha256(zip_path),
+                     controller_exit=code, status='complete' if code == 0 else 'failed')
         Path(f'/content/lj-results-{tag}.ready.json').write_text(json.dumps(ready))
         print('ARTIFACT_READY', json.dumps(ready), flush=True)
+    if code != 0:
+        raise SystemExit(f'Cohort controller failed with exit {code}; partial results retained')
+
+
+def write_provenance(path, tag, subjects):
+    """Record what produced this bundle: digests, packages and the torch/CUDA build."""
+    freeze_pkgs = subprocess.run([sys.executable, '-m', 'pip', 'freeze'], capture_output=True, text=True).stdout
+    torch_build = subprocess.run([sys.executable, '-c', 'import torch;print(torch.__version__, torch.version.cuda)'],
+                                 capture_output=True, text=True).stdout.split()
+    Path(path).write_text(json.dumps(dict(run_id=tag, subjects=subjects,
+        source_sha256=os.environ['DFVR_SOURCE_SHA256'], freeze_sha256=os.environ['DFVR_FREEZE_SHA256'],
+        torch=torch_build[0] if torch_build else None, cuda=torch_build[1] if len(torch_build) > 1 else None,
+        pip_freeze=freeze_pkgs.splitlines()), indent=2))
 
 
 if __name__ == '__main__':
