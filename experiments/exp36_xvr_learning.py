@@ -52,6 +52,7 @@ from src.fvr.xvr_learning import (
     render_xvr_spatial,
     verify_pose_derivatives,
 )
+from experiments.learning_protocol import make_training_drr
 
 PROFILES: Dict[str, Dict[str, object]] = {
     "deepfluoro": {
@@ -332,7 +333,7 @@ def run_arm(
 
     H = int(profile["height"])
     t_setup0 = time.perf_counter()
-    drr = DRR(subject, sdd=float(profile["sdd"]), height=H, delx=float(profile["delx"])).to(device)
+    drr = make_training_drr(subject,profile).to(device)
     offset = make_offset(subject, device)
     vol_hu = subject.volume.data.squeeze(0).to(device=device, dtype=torch.float32)
     seg_dev = seg_tensor.to(device=device, dtype=torch.float32) if (seg_tensor is not None and arm == "spatial_full_mask") else None
@@ -530,7 +531,7 @@ def main():
 
     # Fixed validation set rendered with exact spatial renderer
     H = int(profile["height"])
-    drr_val = DRR(subject, sdd=float(profile["sdd"]), height=H, delx=float(profile["delx"])).to(device)
+    drr_val = make_training_drr(subject,profile).to(device)
     offset = make_offset(subject, device)
     vol_hu = subject.volume.data.squeeze(0).to(device=device, dtype=torch.float32)
     gen_val = torch.Generator(device="cpu").manual_seed(args.seed + 77777)
@@ -617,7 +618,7 @@ def main():
 
     args.output.mkdir(parents=True, exist_ok=True)
     report = {
-        "schema": "DFVR-XVR-LEARNING-1",
+        "schema": "DFVR-XVR-LEARNING-2-NATIVE-CAMERA",
         "dataset": args.dataset,
         "subject": args.subject,
         "device": str(device),

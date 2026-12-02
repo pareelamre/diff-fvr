@@ -1,71 +1,20 @@
-# Technical Clarification & Collaboration Update — Diff-FVR × EMBC 2027
+# Diff-FVR collaboration update — 2 December 2026
 
-**Draft for owner review before sending to Jinhao Wang** (not sent automatically).  
-**Date:** 2 December 2026
-
----
+Draft only; not sent.
 
 Hi Jinhao,
 
-Thanks again for the discussion. I audited the provenance of our initialization, metrics, and runtime figures from source, completed GPU evaluations across **all 21 public specimens of the XVR dataset suite** (DeepFluoro pelvis, Cadaveric Femur, and Ljubljana cerebral DSA vessels), completed **1,000-step controlled XVR deep-learning initialization benchmarks across all three modalities**, ran a **pure-CPU surgical-edge benchmark**, and packaged an **offline single-plane evaluation runner** ready for your ETH knee data. Here is a summary of everything completed:
+I traced the 1.069 mm result to `exp31`: 18 reference-centered starts across six DeepFluoro specimens, with Fourier screening and DiffDRR refinement on A100. It is a perturbation/capture-range result with known relative biplanar geometry rather than a learned XVR initializer. The reported long runtimes concern whole multi-start searches rather than a single DRR render, and we have not measured an entire clinical fluoroscopy video sequence.
 
-### 1. Provenance of the `1.069 mm` Number & Initialization Protocol
+All planned public GPU benchmarks and qualification runs are now complete on Tesla T4 with archived SHA-256 manifests:
 
-- **Where `1.069 mm` comes from:** It is the earlier `exp31` all-six-specimen mean **world-frame fiducial mTRE** on DeepFluoro (18 starts nested across 6 specimens, using `PoU-FVR` Triton screening + `DiffDRR` polish on an A100 GPU; `outputs/exp31_deepfluoro_gpu_summary.csv`). It is **not** a full XVR learned-initialization pipeline result.
-- **How starts were generated (`exp31`, `J34`, `J35`, `exp37`):** All rigid multi-start registration runs are **reference-centered perturbation / capture-range studies** with known relative biplanar geometry from dataset annotations (not automatic single-view initialization):
-  - `J34` / `J35` / `exp37`: 4 starts per specimen (2 bounded, 2 wide-basin), 64-candidate multi-start pool, shared across all arms.
-- **Metric distinction:** Our `mTRE` is the world-frame mean fiducial displacement `||T_est^{-1}(p) - T_gt^{-1}(p)||_2`. Upstream XVR (`eigenvivek/xvr@e5d135c`) reports both world-frame and camera-frame metrics; all comparisons match metric definitions explicitly.
-- **Runtime distinction ("complete registration search"):** The ~100 s vs. ~1,000 s figures refer to **complete multi-start optimization searches** (all candidates and gradient iterations), not a single forward DRR pass (which takes a few ms). Every experiment reports one-time FFT setup, warmup, timed registration search, and RAM/VRAM separately.
+1. **Cadaveric Femur transfer (`n=5`, 20 starts, isolated NVML workers):** `subject01` was adapter development (`3/4` full vs `2/4` hybrid), `subject02/03/05` were the originally frozen transfer cohort (`8/12` full [`6/6` bounded, `2/6` wide] vs `7/12` hybrid [`6/6` bounded, `1/6` wide], `0/12` raw random), and `subject04` required a documented linearization amendment (`3/4` vs `2/4`). Pooled across all 5 specimens: `14/20` full vs `11/20` hybrid vs `0/20` raw random, with `9.08×–11.63×` search speedups and `3.14×–6.46×` complete four-start worker-wall speedups.
+2. **Additional DeepFluoro intermediate-baseline pairs (`n=6`, 24 starts, 18/18 isolated NVML workers `ok`):** After an earlier overnight run failed its resource gate on a foreign GPU process, the clean isolated rerun of all six frozen `DFVR-COVERAGE-1` pairs (`9.6°–40.9°`, all pairs distinct from our *Array* J34 pairs on the same 6 exposed anatomies) reached `24/24` `<2 mm` for both full spatial (`0.71–1.42 mm`) and hybrid search (`0.71–1.40 mm`), versus `0/24` for raw random (`9.12–22.32 mm`), with `6.04×–8.64×` search speedups and `3.97×–4.97×` complete four-start worker-wall speedups. Because both search arms hit `24/24`, this shows zero failures on exposed anatomies rather than accuracy parity.
+3. **Ljubljana cerebral DSA vessels (`n=10` exploratory + `n=1` repaired smoke):** The 10-subject nanoDRR batch reached `34/40` full (`20/20` bounded, `14/20` wide) and `33/40` hybrid (`20/20` bounded, `13/20` wide; raw random `2/40`), but remains an adapter-limited exploratory observation because it used BF16 spectra under FP32 labels, rounded rectangular pixel spacing, no whole-worker NVML telemetry, and reference-informed principal-point sign selection (making the `0.230/0.261 mm` median mTRE optimistic). A separate 3-worker isolated smoke test on `ljubljana/subject01` with the repaired DiffDRR trilinear adapter (exact upstream `x0` negation, actual `1.54 mm` spacing at `192×248`, zero reference-informed sign search, explicit BF16 spectra) finished cleanly (`2.73 mm` spatial, `1.10 mm` hybrid, `3.41 mm` raw random; worker walls `50.66 / 44.16 / 30.19 s`), but is an `n=1` adapter-repair check only and does not retroactively validate the 10-subject batch.
+4. **Pinned native XVR learning qualification & learned-start refinement (`native500`, `XVR@e5d135c`, `daebc0c`, `n=1` dev specimen per dataset):** Our two-basis density decomposition $\rho(H;c) = (B_0 + cB_1)/V(c)$ is exact in real arithmetic (verified combined-spectrum render max relative error `1.2–2.4×10^-7` FP32 and `2.8–4.6×10^-4` BF16). However, all 4 tested Two-Basis PoU-FVR grid/precision configurations (`2^3`/`4^3`, FP32/BF16) **failed** the pre-specified native gradient-alignment qualification gate before any Fourier training (e.g., Femur 2-block median rot/trans cosines `0.446/-0.490` FP32 and `0.442/-0.499` BF16; DeepFluoro rot medians `0.527–0.761`; strict componentwise self-FD checks passed `0–2/9` on DeepFluoro and `1–4/9` on Femur even in FP32). Both spatial controls completed 500 updates, and all 64 planned single-view learned-start refinement attempts (including both raw-random and same-screened-pool random controls, with no reference-centered starts or known relative geometry) were retained: on DeepFluoro01, NCC reached `2/4` full / `2/4` hybrid / `2/4` screened-random / `1/4` raw-random and Mask reached `3/4` / `2/4` / `1/4` / `2/4` (2 gate rejections kept in denominator); on Femur01, only Mask full-spatial succeeded (`1/4`), with 7/8 hybrid attempts gate-rejected.
+5. **Excluded drafts:** An exploratory CPU microbenchmark (`exp39`) and an untested ETH runner scaffold (`exp40`) were removed from the canonical EMBC branch due to verified bugs/missing controls and are not proposed for deployment or paper claims.
 
-### 2. Complete Public XVR Dataset Coverage (All 21 Specimens Across 3 Modalities)
+For the EMBC 2027 manuscript, I have structured the draft around these honest, evidence-backed boundaries: the exact two-basis density identity, the negative native-learning qualification result, the learned-start single-view refinement benchmark, and the acquired-pair screening transfer results (explicitly citing our active *Array* submission `ARRAY-D-26-08644` and preserving it untouched). Before any submission, we should jointly review the overlap boundary against `ARRAY-D-26-08644`, confirm co-authors/affiliations, and finalize the AI-tool disclosure.
 
-We audited all public paired 2D/3D registration benchmarks (confirming that legacy LIT Ljubljana Spine `2D-3D-GS` and Vienna porcine head are request-gated, while `eigenvivek/xvr-data@7a46053` provides the complete open-access suite) and evaluated **all 15 external specimens** alongside the existing 6-specimen DeepFluoro baseline on Tesla T4:
-
-#### A. All 10 Clinical Ljubljana Cerebral DSA Vessel Patients (40 starts, rectangular detectors)
-We upgraded PoU-FVR for arbitrary LAS/LPS affine signs and rectangular detectors (`128×165` / `165×128` / `128×128`, exact upstream XVR DSA preprocessing) and calibrated Triton `nanodrr` air-background mapping (`0 → -1000 HU`, achieving `NCC = 0.9915–0.9984` vs. `DiffDRR` across all 20 frontal/lateral views; `DiffDRR` vs. real DSA `NCC = 0.7408–0.9109`):
-- **`nanodrr-C64-FP32`:** `34/40` (`85.0%`; `20/20` bounded, `14/20` wide), median mTRE `0.230 mm`, median search `129.49 s`.
-- **`PoU-FVR+nanodrr-K4-FP32` (ours):** **`33/40` (`82.5%`; `20/20` = 100% bounded, `13/20` wide)**, median mTRE **`0.261 mm`**, median search **`6.13 s` (`21.8×` median speedup, range `20.0×–23.4×` across all 10 patients)**, one-time FFT setup `3.94 s` (amortizes on the very first registration: `10.1 s` vs. `129.5 s`).
-- **`Random-nanodrr-K4-FP32` control:** **`2/40` (`5.0%`)**, median mTRE `18.913 mm`.
-
-#### B. All 5 Cadaveric Femur Specimens (`H=256`, 20 starts, canonical calibration `NCC 0.9893–0.9960`)
-Including the prospective linearized-intensity adapter for `subject04` matching upstream `--no-linearize`:
-- **`nanodrr-C64-FP32`:** `14/20` (`10/10` bounded, `4/10` wide), median search `35.35–53.55 s`.
-- **`PoU-FVR+nanodrr-K4-FP32` (ours):** **`9/10` bounded < 2 mm** (tenth at `2.12 mm` on `subject04`), `11/20` overall, median search **`3.89–4.70 s` (`9.1×–11.6×` faster)**.
-- **`Random-nanodrr-K4-FP32` control:** **`0/20` (`0%`)**, medians `14.09–25.56 mm`.
-
-### 3. Distinct EMBC 2027 Contribution: Exact Two-Basis PoU-FVR for XVR Deep Learning Initialization (1,000 Steps × 3 Datasets)
-
-To ensure our EMBC 2027 submission is **strictly original and distinct** from our active *Array* journal submission (`ARRAY-D-26-08644`), we solved XVR's stochastic bone-contrast caching obstacle (`c ~ Uniform(1, 10)` every step) via an exact algebraic decomposition:
-$$\rho(x; c) = \frac{1}{V_{\max}(c)}\big(B_0(x) + c\,B_1(x)\big),$$
-enabling exact contrast-augmented differentiable Fourier rendering with **zero per-step 3D FFTs** (`< 1e-6` density error, `0.99999` 6-DoF finite-difference cosine agreement).
-
-Controlled **1,000-step ResNet-34 XVR training benchmarks on Tesla T4** (`H=128`, `B=24`, `n_samples=200`, identical shared spatial targets, poses, contrasts, and initial weights):
-
-| Dataset | Arm | Setup (s) | Step / Pred (ms) | Peak VRAM (MiB) | Equal-Wall-Time Val mTRE / Rot | Step-1,000 Val mTRE / Rot |
-|---|---|---:|---:|---:|---:|---:|
-| DeepFluoro01 | Spatial | 0.13 | 228.1 / 28.4 | 3,731 | 41.9 mm / 9.49° | 32.4 mm / 8.43° |
-| DeepFluoro01 | **2-Basis PoU-FVR** | 5.63 | **160.4 / 10.9** (`2.61×` pred) | **2,803** (`-24.9%`) | **27.1 mm / 6.25°** (`-35.2%`) | **27.1 mm / 6.25°** |
-| Femur01 | Spatial | 0.45 | 282.7 / 34.2 | 4,920 | 30.0 mm / 3.96° | 25.7 mm / 4.27° |
-| Femur01 | **2-Basis PoU-FVR** | 9.73 | **197.8 / 10.5** (`3.25×` pred) | **4,589** | **14.6 mm / 3.52°** (`-51.3%`) | **14.6 mm / 3.52°** |
-| Ljubljana01 | Spatial | 0.30 | 310.2 / 33.8 | 5,446 | 42.6 mm / 4.60° | 33.0 mm / 4.82° |
-| Ljubljana01 | **2-Basis PoU-FVR** | 22.28 | **233.0 / 10.9** (`3.09×` pred) | 5,573 | **39.9 mm / 4.64°** | 39.9 mm / **4.64°** |
-
-*(On Femur01 held-out real acquired radiographs, 2-Basis PoU-FVR also improved median initialization mTRE from `68.1 → 53.3 mm` across 8 real views. Shared spatial target synthesis takes `50–126 ms/step` = 31%–54% of the Fourier step; caching targets unlocks `>2.5×` end-to-end training speedup.)*
-
-### 4. Surgical-Edge Pure-CPU Benchmark & Offline ETH Single-Plane Runner
-
-On a standard 12-core laptop CPU (`Intel Core i7-1260P`, `15.7 GB` RAM, **zero GPU**):
-- **One-time FFT setup:** `0.53–0.88 s` (`1.70–6.83 s` for two-basis).
-- **Single-view (`B=1`) forward DRR:** **`5.88 ms`** DeepFluoro (`52.2×`), **`17.40 ms`** Femur (`31.6×`), **`5.74 ms`** Ljubljana `128×165` (`128.3×`).
-- **Differentiable forward+backward:** **`10.0×–92.6×`** faster at `B=1` (`15.8–149.5 ms`), **`21.7×–52.8×`** faster at `B=16` (`139.2–253.9 ms`; two-basis `15.9×–39.1×`).
-- **Complete `C=16` multi-start hybrid search on CPU:** **`22.9–29.7 s`** vs. `180.2–248.0 s` spatial (`7.2×–8.4×` faster) using `< 3.7 GiB` RAM.
-- **Offline ETH Knee Runner:** Packaged in `experiments/exp40_eth_single_plane_runner.py` (100% offline, CPU or CUDA, outputs **only de-identified scalar metrics JSON** with zero image exports).
-
-### 5. Next Items Needed From Your Side
-
-1. **Manuscript & scope review:** Full 4-page IEEE `ieeeconf` draft (`paper/embc2027/main.tex`) and 3 publication figures are ready to upload to a private Overleaf Git project.
-2. **ETH example cases (when approved):** Either ~5 permitted single-plane knee examples with camera/pose specs, or run `experiments/exp40_eth_single_plane_runner.py` locally on ETH's cluster and share the scalar JSON output.
-3. **Co-author & Overleaf details:** Confirmed co-author names/affiliations (including supervisors) and your preferred Overleaf email.
-
-Best,  
+Best,
 Pareel

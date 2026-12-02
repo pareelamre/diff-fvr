@@ -8,16 +8,6 @@
   year    = {2012}
 }
 
-@article{mitrovic2013ljubljana,
-  author  = {Mitrovi{\v{c}}, U. and {\v{S}}piclin, {\v{Z}}. and Likar, B. and Pernu{\v{s}}, F.},
-  title   = {3D--2D registration of cerebral angiograms: A method and evaluation on clinical images},
-  journal = {IEEE Transactions on Medical Imaging},
-  volume  = {32},
-  number  = {8},
-  pages   = {1550--1563},
-  year    = {2013}
-}
-
 @article{grupp2020deepfluoro,
   author  = {Grupp, R. B. and Unberath, M. and Gao, C. and Hegeman, R. A. and Murphy, R. J. and Alexander, C. P. and Otake, Y. and McArthur, B. A. and Armand, M. and Taylor, R. H.},
   title   = {Automatic annotation of hip anatomy in fluoroscopy for robust and efficient 2D/3D registration},
@@ -31,28 +21,45 @@
 @inproceedings{gopalakrishnan2022diffdrr,
   author    = {Gopalakrishnan, V. and Golland, P.},
   title     = {Fast Auto-Differentiable Digitally Reconstructed Radiographs for Solving Inverse Problems in Intraoperative Imaging},
-  booktitle = {CLIP/FAIMI/EPIMI Workshop, MICCAI},
+  booktitle = {Workshop on Clinical Image-Based Procedures (CLIP), MICCAI},
+  pages = {1--11},
+  doi = {10.1007/978-3-031-23179-7_1},
   year      = {2022}
 }
 
 @inproceedings{gopalakrishnan2023diffpose,
   author    = {Gopalakrishnan, V. and Dey, N. and Golland, P.},
-  title     = {Intraoperative 2D/3D Image Registration via Differentiable X-ray Rendering},
+  title     = {Intraoperative {2D/3D} Image Registration via Differentiable {X}-ray Rendering},
   booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages = {11662--11672},
   year      = {2024}
 }
 
 @article{gopalakrishnan2025xvr,
-  author  = {Gopalakrishnan, V. and Dey, N. and Golland, P.},
-  title   = {Rapid Patient-Specific Neural Networks for Intraoperative X-Ray to Volume Registration},
-  journal = {arXiv preprint},
-  year    = {2025},
-  note    = {Software pinned at \url{https://github.com/eigenvivek/xvr} commit e5d135c}
+  author = {Gopalakrishnan, Vivek and Chlorogiannis, David-Dimitris and Abumoussa, Andrew and Larson, Anna M. and Haouchine, Nazim and Orbach, Darren B. and Frisken, Sarah and Dey, Neel and Golland, Polina},
+  title = {Rapid patient-specific neural networks for X-ray to volume registration},
+  journal = {Nature}, volume = {659}, pages = {773--781}, year = {2026},
+  doi = {10.1038/s41586-026-11045-x},
+  note = {Software pinned at commit e5d135c},
+  url = {https://www.nature.com/articles/s41586-026-11045-x}
 }
 
-@article{killeen2025femur,
-  author  = {Killeen, B. D. and others},
-  title   = {Cadaveric Femur 2D/3D X-Ray Registration Dataset},
-  journal = {arXiv preprint arXiv:2506.13292},
-  year    = {2025}
+@article{flepp2025femur,
+  author = {Flepp, Roman and Nissen, Leon and Sigrist, Bastian and Nieuwland, Arend and Cavalcanti, Nicola and F{\"u}rnstahl, Philipp and Dreher, Thomas and Calvet, Lilian},
+  title = {Automatic Multi-View {X-Ray/CT} Registration Using Bone Substructure Contours},
+  journal = {arXiv:2506.13292v2}, year = {2025},
+  url = {https://arxiv.org/abs/2506.13292v2}
+}
+@article{mitrovic2013cerebral,
+ author={Mitrovi{\'c}, Uro{\v{s}} and {\v{S}}piclin, {\v{Z}}iga and Likar, Bo{\v{s}}tjan and Pernu{\v{s}}, Franjo},
+ title={{3D-2D} Registration of Cerebral Angiograms: A Method and Evaluation on Clinical Images},
+ journal={IEEE Transactions on Medical Imaging}, volume={32}, number={8}, pages={1550--1563}, year={2013},
+ doi={10.1109/TMI.2013.2259844}
+}
+
+@unpublished{amre2026array,
+ author={Amre, Pareel},
+ title={Partition-of-Unity Fourier Volume Rendering for Differentiable Multi-Start {2D/3D} Registration},
+ note={Manuscript under review (\emph{Array}, ID ARRAY-D-26-08644); related optimization-based PoU-FVR screening baseline},
+ year={2026}
 }

@@ -1,16 +1,15 @@
 """
-Exact Two-Basis Contrast-Decomposed PoU-FVR for XVR Pose-Regression Learning.
+Two-Basis Contrast-Decomposed PoU-FVR for XVR Pose-Regression Learning.
 
 Solves the contrast-augmentation caching obstacle in patient-specific XVR training:
-`diffdrr.data.transform_hu_to_density(vol, c)` is strictly affine in the bone
+The unnormalized HU transfer is affine in the bone
 attenuation multiplier `c >= 1.0`:
 
     density(x; c) = (B0(x) + c * B1(x)) / V_max(c),
 
 where B0 and B1 are contrast-independent 3D fields precomputed once per patient CT.
-By exact linearity of the 3D FFT and Partition-of-Unity cone-beam Fourier slice
-projection, two cached 3D Fourier slab spectra (F0, F1) reproduce exact contrast-
-augmented DRRs for any random `c ~ Uniform(1.0, 10.0)` with zero per-step 3D FFTs
+Linearity of the 3D FFT lets two cached slab spectra (F0, F1) preserve the exact density contrast rule
+within approximate Fourier rendering for `c ~ Uniform(1.0, 10.0)` with zero per-step 3D FFTs
 and full differentiability with respect to SE(3) camera poses.
 
 All code paths are device-agnostic (CPU and CUDA; no hardcoded `.cuda()` calls).

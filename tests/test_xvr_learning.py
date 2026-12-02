@@ -223,6 +223,48 @@ class TestXVRLearningAdapter(unittest.TestCase):
         ncc = float((a * b).sum() / (a.norm() * b.norm() + 1e-8))
         self.assertGreater(ncc, 0.94, f"Rectangular LAS-affine parity failed: NCC={ncc}")
 
+    def test_combined_spectrum_vs_direct_render_fp32_bf16_and_domain_guards(self):
+        """Verify two-basis spectral combination matches direct PoU-FVR in FP32 & BF16, and guards degenerate inputs."""
+        from src.fvr.cone_beam_fvr import PerspectiveSlabFVR
+
+        # Degenerate domain guards: empty soft-tissue and constant zero-range volumes
+        with self.assertRaises(ValueError):
+            decompose_hu_density_bases(torch.full((8, 8, 8), -1000.0))
+        with self.assertRaises(ValueError):
+            decompose_hu_density_bases(torch.full((8, 8, 8), 50.0))
+
+        # Bone-absent fallback (soft tissue only -> V(c) = max_soft > 0)
+        soft_only = torch.linspace(-100.0, 200.0, 8 * 8 * 8).reshape(8, 8, 8)
+        b0_s, b1_s, st_s = decompose_hu_density_bases(soft_only)
+        self.assertFalse(st_s.has_bone)
+        self.assertAlmostEqual(st_s.v_max(5.0), st_s.max_soft, places=6)
+        self.assertEqual(float(b1_s.abs().max().item()), 0.0)
+
+        # Combined-spectrum render vs direct single-volume PoU-FVR render across c in {1, 5, 10}
+        for dt, tol in ((torch.float32, 1e-5), (torch.bfloat16, 5e-3)):
+            cd = ContrastDecomposedPoUFVR.from_diffdrr_subject(
+                self.subject, grid_blocks=(2, 2, 2), block_res=40, pad_mult=2, use_triton=False
+            )
+            cd.to_precision(dt)
+            lat_cd = cd.cache_diffdrr_geometry(self.drr, self.H)
+            for c in (1.0, 5.0, 10.0):
+                dens = transform_hu_to_density(self.hu, c)
+                subj_c = tio.Subject(
+                    volume=self.subject.volume,
+                    density=tio.ScalarImage(tensor=dens.unsqueeze(0), affine=self.subject.volume.affine),
+                    mask=None,
+                )
+                subj_c.reorient = self.subject.reorient
+                direct = PerspectiveSlabFVR.from_diffdrr_subject(
+                    subj_c, grid_blocks=(2, 2, 2), block_res=40, pad_mult=2, dtype=torch.float32, use_triton=False
+                )
+                lat_dir = direct.cache_diffdrr_geometry(self.drr, self.H)
+                with torch.no_grad():
+                    im_cd = cd.forward_from_lattice(self.pose_ref.matrix, lat_cd, contrast=c).float()
+                    im_dir = direct._forward_from_lattice(self.pose_ref.matrix, lat_dir).float()
+                rel = float((im_cd - im_dir).abs().max() / im_dir.abs().max().clamp_min(1e-12))
+                self.assertLess(rel, tol, f"Spectral combination error too high ({dt}, c={c}): {rel}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,1455 @@
+{
+  "schema": "DFVR-DFVIEWS-MANIFEST-1",
+  "archive_sha256": "68573661affb95aa71e7c57ee7028328cd00a900645d1beca781ad4c37cd7b4b",
+  "archive_bytes": 1375050,
+  "archive_member_paths": {
+    "controller": "controller.json",
+    "terminal": "terminal.json",
+    "roster": "roster.json",
+    "catalog": "catalog.json",
+    "hashes": "hashes.json",
+    "coverage_summary": "coverage/summary.json",
+    "vessel_smoke_summary": "vessel-smoke/summary.json",
+    "vessel_smoke_resources": [
+      "vessel-smoke/DiffDRR-C64-FP32.resources.json",
+      "vessel-smoke/PoU-FVR+DiffDRR-K4-FP32.resources.json",
+      "vessel-smoke/Random-DiffDRR-K4-FP32.resources.json"
+    ]
+  },
+  "controller": {
+    "case_ids": [
+      "deepfluoro_subject01_009-069",
+      "deepfluoro_subject02_089-097",
+      "deepfluoro_subject03_016-017",
+      "deepfluoro_subject04_016-020",
+      "deepfluoro_subject05_014-041",
+      "deepfluoro_subject06_007-008"
+    ],
+    "controller_sha256": "002b4da447c38e8d9772f699de44c33d43094a194436b9f9b5fb2e45c44f1f5b",
+    "source_archive_sha256": "c78842d006baf4d238f196072ee023e837066ee646499df6ba64d70ef8015945",
+    "source_commit": "c7956f7c7b874700aa46ca518ba70f39caa215fd",
+    "gpu_identity": {
+      "name": "Tesla T4",
+      "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+      "driver": "580.82.07",
+      "physical_index": 0,
+      "nvml_visible_devices": 1
+    },
+    "started_unix": 1796214671.4286041,
+    "protocol": "Unchanged exp35 nano coverage: reference-centred, known relative biplanar geometry; exposed development anatomies; raw-random lacks screening steps"
+  },
+  "terminal": {
+    "status": "complete",
+    "stages": [
+      {
+        "stage": "coverage",
+        "status": "complete",
+        "result": {
+          "returncode": 0,
+          "summary": "/content/qualified-gpu-dfviews/coverage/summary.json"
+        }
+      },
+      {
+        "stage": "vessel-smoke",
+        "status": "complete",
+        "result": {
+          "returncode": 0,
+          "summary": "/content/qualified-gpu-dfviews/vessel-smoke/summary.json"
+        }
+      }
+    ]
+  },
+  "roster_manifest": {
+    "schema": "DFVR-COVERAGE-1",
+    "repo": "eigenvivek/xvr-data",
+    "revision": "7a46053ffba5cd3e10779b27cb0d010d0c06178b",
+    "selection": "maximum angular separation plus nearest one-third/two-thirds maximum; metadata only",
+    "flagged_source": "https://github.com/eigenvivek/xvr/blob/e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c/experiments/evaluate.py",
+    "roster_sha256": "a5d217edcb8628434360636e52106e8d4138200fa4e0c4f86fa1ec92a9cac530",
+    "catalog_sha256": "834287d34c82d9bd609b0697b35d8b2a93eac0f6b191eb40e9beb8ac693d04cf",
+    "hashes_sha256": "bf4c6bde70bbb4d5ff45670d97ad8ae5a14e3928ccdab6ae14dd3835f8169a7a",
+    "freeze_order_note": "Frozen in acquisition-v4 (commit 421e1c5, 1 Dec 2026) via camera-metadata-only selection before any extra-view execution and before the failed overnight batch."
+  },
+  "worker_accounting": {
+    "coverage_exclusive_nvml_workers": 18,
+    "vessel_smoke_exclusive_nvml_workers": 3,
+    "total_exclusive_nvml_workers": 21,
+    "all_workers_ok": true,
+    "timing_boundary_definition": "median_registration_s measures warm search time excluding setup and warmup; worker_wall_s measures complete gated worker lifetime from startup through process exit (setup, warmup, all trials, and provenance) identically across all arms."
+  },
+  "deepfluoro_extra_views": {
+    "evidence_role": "additional_intermediate_baseline_views_on_previously_exposed_anatomies",
+    "spatial_comparator": "NanoDRR 0.1.7",
+    "n_pairs": 6,
+    "planned_starts_per_method": 24,
+    "totals": {
+      "nanodrr-C64-FP32": {
+        "below_2mm": 24,
+        "bounded_below_2mm": 12,
+        "wide_below_2mm": 12,
+        "planned": 24
+      },
+      "PoU-FVR+nanodrr-K4-FP32": {
+        "below_2mm": 24,
+        "bounded_below_2mm": 12,
+        "wide_below_2mm": 12,
+        "planned": 24
+      },
+      "Random-nanodrr-K4-FP32": {
+        "below_2mm": 0,
+        "bounded_below_2mm": 0,
+        "wide_below_2mm": 0,
+        "planned": 24
+      }
+    },
+    "search_speedup_range_x": [
+      6.040140564507529,
+      8.640576320670156
+    ],
+    "worker_wall_speedup_range_x": [
+      3.9739328959241376,
+      4.971094116765097
+    ],
+    "cases": [
+      {
+        "id": "deepfluoro_subject01_009-069",
+        "dataset": "deepfluoro",
+        "subject": "subject01",
+        "split": "exposed_anatomy_additional_views",
+        "views": [
+          "009",
+          "069"
+        ],
+        "angle_deg": 36.71986625557139,
+        "j34_views": [
+          "003",
+          "017"
+        ],
+        "shared_views_with_j34": [],
+        "search_speedup_x": 6.040140564507529,
+        "worker_wall_speedup_x": 3.9747186553677296,
+        "methods": {
+          "nanodrr-C64-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 4,
+            "bounded_below_2mm": 2,
+            "wide_below_2mm": 2,
+            "median_mtre_mm": 1.2067968249320984,
+            "median_registration_s": 24.93626700499999,
+            "setup_s": 21.318520370999977,
+            "warmup_s": 27.43996514899999,
+            "worker_wall_s": 159.54771109,
+            "peak_tree_rss_bytes": 2541355008,
+            "peak_process_gpu_bytes": 4164943872,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 10.977872848510742,
+                "final_mtre_mm": 1.2016454935073853,
+                "reg_time_s": 24.68553098999996,
+                "candidate_sha256": "3eb1c191b3c0bdd5b990fbb9b56cdf1fa1c7e904a07fa3fcef119c539a758630"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 12.089262008666992,
+                "final_mtre_mm": 1.2119481563568115,
+                "reg_time_s": 25.263210939000032,
+                "candidate_sha256": "8b72afb9bfd1b5b348e84bff2f2040be78ca8db2a445ba3026eff4b746e901c3"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 31.711894989013672,
+                "final_mtre_mm": 1.1878914833068848,
+                "reg_time_s": 25.18700302000002,
+                "candidate_sha256": "2ccf25a9dcd9cc522bb373d1780638b965a953519bf52752764a35eef260f7e9"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 23.355731964111328,
+                "final_mtre_mm": 1.2229048013687134,
+                "reg_time_s": 24.272829648000027,
+                "candidate_sha256": "44c63883abe7456f57f9d4fa47a80f43ec85debe0a6750b0aaa1920b73dcb158"
+              }
+            ]
+          },
+          "PoU-FVR+nanodrr-K4-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 4,
+            "bounded_below_2mm": 2,
+            "wide_below_2mm": 2,
+            "median_mtre_mm": 1.1196224689483643,
+            "median_registration_s": 4.128424949500015,
+            "setup_s": 11.401176575999955,
+            "warmup_s": 6.8938947810000855,
+            "worker_wall_s": 40.14063004799999,
+            "peak_tree_rss_bytes": 2515755008,
+            "peak_process_gpu_bytes": 4261412864,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 10.977872848510742,
+                "final_mtre_mm": 1.1055679321289062,
+                "reg_time_s": 4.066192618999935,
+                "candidate_sha256": "3eb1c191b3c0bdd5b990fbb9b56cdf1fa1c7e904a07fa3fcef119c539a758630"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 12.089262008666992,
+                "final_mtre_mm": 1.3126347064971924,
+                "reg_time_s": 4.100024959000052,
+                "candidate_sha256": "8b72afb9bfd1b5b348e84bff2f2040be78ca8db2a445ba3026eff4b746e901c3"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 31.711894989013672,
+                "final_mtre_mm": 1.1078071594238281,
+                "reg_time_s": 4.190247106000015,
+                "candidate_sha256": "2ccf25a9dcd9cc522bb373d1780638b965a953519bf52752764a35eef260f7e9"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 23.355731964111328,
+                "final_mtre_mm": 1.1314377784729004,
+                "reg_time_s": 4.156824939999979,
+                "candidate_sha256": "44c63883abe7456f57f9d4fa47a80f43ec85debe0a6750b0aaa1920b73dcb158"
+              }
+            ]
+          },
+          "Random-nanodrr-K4-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 0,
+            "bounded_below_2mm": 0,
+            "wide_below_2mm": 0,
+            "median_mtre_mm": 22.31669807434082,
+            "median_registration_s": 0.6831784565000021,
+            "setup_s": 10.271125166999923,
+            "warmup_s": 1.3622840549999182,
+            "worker_wall_s": 20.32369504799999,
+            "peak_tree_rss_bytes": 2394001408,
+            "peak_process_gpu_bytes": 4164943872,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 10.977872848510742,
+                "final_mtre_mm": 22.45128059387207,
+                "reg_time_s": 0.7959416720000263,
+                "candidate_sha256": "3eb1c191b3c0bdd5b990fbb9b56cdf1fa1c7e904a07fa3fcef119c539a758630"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 12.089262008666992,
+                "final_mtre_mm": 2.313331365585327,
+                "reg_time_s": 0.66219046599997,
+                "candidate_sha256": "8b72afb9bfd1b5b348e84bff2f2040be78ca8db2a445ba3026eff4b746e901c3"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 31.711894989013672,
+                "final_mtre_mm": 26.858753204345703,
+                "reg_time_s": 0.6587188070000138,
+                "candidate_sha256": "2ccf25a9dcd9cc522bb373d1780638b965a953519bf52752764a35eef260f7e9"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 23.355731964111328,
+                "final_mtre_mm": 22.18211555480957,
+                "reg_time_s": 0.7041664470000342,
+                "candidate_sha256": "44c63883abe7456f57f9d4fa47a80f43ec85debe0a6750b0aaa1920b73dcb158"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "deepfluoro_subject02_089-097",
+        "dataset": "deepfluoro",
+        "subject": "subject02",
+        "split": "exposed_anatomy_additional_views",
+        "views": [
+          "089",
+          "097"
+        ],
+        "angle_deg": 40.30191192609702,
+        "j34_views": [
+          "079",
+          "098"
+        ],
+        "shared_views_with_j34": [],
+        "search_speedup_x": 7.5555185290265445,
+        "worker_wall_speedup_x": 4.563673663967748,
+        "methods": {
+          "nanodrr-C64-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 4,
+            "bounded_below_2mm": 2,
+            "wide_below_2mm": 2,
+            "median_mtre_mm": 0.7144887149333954,
+            "median_registration_s": 29.085238139500007,
+            "setup_s": 8.914149788000032,
+            "warmup_s": 31.5489682729999,
+            "worker_wall_s": 162.66120043,
+            "peak_tree_rss_bytes": 2438840320,
+            "peak_process_gpu_bytes": 3906994176,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 7.812404632568359,
+                "final_mtre_mm": 0.7291850447654724,
+                "reg_time_s": 28.403697828999952,
+                "candidate_sha256": "eb11606f44711bce047d6458348dc7d281b537eea2bfd0e05a3a49259d0e98e4"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 8.401396751403809,
+                "final_mtre_mm": 0.7187464833259583,
+                "reg_time_s": 28.71337612800005,
+                "candidate_sha256": "2318c9a01be465abd1e732d3c5008928b846f6db944116d736533749259715d6"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 19.500274658203125,
+                "final_mtre_mm": 0.7102309465408325,
+                "reg_time_s": 30.023903345000008,
+                "candidate_sha256": "1bd2c093787d47ec3da356c9760b8bc89e4207f1f4e01e16e88480eec5dd242f"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 23.946470260620117,
+                "final_mtre_mm": 0.6653860807418823,
+                "reg_time_s": 29.457100150999963,
+                "candidate_sha256": "202850e24c54fc34d3ba029c6c9da8f93cb8f3b7934c3fe57fa74ad0dcc9bf94"
+              }
+            ]
+          },
+          "PoU-FVR+nanodrr-K4-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 4,
+            "bounded_below_2mm": 2,
+            "wide_below_2mm": 2,
+            "median_mtre_mm": 0.7105464935302734,
+            "median_registration_s": 3.8495356775000005,
+            "setup_s": 10.652962961999947,
+            "warmup_s": 4.381327091999992,
+            "worker_wall_s": 35.642601204000016,
+            "peak_tree_rss_bytes": 2456133632,
+            "peak_process_gpu_bytes": 3972005888,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 7.812404632568359,
+                "final_mtre_mm": 0.637638509273529,
+                "reg_time_s": 3.837929069999973,
+                "candidate_sha256": "eb11606f44711bce047d6458348dc7d281b537eea2bfd0e05a3a49259d0e98e4"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 8.401396751403809,
+                "final_mtre_mm": 0.7330044507980347,
+                "reg_time_s": 3.8010612959999435,
+                "candidate_sha256": "2318c9a01be465abd1e732d3c5008928b846f6db944116d736533749259715d6"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 19.500274658203125,
+                "final_mtre_mm": 0.7379748821258545,
+                "reg_time_s": 3.861142285000028,
+                "candidate_sha256": "1bd2c093787d47ec3da356c9760b8bc89e4207f1f4e01e16e88480eec5dd242f"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 23.946470260620117,
+                "final_mtre_mm": 0.6880885362625122,
+                "reg_time_s": 3.9470946079999294,
+                "candidate_sha256": "202850e24c54fc34d3ba029c6c9da8f93cb8f3b7934c3fe57fa74ad0dcc9bf94"
+              }
+            ]
+          },
+          "Random-nanodrr-K4-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 0,
+            "bounded_below_2mm": 0,
+            "wide_below_2mm": 0,
+            "median_mtre_mm": 10.213772296905518,
+            "median_registration_s": 0.8216653009999391,
+            "setup_s": 9.495599309,
+            "warmup_s": 1.4216992049999817,
+            "worker_wall_s": 19.468346901000018,
+            "peak_tree_rss_bytes": 2412646400,
+            "peak_process_gpu_bytes": 3906994176,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 7.812404632568359,
+                "final_mtre_mm": 11.617382049560547,
+                "reg_time_s": 0.8260502360000146,
+                "candidate_sha256": "eb11606f44711bce047d6458348dc7d281b537eea2bfd0e05a3a49259d0e98e4"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 8.401396751403809,
+                "final_mtre_mm": 8.810162544250488,
+                "reg_time_s": 0.8257555489999504,
+                "candidate_sha256": "2318c9a01be465abd1e732d3c5008928b846f6db944116d736533749259715d6"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 19.500274658203125,
+                "final_mtre_mm": 6.602597713470459,
+                "reg_time_s": 0.8138666380000359,
+                "candidate_sha256": "1bd2c093787d47ec3da356c9760b8bc89e4207f1f4e01e16e88480eec5dd242f"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 23.946470260620117,
+                "final_mtre_mm": 18.875944137573242,
+                "reg_time_s": 0.8175750529999277,
+                "candidate_sha256": "202850e24c54fc34d3ba029c6c9da8f93cb8f3b7934c3fe57fa74ad0dcc9bf94"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "deepfluoro_subject03_016-017",
+        "dataset": "deepfluoro",
+        "subject": "subject03",
+        "split": "exposed_anatomy_additional_views",
+        "views": [
+          "016",
+          "017"
+        ],
+        "angle_deg": 9.588868680935848,
+        "j34_views": [
+          "010",
+          "016"
+        ],
+        "shared_views_with_j34": [
+          "016"
+        ],
+        "search_speedup_x": 7.150730600111151,
+        "worker_wall_speedup_x": 3.9739328959241376,
+        "methods": {
+          "nanodrr-C64-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 4,
+            "bounded_below_2mm": 2,
+            "wide_below_2mm": 2,
+            "median_mtre_mm": 0.9024391770362854,
+            "median_registration_s": 26.81879831149996,
+            "setup_s": 11.08217804200001,
+            "warmup_s": 27.324169189999907,
+            "worker_wall_s": 152.34023204999994,
+            "peak_tree_rss_bytes": 2446503936,
+            "peak_process_gpu_bytes": 4414504960,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 8.917929649353027,
+                "final_mtre_mm": 0.9035611152648926,
+                "reg_time_s": 24.664573993999966,
+                "candidate_sha256": "6afe16bd5d86acb54784f80b066262fe21cb774d1a34762668aedb4aaef6238d"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 14.19639778137207,
+                "final_mtre_mm": 0.9013172388076782,
+                "reg_time_s": 24.797336745999928,
+                "candidate_sha256": "e03893af735b88e1090557acb29ee2a6618d008442bff8782308f10fc02ec503"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 15.693177223205566,
+                "final_mtre_mm": 0.888608992099762,
+                "reg_time_s": 28.840259876999994,
+                "candidate_sha256": "b946f99ac13f473a7645383e37307ed097020a9b1f11761049e0a5378b8b37ef"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 15.821073532104492,
+                "final_mtre_mm": 0.9217553734779358,
+                "reg_time_s": 29.379073026000015,
+                "candidate_sha256": "041828371160b25470723aefd4e4a990dca383f00ea090229a34ad93b6028adb"
+              }
+            ]
+          },
+          "PoU-FVR+nanodrr-K4-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 4,
+            "bounded_below_2mm": 2,
+            "wide_below_2mm": 2,
+            "median_mtre_mm": 0.8676902949810028,
+            "median_registration_s": 3.75049765,
+            "setup_s": 12.743203489999928,
+            "warmup_s": 4.282416022999996,
+            "worker_wall_s": 38.33487782499992,
+            "peak_tree_rss_bytes": 2474754048,
+            "peak_process_gpu_bytes": 4494196736,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 8.917929649353027,
+                "final_mtre_mm": 0.873930037021637,
+                "reg_time_s": 3.696152016000042,
+                "candidate_sha256": "6afe16bd5d86acb54784f80b066262fe21cb774d1a34762668aedb4aaef6238d"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 14.19639778137207,
+                "final_mtre_mm": 0.7661446332931519,
+                "reg_time_s": 3.813901077999958,
+                "candidate_sha256": "e03893af735b88e1090557acb29ee2a6618d008442bff8782308f10fc02ec503"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 15.693177223205566,
+                "final_mtre_mm": 0.9347038865089417,
+                "reg_time_s": 3.686010550999981,
+                "candidate_sha256": "b946f99ac13f473a7645383e37307ed097020a9b1f11761049e0a5378b8b37ef"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 15.821073532104492,
+                "final_mtre_mm": 0.8614505529403687,
+                "reg_time_s": 3.8048432839999577,
+                "candidate_sha256": "041828371160b25470723aefd4e4a990dca383f00ea090229a34ad93b6028adb"
+              }
+            ]
+          },
+          "Random-nanodrr-K4-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 0,
+            "bounded_below_2mm": 0,
+            "wide_below_2mm": 0,
+            "median_mtre_mm": 14.412626028060913,
+            "median_registration_s": 0.7090887095000085,
+            "setup_s": 10.987853778000044,
+            "warmup_s": 1.2891688509999994,
+            "worker_wall_s": 20.432360036999967,
+            "peak_tree_rss_bytes": 2427367424,
+            "peak_process_gpu_bytes": 4414504960,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 8.917929649353027,
+                "final_mtre_mm": 2.2506158351898193,
+                "reg_time_s": 0.6960217710000052,
+                "candidate_sha256": "6afe16bd5d86acb54784f80b066262fe21cb774d1a34762668aedb4aaef6238d"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 14.19639778137207,
+                "final_mtre_mm": 4.109117031097412,
+                "reg_time_s": 0.6230533110000351,
+                "candidate_sha256": "e03893af735b88e1090557acb29ee2a6618d008442bff8782308f10fc02ec503"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 15.693177223205566,
+                "final_mtre_mm": 24.716135025024414,
+                "reg_time_s": 0.8149947929999826,
+                "candidate_sha256": "b946f99ac13f473a7645383e37307ed097020a9b1f11761049e0a5378b8b37ef"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 15.821073532104492,
+                "final_mtre_mm": 29.83281707763672,
+                "reg_time_s": 0.7221556480000118,
+                "candidate_sha256": "041828371160b25470723aefd4e4a990dca383f00ea090229a34ad93b6028adb"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "deepfluoro_subject04_016-020",
+        "dataset": "deepfluoro",
+        "subject": "subject04",
+        "split": "exposed_anatomy_additional_views",
+        "views": [
+          "016",
+          "020"
+        ],
+        "angle_deg": 34.49022628122646,
+        "j34_views": [
+          "012",
+          "036"
+        ],
+        "shared_views_with_j34": [],
+        "search_speedup_x": 7.967772828079258,
+        "worker_wall_speedup_x": 4.16878715599444,
+        "methods": {
+          "nanodrr-C64-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 4,
+            "bounded_below_2mm": 2,
+            "wide_below_2mm": 2,
+            "median_mtre_mm": 1.4191750288009644,
+            "median_registration_s": 30.524346063500047,
+            "setup_s": 12.361709169999926,
+            "warmup_s": 33.0559172159999,
+            "worker_wall_s": 174.16990811699998,
+            "peak_tree_rss_bytes": 2511601664,
+            "peak_process_gpu_bytes": 4896849920,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 10.286693572998047,
+                "final_mtre_mm": 1.413045048713684,
+                "reg_time_s": 30.215208627000038,
+                "candidate_sha256": "8ec3a9a61a8c1dbae2b136ee54542e1471e61aa6c3c60bd67f5e003e2b96a19b"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 10.413311958312988,
+                "final_mtre_mm": 1.428240418434143,
+                "reg_time_s": 29.70950057799996,
+                "candidate_sha256": "3a566c5eae7177ed731aa040e524ccaa333efcef734227f0181ae846dd8bed38"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 19.725975036621094,
+                "final_mtre_mm": 1.4253050088882446,
+                "reg_time_s": 30.833483500000057,
+                "candidate_sha256": "b0265b8f2fa37247c36d8080627c9bb4b1cce5af96e014a8fca6a5e573410537"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 23.597078323364258,
+                "final_mtre_mm": 1.3925021886825562,
+                "reg_time_s": 31.3038932500001,
+                "candidate_sha256": "6b04692e53d0ab8d872b686106c29c96292e4f44da766627b6d74e681fa75ebb"
+              }
+            ]
+          },
+          "PoU-FVR+nanodrr-K4-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 4,
+            "bounded_below_2mm": 2,
+            "wide_below_2mm": 2,
+            "median_mtre_mm": 1.4001412391662598,
+            "median_registration_s": 3.8309759480000594,
+            "setup_s": 16.025092821000044,
+            "warmup_s": 4.40453784400006,
+            "worker_wall_s": 41.77951562399994,
+            "peak_tree_rss_bytes": 2569805824,
+            "peak_process_gpu_bytes": 5018484736,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 10.286693572998047,
+                "final_mtre_mm": 1.3340686559677124,
+                "reg_time_s": 3.7437132079999174,
+                "candidate_sha256": "8ec3a9a61a8c1dbae2b136ee54542e1471e61aa6c3c60bd67f5e003e2b96a19b"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 10.413311958312988,
+                "final_mtre_mm": 1.4071942567825317,
+                "reg_time_s": 3.7637798289999864,
+                "candidate_sha256": "3a566c5eae7177ed731aa040e524ccaa333efcef734227f0181ae846dd8bed38"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 19.725975036621094,
+                "final_mtre_mm": 1.610682725906372,
+                "reg_time_s": 3.8981720670001323,
+                "candidate_sha256": "b0265b8f2fa37247c36d8080627c9bb4b1cce5af96e014a8fca6a5e573410537"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 23.597078323364258,
+                "final_mtre_mm": 1.3930882215499878,
+                "reg_time_s": 4.028563245999976,
+                "candidate_sha256": "6b04692e53d0ab8d872b686106c29c96292e4f44da766627b6d74e681fa75ebb"
+              }
+            ]
+          },
+          "Random-nanodrr-K4-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 0,
+            "bounded_below_2mm": 0,
+            "wide_below_2mm": 0,
+            "median_mtre_mm": 9.116676092147827,
+            "median_registration_s": 0.8243709300001001,
+            "setup_s": 12.561781397999994,
+            "warmup_s": 1.4320115430000442,
+            "worker_wall_s": 24.077132940000183,
+            "peak_tree_rss_bytes": 3575431168,
+            "peak_process_gpu_bytes": 4896849920,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 10.286693572998047,
+                "final_mtre_mm": 3.8806986808776855,
+                "reg_time_s": 0.8249260760001107,
+                "candidate_sha256": "8ec3a9a61a8c1dbae2b136ee54542e1471e61aa6c3c60bd67f5e003e2b96a19b"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 10.413311958312988,
+                "final_mtre_mm": 2.697195291519165,
+                "reg_time_s": 0.8238157840000895,
+                "candidate_sha256": "3a566c5eae7177ed731aa040e524ccaa333efcef734227f0181ae846dd8bed38"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 19.725975036621094,
+                "final_mtre_mm": 14.352653503417969,
+                "reg_time_s": 0.8256033330001173,
+                "candidate_sha256": "b0265b8f2fa37247c36d8080627c9bb4b1cce5af96e014a8fca6a5e573410537"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 23.597078323364258,
+                "final_mtre_mm": 24.020631790161133,
+                "reg_time_s": 0.8156291200000396,
+                "candidate_sha256": "6b04692e53d0ab8d872b686106c29c96292e4f44da766627b6d74e681fa75ebb"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "deepfluoro_subject05_014-041",
+        "dataset": "deepfluoro",
+        "subject": "subject05",
+        "split": "exposed_anatomy_additional_views",
+        "views": [
+          "014",
+          "041"
+        ],
+        "angle_deg": 40.897573487766216,
+        "j34_views": [
+          "004",
+          "024"
+        ],
+        "shared_views_with_j34": [],
+        "search_speedup_x": 8.640576320670156,
+        "worker_wall_speedup_x": 4.971094116765097,
+        "methods": {
+          "nanodrr-C64-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 4,
+            "bounded_below_2mm": 2,
+            "wide_below_2mm": 2,
+            "median_mtre_mm": 1.2914555668830872,
+            "median_registration_s": 35.40953623049995,
+            "setup_s": 11.168987560999994,
+            "warmup_s": 38.98655837000001,
+            "worker_wall_s": 198.54501020099997,
+            "peak_tree_rss_bytes": 2468171776,
+            "peak_process_gpu_bytes": 4571791360,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 11.093754768371582,
+                "final_mtre_mm": 1.261286973953247,
+                "reg_time_s": 35.533119166000006,
+                "candidate_sha256": "2fbd72d0a2a08d460077dcebdf7e6b0a5e1f971a492d0a870a9e03ccd9efe734"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 9.77989673614502,
+                "final_mtre_mm": 1.2888059616088867,
+                "reg_time_s": 34.90640900299991,
+                "candidate_sha256": "99914dcb649840733dcf6e6c542d04d1069f3feaf77172c3cfc7711c8154097c"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 14.765632629394531,
+                "final_mtre_mm": 1.3001788854599,
+                "reg_time_s": 36.19010795300005,
+                "candidate_sha256": "ce34f97e0f2bf058dcacea8eb91393febedfc1d41dd16ca61a58447244633b90"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 22.528236389160156,
+                "final_mtre_mm": 1.2941051721572876,
+                "reg_time_s": 35.2859532949999,
+                "candidate_sha256": "c5ec497392bf92e80318f60fdb432a82da7d24dfd5e4da77128d48909c8a0982"
+              }
+            ]
+          },
+          "PoU-FVR+nanodrr-K4-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 4,
+            "bounded_below_2mm": 2,
+            "wide_below_2mm": 2,
+            "median_mtre_mm": 1.3916121125221252,
+            "median_registration_s": 4.098052597000105,
+            "setup_s": 13.172330113000044,
+            "warmup_s": 4.736586961000057,
+            "worker_wall_s": 39.93990166699996,
+            "peak_tree_rss_bytes": 2500534272,
+            "peak_process_gpu_bytes": 4643094528,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 11.093754768371582,
+                "final_mtre_mm": 1.3960970640182495,
+                "reg_time_s": 4.046106321000025,
+                "candidate_sha256": "2fbd72d0a2a08d460077dcebdf7e6b0a5e1f971a492d0a870a9e03ccd9efe734"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 9.77989673614502,
+                "final_mtre_mm": 1.3930166959762573,
+                "reg_time_s": 4.09571089200017,
+                "candidate_sha256": "99914dcb649840733dcf6e6c542d04d1069f3feaf77172c3cfc7711c8154097c"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 14.765632629394531,
+                "final_mtre_mm": 1.3902075290679932,
+                "reg_time_s": 4.100394302000041,
+                "candidate_sha256": "ce34f97e0f2bf058dcacea8eb91393febedfc1d41dd16ca61a58447244633b90"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 22.528236389160156,
+                "final_mtre_mm": 1.2519912719726562,
+                "reg_time_s": 4.2389101249998475,
+                "candidate_sha256": "c5ec497392bf92e80318f60fdb432a82da7d24dfd5e4da77128d48909c8a0982"
+              }
+            ]
+          },
+          "Random-nanodrr-K4-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 0,
+            "bounded_below_2mm": 0,
+            "wide_below_2mm": 0,
+            "median_mtre_mm": 12.921930313110352,
+            "median_registration_s": 0.9991881395000064,
+            "setup_s": 11.482021119000137,
+            "warmup_s": 1.5954548290001185,
+            "worker_wall_s": 22.715513277000127,
+            "peak_tree_rss_bytes": 2448437248,
+            "peak_process_gpu_bytes": 4571791360,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 11.093754768371582,
+                "final_mtre_mm": 7.601726531982422,
+                "reg_time_s": 1.0288891940001577,
+                "candidate_sha256": "2fbd72d0a2a08d460077dcebdf7e6b0a5e1f971a492d0a870a9e03ccd9efe734"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 9.77989673614502,
+                "final_mtre_mm": 12.043869972229004,
+                "reg_time_s": 0.9589374029999362,
+                "candidate_sha256": "99914dcb649840733dcf6e6c542d04d1069f3feaf77172c3cfc7711c8154097c"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 14.765632629394531,
+                "final_mtre_mm": 13.7999906539917,
+                "reg_time_s": 1.0054725049999433,
+                "candidate_sha256": "ce34f97e0f2bf058dcacea8eb91393febedfc1d41dd16ca61a58447244633b90"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 22.528236389160156,
+                "final_mtre_mm": 37.86814880371094,
+                "reg_time_s": 0.9929037740000695,
+                "candidate_sha256": "c5ec497392bf92e80318f60fdb432a82da7d24dfd5e4da77128d48909c8a0982"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "deepfluoro_subject06_007-008",
+        "dataset": "deepfluoro",
+        "subject": "subject06",
+        "split": "exposed_anatomy_additional_views",
+        "views": [
+          "007",
+          "008"
+        ],
+        "angle_deg": 29.875023667427033,
+        "j34_views": [
+          "007",
+          "011"
+        ],
+        "shared_views_with_j34": [
+          "007"
+        ],
+        "search_speedup_x": 7.829305300024922,
+        "worker_wall_speedup_x": 4.617040763496039,
+        "methods": {
+          "nanodrr-C64-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 4,
+            "bounded_below_2mm": 2,
+            "wide_below_2mm": 2,
+            "median_mtre_mm": 1.0551689863204956,
+            "median_registration_s": 29.736569384499944,
+            "setup_s": 8.411284065000018,
+            "warmup_s": 27.866003824000018,
+            "worker_wall_s": 160.91140524899993,
+            "peak_tree_rss_bytes": 2345283584,
+            "peak_process_gpu_bytes": 3575644160,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 7.902146816253662,
+                "final_mtre_mm": 1.0612348318099976,
+                "reg_time_s": 27.080391964,
+                "candidate_sha256": "359ecf4ea953d4ac622693587a319dd4e0cbae636b2dd0879018bbb0dec719c8"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 10.422053337097168,
+                "final_mtre_mm": 1.058293342590332,
+                "reg_time_s": 25.797654415999887,
+                "candidate_sha256": "4922e46bd8e76e3e56551983408749e83bc32f5c876e7fc3eb0f486a1e65dbb5"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 23.102439880371094,
+                "final_mtre_mm": 1.0457929372787476,
+                "reg_time_s": 33.85291500800008,
+                "candidate_sha256": "77f613da99fd5e49947b8bd526fd363c9fa6fefc7de7ffa83246238c4cb54863"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 19.97537612915039,
+                "final_mtre_mm": 1.0520446300506592,
+                "reg_time_s": 32.39274680499989,
+                "candidate_sha256": "3d3aa19a1f00c697b3501b8463622aded621b0048a3a023d087a820a5f1df6d1"
+              }
+            ]
+          },
+          "PoU-FVR+nanodrr-K4-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 4,
+            "bounded_below_2mm": 2,
+            "wide_below_2mm": 2,
+            "median_mtre_mm": 1.0144152641296387,
+            "median_registration_s": 3.798110847000089,
+            "setup_s": 9.739616925000064,
+            "warmup_s": 4.268709596999997,
+            "worker_wall_s": 34.851631920000045,
+            "peak_tree_rss_bytes": 2398208000,
+            "peak_process_gpu_bytes": 3663724544,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 7.902146816253662,
+                "final_mtre_mm": 0.9907116889953613,
+                "reg_time_s": 3.8107212880001953,
+                "candidate_sha256": "359ecf4ea953d4ac622693587a319dd4e0cbae636b2dd0879018bbb0dec719c8"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 10.422053337097168,
+                "final_mtre_mm": 1.005638599395752,
+                "reg_time_s": 3.785500405999983,
+                "candidate_sha256": "4922e46bd8e76e3e56551983408749e83bc32f5c876e7fc3eb0f486a1e65dbb5"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 23.102439880371094,
+                "final_mtre_mm": 1.0490286350250244,
+                "reg_time_s": 3.749334663000127,
+                "candidate_sha256": "77f613da99fd5e49947b8bd526fd363c9fa6fefc7de7ffa83246238c4cb54863"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 19.97537612915039,
+                "final_mtre_mm": 1.0231919288635254,
+                "reg_time_s": 3.8172521340000003,
+                "candidate_sha256": "3d3aa19a1f00c697b3501b8463622aded621b0048a3a023d087a820a5f1df6d1"
+              }
+            ]
+          },
+          "Random-nanodrr-K4-FP32": {
+            "status": "ok",
+            "planned_trials": 4,
+            "completed_trials": 4,
+            "below_2mm": 0,
+            "bounded_below_2mm": 0,
+            "wide_below_2mm": 0,
+            "median_mtre_mm": 14.037170886993408,
+            "median_registration_s": 0.8048794354998563,
+            "setup_s": 7.770795220000082,
+            "warmup_s": 1.7759181559999888,
+            "worker_wall_s": 18.06300904800014,
+            "peak_tree_rss_bytes": 2354982912,
+            "peak_process_gpu_bytes": 3575644160,
+            "gpu_identity": {
+              "name": "Tesla T4",
+              "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+              "driver": "580.82.07",
+              "physical_index": 0,
+              "nvml_visible_devices": 1
+            },
+            "rows": [
+              {
+                "tier": "bounded",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 7.902146816253662,
+                "final_mtre_mm": 4.1311845779418945,
+                "reg_time_s": 0.6873488659998657,
+                "candidate_sha256": "359ecf4ea953d4ac622693587a319dd4e0cbae636b2dd0879018bbb0dec719c8"
+              },
+              {
+                "tier": "bounded",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 10.422053337097168,
+                "final_mtre_mm": 17.93428611755371,
+                "reg_time_s": 0.787999199999831,
+                "candidate_sha256": "4922e46bd8e76e3e56551983408749e83bc32f5c876e7fc3eb0f486a1e65dbb5"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 1,
+                "status": "ok",
+                "init_mtre_mm": 23.102439880371094,
+                "final_mtre_mm": 42.2131462097168,
+                "reg_time_s": 0.8547978980000153,
+                "candidate_sha256": "77f613da99fd5e49947b8bd526fd363c9fa6fefc7de7ffa83246238c4cb54863"
+              },
+              {
+                "tier": "wide",
+                "init_idx": 2,
+                "status": "ok",
+                "init_mtre_mm": 19.97537612915039,
+                "final_mtre_mm": 10.140055656433105,
+                "reg_time_s": 0.8217596709998816,
+                "candidate_sha256": "3d3aa19a1f00c697b3501b8463622aded621b0048a3a023d087a820a5f1df6d1"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "limitations": [
+      "All six pelvic specimens were previously exposed in ARRAY-D-26-08644 (J34); adds views, not independent anatomies.",
+      "Both Full and Hybrid reach 24/24 (<2 mm), creating a ceiling effect that cannot distinguish accuracy parity.",
+      "Reference-centered starts with known relative biplanar geometry; raw-random lacks screening optimization.",
+      "Two pairs share one view with J34 (subject03 view 016; subject06 view 007); all six view pairs are distinct from J34 pairs."
+    ]
+  },
+  "ljubljana_subject01_trilinear_smoke": {
+    "evidence_role": "development_adapter_repair_smoke_n1",
+    "spatial_comparator": "DiffDRR 0.6.1 trilinear (not NanoDRR 0.1.7)",
+    "subject": "subject01",
+    "dataset": "ljubljana",
+    "angle_deg": 106.37065729118248,
+    "views": [
+      {
+        "view": "frontal",
+        "sdd": 1196.3883056640625,
+        "height": 192,
+        "width": 248,
+        "delx": 1.5399999916553497,
+        "dely": 1.5399999916553497,
+        "x0": 24.881847381591797,
+        "y0": -0.8912994265556335
+      },
+      {
+        "view": "lateral",
+        "sdd": 1249.52392578125,
+        "height": 192,
+        "width": 248,
+        "delx": 1.5399999916553497,
+        "dely": 1.5399999916553497,
+        "x0": 10.951577186584473,
+        "y0": -1.5337587594985962
+      }
+    ],
+    "reference_drr_vs_dsa_ncc": [
+      0.8579869270324707,
+      0.8679944276809692
+    ],
+    "n_fiducials": 1204,
+    "adapter_fixes_verified": [
+      "exact upstream x0 negation without reference-informed sign search",
+      "actual per-axis resized detector spacing (1.54 mm at 192x248)",
+      "explicit BF16 spectral dtype provenance metadata"
+    ],
+    "methods": {
+      "DiffDRR-C64-FP32": {
+        "display_arm_label": "DiffDRR-C64-FP32",
+        "spectral_dtype": null,
+        "spatial_dtype": "float32",
+        "method_label_note": "Historical FP32 label describes spatial refinement; Fourier spectra are BF16",
+        "status": "ok",
+        "resource_status": "ok",
+        "returncode": 0,
+        "planned_trials": 1,
+        "init_mtre_mm": 5.696557998657227,
+        "final_mtre_mm": 2.728301763534546,
+        "median_registration_s": 13.92538827500016,
+        "setup_s": 3.711900012604019e-05,
+        "warmup_s": 17.785294664000048,
+        "worker_wall_s": 50.65741849999995,
+        "peak_tree_rss_bytes": 5396742144,
+        "peak_process_gpu_bytes": 2457862144,
+        "pou_vs_drr_ncc": null,
+        "gpu_identity": {
+          "name": "Tesla T4",
+          "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+          "driver": "580.82.07",
+          "physical_index": 0,
+          "nvml_visible_devices": 1
+        },
+        "result_sha256": "5b8fff720bf27d12bb2ddc17adf08b5bc3e19488365702611336bedad5ff6b2b"
+      },
+      "PoU-FVR+DiffDRR-K4-FP32": {
+        "display_arm_label": "PoU-FVR (BF16 spectra) + DiffDRR-K4 (FP32 spatial)",
+        "spectral_dtype": "bfloat16",
+        "spatial_dtype": "float32",
+        "method_label_note": "Historical FP32 label describes spatial refinement; Fourier spectra are BF16",
+        "status": "ok",
+        "resource_status": "ok",
+        "returncode": 0,
+        "planned_trials": 1,
+        "init_mtre_mm": 5.696557998657227,
+        "final_mtre_mm": 1.1028618812561035,
+        "median_registration_s": 4.909350990000121,
+        "setup_s": 9.853867705000084,
+        "warmup_s": 9.548847206000119,
+        "worker_wall_s": 44.158511525999984,
+        "peak_tree_rss_bytes": 7185682432,
+        "peak_process_gpu_bytes": 3252682752,
+        "pou_vs_drr_ncc": [
+          0.9603613615036011,
+          0.9719029068946838
+        ],
+        "gpu_identity": {
+          "name": "Tesla T4",
+          "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+          "driver": "580.82.07",
+          "physical_index": 0,
+          "nvml_visible_devices": 1
+        },
+        "result_sha256": "870272ecad900dadbf9fb7bb36707e4f5901122c356ec9ea915955e76ef511dc"
+      },
+      "Random-DiffDRR-K4-FP32": {
+        "display_arm_label": "Random-DiffDRR-K4-FP32",
+        "spectral_dtype": null,
+        "spatial_dtype": "float32",
+        "method_label_note": "Historical FP32 label describes spatial refinement; Fourier spectra are BF16",
+        "status": "ok",
+        "resource_status": "ok",
+        "returncode": 0,
+        "planned_trials": 1,
+        "init_mtre_mm": 5.696557998657227,
+        "final_mtre_mm": 3.41153621673584,
+        "median_registration_s": 4.461459127999888,
+        "setup_s": 1.819399994928972e-05,
+        "warmup_s": 7.7214473030001045,
+        "worker_wall_s": 30.193747492000057,
+        "peak_tree_rss_bytes": 5397372928,
+        "peak_process_gpu_bytes": 2457862144,
+        "pou_vs_drr_ncc": null,
+        "gpu_identity": {
+          "name": "Tesla T4",
+          "uuid": "GPU-92b0510a-66a6-e9b0-f470-0390c0a4d1d3",
+          "driver": "580.82.07",
+          "physical_index": 0,
+          "nvml_visible_devices": 1
+        },
+        "result_sha256": "e7e30ea11248d16a72f1a488232ff6d12f4efa073e979452cf27543325d71321"
+      }
+    },
+    "limitations": [
+      "Single bounded start (n=1, 5.70 mm initial mTRE) on development subject01 only.",
+      "Execution/adapter-repair verification only; makes no accuracy claim and does not retroactively validate the 10-subject exploratory nanoDRR batch."
+    ]
+  }
+}

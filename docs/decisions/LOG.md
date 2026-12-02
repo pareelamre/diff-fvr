@@ -1,0 +1,1 @@
+2026-12-02 | owner | Use existing Colab compute units freely; the earlier five-unit ceiling and 110.36 floor are revoked | Owner explicitly removed the earlier unit restriction while authorizing continued evaluation; purchases and new services remain outside scope | ADR:2026-12-02-learning-qualification | -
