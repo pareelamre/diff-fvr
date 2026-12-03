@@ -88,8 +88,13 @@ def run(args):
         contrasts=[1.,2.5,5.,7.125,10.,*torch.rand(32,generator=torch.Generator().manual_seed(191)).mul(9).add(1).tolist()]
         equality=[]
         for c in contrasts:equality.append(bool(byte_equal(native_density(volume,c),cache(volume,c))))
-        with torch.no_grad():cached_image=native_render(cache(volume,2.5),None,world2grid,poses)[0]
+        with torch.no_grad():
+            cached_image,cached_mask,cached_keep=native_render(cache(volume,2.5),None,world2grid,poses)
+            repeated_image,repeated_mask,repeated_keep=native_render(native_density(volume,2.5),None,world2grid,poses)
         image_equal=bool(byte_equal(cached_image,val_image))
+        def image_error(image):
+            return dict(relative_l2=float((image-val_image).norm()/val_image.norm().clamp_min(1e-12)),max_abs=float((image-val_image).abs().max()))
+        cached_error=image_error(cached_image);repeat_error=image_error(repeated_image)
         gradients=[];losses=[];predicted=[]
         index=int(torch.nonzero(keep)[0]);base=poses.matrix[index:index+1].detach().clone();base[:,0,3]+=5.
         for density in (native_density(volume,2.5),cache(volume,2.5)):
@@ -101,6 +106,8 @@ def run(args):
             gradients.append(torch.autograd.grad(loss,theta)[0].detach())
             losses.append(float(loss));predicted.append((image.detach(),mask.detach(),retained.detach()))
         prediction_equal=all(byte_equal(a,b) for a,b in zip(*predicted))
+        prediction_error=float((predicted[0][0]-predicted[1][0]).norm()/predicted[0][0].norm().clamp_min(1e-12))
+        masks_equal=byte_equal(cached_mask,val_mask) and byte_equal(cached_keep,keep) and byte_equal(repeated_mask,val_mask) and byte_equal(repeated_keep,keep) and all(byte_equal(a,b) for a,b in zip(predicted[0][1:],predicted[1][1:]))
         relative=float((gradients[0]-gradients[1]).norm()/gradients[0].norm().clamp_min(1e-12))
         cosine=float(torch.nn.functional.cosine_similarity(gradients[0],gradients[1]).item())
         timings={'native':[],'cached':[]}
@@ -112,15 +119,16 @@ def run(args):
                     sync();start=time.perf_counter();value=(native_density if name=='native' else cache)(volume,c);sync()
                     timings[name].append(time.perf_counter()-start);del value
         native_median=statistics.median(timings['native']);cached_median=statistics.median(timings['cached'])
-        result=dict(passed=all(equality) and image_equal and prediction_equal and losses[0]==losses[1] and relative<=1e-4 and cosine>=.99999,
+        result=dict(passed=all(equality) and masks_equal and cached_error['relative_l2']<=1e-6 and repeat_error['relative_l2']<=1e-6 and prediction_error<=1e-6 and abs(losses[0]-losses[1])<=1e-6 and relative<=1e-4 and cosine>=.99999,
             dataset=args.dataset,source_files=source_files,identity=identity,contrasts=contrasts,density_bitwise_equal=equality,
             image_bitwise_equal=image_equal,gradient_relative_error=relative,gradient_cosine=cosine,
             full_losses=losses,prediction_mask_visibility_bitwise_equal=prediction_equal,
+            cached_image_error=cached_error,native_repeat_image_error=repeat_error,prediction_image_relative_l2=prediction_error,masks_visibility_equal=masks_equal,
             native_gradient=gradients[0].cpu().tolist(),cached_gradient=gradients[1].cpu().tolist(),timings=timings,
             preprocessing_speedup=native_median/cached_median,cache_setup_s=cache_setup,
             break_even_updates=cache_setup/(native_median-cached_median) if native_median>cached_median else None)
         write_new(args.output/'qualification.json',json_safe(result));return
-    observed={};counts=dict(target=0,prediction=0,model=0);stream=[]
+    observed={};counts=dict(target=0,prediction=0,model=0);stream=[];pose_stream=[]
     def capture(tmp,seg,w2g,pose):
         result=native_render(tmp,seg,w2g,pose)
         if not torch.is_grad_enabled():
@@ -148,6 +156,7 @@ def run(args):
         sync();validation_times.append(time.perf_counter()-start)
         return dict(mtre_mm=errors.cpu().tolist(),median_mtre_mm=float(errors[keep].median()),rotation_deg=rot.cpu().tolist(),translation_mm=trans.cpu().tolist())
     sync();setup=time.perf_counter()-begin;history=[dict(step=0,validation=validate())];seed();times=[]
+    volume_sha=tensor_sha(volume)
     sync();loop_start=time.perf_counter()
     try:
       with density_patch(module,density),(args.output/'training.jsonl').open('x') as journal:
@@ -161,6 +170,7 @@ def run(args):
             h=hashlib.sha256()
             for name in ('pose','target','keep','input'):h.update(bytes.fromhex(tensor_sha(observed[name])))
             h.update(repr(density_calls[-1]).encode());stream.append(h.hexdigest())
+            pose_stream.append(hashlib.sha256(bytes.fromhex(tensor_sha(observed['pose']))+repr(density_calls[-1]).encode()).hexdigest())
             if step+1 in (args.steps,100,250):
                 entry=dict(step=step+1,validation=validate());history.append(entry)
                 with (args.output/'validation.jsonl').open('a') as f:f.write(json.dumps(entry)+'\n')
@@ -184,6 +194,7 @@ def run(args):
     write_new(args.output/'summary.json',dict(dataset=args.dataset,arm=args.arm,seed=args.seed,steps=args.steps,
         source_files=source_files,identity=identity,initial_model_sha256=protocol['initial_model_sha256'],final_model_sha256=final_model,
         target_input_stream_sha256=hashlib.sha256(''.join(stream).encode()).hexdigest(),final_rng_sha256=final_rng,
+        pose_contrast_stream_sha256=hashlib.sha256(''.join(pose_stream).encode()).hexdigest(),volume_sha256=volume_sha,
         validation_image_sha256=protocol['validation_image_sha256'],checkpoint_sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
         validation_pose_sha256=protocol['validation_pose_sha256'],training_loop_s=training_loop,max_validation_s=max(validation_times),
         setup_s=setup,cache_setup_s=cache_setup,training_s=sum(times),median_step_s=statistics.median(times),

@@ -48,12 +48,12 @@ def execute(args,rows):
                 resources=json.loads((args.integration_root/(name+'-resources.json')).read_text())
                 if resources['status']!='ok' or resources['returncode']!=0 or pair[-1]['steps']!=8:raise ValueError('Integration did not complete with valid telemetry')
                 gpus.append(resources['gpu_identity']);sources.append(pair[-1]['identity'])
-                per_job[(dataset,arm)]=estimate_job(pair[-1],resources);estimates.append(2*per_job[(dataset,arm)])
+                per_job[(dataset,arm)]=estimate_job(pair[-1],resources);estimates.append((3 if arm=='native' else 2)*per_job[(dataset,arm)])
             check=pair_checks(pair[0],pair[1],8)
             if not check['paired'] or not check['complete']:raise ValueError('Integration pairing/counts failed')
         if any(s!=identity for s in sources) or any(g!=gpu for g in gpus):raise ValueError('Integration source/GPU mismatch')
         decision=dict(approved=sum(estimates)<=7200,identity=identity,estimated_total_s=sum(estimates),budget_s=7200,
-            rule='Two seeds x1.5(profiled fixed startup + 500 mean complete loop steps + two extra validations); technical/cost checks only')
+            rule='Two seeds plus one native repeat per CT; 1.5(profiled fixed startup + 500 mean complete loop steps + two extra validations); technical/cost checks only')
     shutil.copyfile(args.archive,args.output/'executed-source.tar.gz')
     shutil.copyfile(__file__,args.output/'executed-controller.py')
     if decision:
@@ -61,22 +61,23 @@ def execute(args,rows):
         if not decision['approved']:raise SystemExit('Main training deferred by measured-cost gate')
     if args.phase=='qualification':jobs=[(d,'native',20261203,0) for d in paths]
     elif args.phase=='integration':jobs=[(d,a,20261203,8) for d in paths for a in ('native','cached')]
-    else:jobs=[(d,a,s,500) for s in (20261203,20261204) for d in paths for a in (('native','cached') if s==20261203 else ('cached','native'))]
-    rows[:]=[dict(dataset=d,arm=a,seed=s,steps=n,status='unstarted') for d,a,s,n in jobs]
+    else:jobs=[(d,a,s,500) for s in (20261203,20261204) for d in paths for a in (('native','cached') if s==20261203 else ('cached','native'))]+[(d,'native',20261203,500) for d in paths]
+    rows[:]=[dict(dataset=d,arm=a,seed=s,steps=n,replicate=args.phase=='main' and i>=8,status='unstarted') for i,(d,a,s,n) in enumerate(jobs)]
     write_new(args.output/'controller.json',dict(phase=args.phase,source_snapshot=revision,source_archive_sha256=args.archive_sha,
         prepared_sha256=hashlib.sha256(args.prepared.read_bytes()).hexdigest(),identity=identity,gpu_identity=gpu,planned=rows,started_unix=time.time()))
     started=time.monotonic()
     deferred_pairs=set()
     for index,(dataset,arm,seed,steps) in enumerate(jobs):
-        name=dataset if steps==0 else f'{dataset}-{arm}-{seed}';folder=args.output/name
+        repeat=decision is not None and index>=8
+        name=dataset if steps==0 else f'{dataset}-{arm}-{seed}'+('-repeat' if repeat else '');folder=args.output/name
         cmd=[sys.executable,'-m','experiments.exp45_native_contrast_cache','--dataset',dataset,'--arm',arm,'--steps',str(steps),'--seed',str(seed),'--output',str(folder)]
         for key,value in paths[dataset].items():cmd.extend([key,value])
         if steps:cmd.extend(['--qualification',str(qualified[dataset])])
         if decision:cmd.extend(['--continuation',str(args.output/'continuation.json')])
         remaining=7200-(time.monotonic()-started)
         pair_id=(dataset,seed)
-        if decision and index%2==0 and sum(per_job[(dataset,a)] for a in ('native','cached'))>remaining:deferred_pairs.add(pair_id)
-        if remaining<=0 or pair_id in deferred_pairs:
+        if decision and index%2==0 and not repeat and sum(per_job[(dataset,a)] for a in ('native','cached'))>remaining:deferred_pairs.add(pair_id)
+        if remaining<=0 or pair_id in deferred_pairs or (repeat and per_job[(dataset,arm)]>remaining):
             rows[index].update(status='deferred',reason='Compute deadline or pair-cost reserve reached');write_new(args.output/f'attempt-{index:02d}.json',rows[index]);continue
         try:
             with (args.output/(name+'.log')).open('x') as log:
@@ -104,7 +105,20 @@ def execute(args,rows):
                     paired.append(dict(dataset=dataset,seed=seed,**check))
                 except Exception as exc:  # aqg: top-level boundary - failed pairs remain explicit in results
                     paired.append(dict(dataset=dataset,seed=seed,paired=False,complete=False,demonstrated=False,error=type(exc).__name__+': '+str(exc)))
-        write_new(args.output/'paired-results.json',dict(pairs=paired,improvement_demonstrated=all(p['demonstrated'] for p in paired)))
+        repeat_controls=[]
+        if args.phase=='main':
+            for dataset in paths:
+                try:
+                    base=args.output/f'{dataset}-native-20261203';repeat=args.output/f'{dataset}-native-20261203-repeat'
+                    a=json.loads((base/'summary.json').read_text());b=json.loads((repeat/'summary.json').read_text())
+                    for folder,summary in ((base,a),(repeat,b)):
+                        if hashlib.sha256((folder/'checkpoint.pt').read_bytes()).hexdigest()!=summary['checkpoint_sha256']:raise ValueError('Native-repeat checkpoint digest mismatch')
+                    result=pair_checks(a,b,500);result['parameter_disagreement']=compare_checkpoints(base/'checkpoint.pt',repeat/'checkpoint.pt')
+                    repeat_controls.append(dict(dataset=dataset,**result))
+                except Exception as exc:  # aqg: top-level boundary - native repeat failure is not hidden
+                    repeat_controls.append(dict(dataset=dataset,paired=False,complete=False,quality_within_declared_limits=False,error=str(exc)))
+        stable=all(p['paired'] and p['complete'] and p['quality_within_declared_limits'] for p in repeat_controls)
+        write_new(args.output/'paired-results.json',dict(pairs=paired,native_repeat_controls=repeat_controls,improvement_demonstrated=all(p['demonstrated'] for p in paired) and stable))
     return dict(pairs=paired,wall_s=time.monotonic()-started)
 
 
@@ -112,6 +126,7 @@ def main(args):
     args.output.mkdir(parents=True,exist_ok=False)
     seeds=(20261203,20261204) if args.phase=='main' else (20261203,)
     rows=[dict(dataset=d,arm=a,seed=s,status='unstarted') for s in seeds for d in ('deepfluoro','femur') for a in (('native',) if args.phase=='qualification' else ('native','cached'))]
+    if args.phase=='main':rows.extend(dict(dataset=d,arm='native',seed=20261203,replicate=True,status='unstarted') for d in ('deepfluoro','femur'))
     write_new(args.output/'planned.json',rows)
     result={};error=None
     try:result=execute(args,rows)

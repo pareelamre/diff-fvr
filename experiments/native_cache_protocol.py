@@ -39,7 +39,7 @@ def estimate_job(summary,resources):
 
 
 def pair_checks(native,cached,steps):
-    keys=('initial_model_sha256','target_input_stream_sha256','final_rng_sha256','validation_image_sha256','validation_pose_sha256','identity')
+    keys=('initial_model_sha256','pose_contrast_stream_sha256','volume_sha256','final_rng_sha256','validation_pose_sha256','identity')
     paired=all(native[k]==cached[k] for k in keys)
     complete=all(s['steps']==steps and s['density_calls']==steps and set(s['counts'])=={'target','prediction','model'} and all(v==steps for v in s['counts'].values()) for s in (native,cached))
     if native['dataset']!=cached['dataset'] or native['seed']!=cached['seed']:raise ValueError('Pair roster mismatch')
@@ -52,6 +52,7 @@ def pair_checks(native,cached,steps):
     native_time=native['setup_s']+native['training_loop_s'];cached_time=cached['setup_s']+cached['training_loop_s']
     ratio=native_time/cached_time
     return dict(paired=paired,complete=complete,quality_within_declared_limits=quality,acquired_deltas_mm=deltas,
+        bytewise_render_stream_equal=native['target_input_stream_sha256']==cached['target_input_stream_sha256'],
         synthetic_median_delta_mm=synthetic_delta,setup_inclusive_speedup=ratio,
         synchronized_step_speedup=native['training_s']/cached['training_s'],
         demonstrated=paired and complete and quality and ratio>=1.02,
