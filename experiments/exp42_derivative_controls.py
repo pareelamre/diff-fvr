@@ -63,13 +63,21 @@ def run(args):
             metadata.update(upstream_commit=identity['commit'],base_draw_index=0,
                             base_pose_matrix=truth.matrix.detach().cpu().tolist())
             hu=subject.volume.data.squeeze(0).to(device)
+            densities={};density_errors={}
+            for c in (1.,5.,10.):
+                try:
+                    densities[c]=transform_hu_to_density(hu,c)
+                except Exception as exc:  # aqg: top-level boundary - contrast-local preparation
+                    density_errors[c]=f'{type(exc).__name__}: {exc}'
             probes={}
             for i,(rot,trans) in enumerate(PERTURBATIONS):
                 delta=convert(torch.tensor([rot],device=device),torch.tensor([trans],device=device),
                               parameterization='euler_angles',convention='ZXY')
                 for c in (1.,5.,10.):
                     try:
-                        density=transform_hu_to_density(hu,c)
+                        if c in density_errors:
+                            raise RuntimeError(density_errors[c])
+                        density=densities[c]
                         with torch.no_grad():
                             target,_,keep=render_xvr_spatial(drr,density,None,truth,n_samples=500)
                         probes[i,c]=dict(base=delta.matrix@truth.matrix,target=target,
