@@ -265,6 +265,24 @@ class RemainingValidationTests(unittest.TestCase):
             synthetic.assert_called_once()
             real.assert_not_called()
 
+    def test_backend_observer_does_not_retain_render_arguments(self):
+        import gc
+        import weakref
+        import torch
+        from contextlib import ExitStack
+        from unittest.mock import patch
+        from src.fvr import triton_slice
+        from experiments.exp42_derivative_controls import observe_backend
+        with patch.object(triton_slice,'fourier_slice_3d_torch',new=lambda tensor:None):
+            with ExitStack() as stack:
+                counters=observe_backend(stack)
+                tensor=torch.ones(4);reference=weakref.ref(tensor)
+                triton_slice.fourier_slice_3d_torch(tensor)
+                del tensor
+                gc.collect()
+                self.assertIsNone(reference(),'Dispatch observation must not retain spectrum tensors')
+                self.assertEqual(counters['torch_slice'],1)
+
 
 if __name__ == '__main__':
     unittest.main()

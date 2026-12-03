@@ -14,14 +14,20 @@ from experiments.validation_protocol import (FD_STEPS, PERTURBATIONS, derivative
 def observe_backend(stack):
     from src.fvr import triton_slice as dispatch
     observed = {}
+    def counter(key, function):
+        observed[key] = 0
+        def call(*args, **kwargs):
+            observed[key] += 1
+            return function(*args, **kwargs)
+        return call
     for key, name in (('torch_slice','fourier_slice_3d_torch'),
                       ('torch_warp','pou_pinhole_warp_sum_torch')):
-        observed[key]=stack.enter_context(patch.object(dispatch,name,wraps=getattr(dispatch,name)))
+        stack.enter_context(patch.object(dispatch,name,new=counter(key,getattr(dispatch,name))))
     for key,name in (('triton_slice','_TritonFourierSlice3DFn'),
                      ('triton_warp','_PouPinholeWarpSumFn')):
         cls=getattr(dispatch,name,None)
         if cls is not None:
-            observed[key]=stack.enter_context(patch.object(cls,'apply',wraps=cls.apply))
+            stack.enter_context(patch.object(cls,'apply',new=counter(key,cls.apply)))
     return observed
 
 
@@ -95,7 +101,7 @@ def run(args):
                     observed=observe_backend(stack) if backend else {}
                     alignment=compare_gradient_directions(forward,spatial,probe['base'],probe['target'],loss)
                     sweep=derivative_sweep(forward,probe['base'],probe['target'],loss)
-                    counts={k:v.call_count for k,v in observed.items()}
+                    counts=dict(observed)
                 if backend:
                     if not all(counts.get(backend+'_'+k,0)>0 for k in ('slice','warp')):
                         raise RuntimeError(f'Requested {backend} backend was not executed: {counts}')
