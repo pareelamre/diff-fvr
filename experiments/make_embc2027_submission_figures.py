@@ -7,7 +7,7 @@ Fig. 2  acquired-pair transfer: every start's final mTRE per cohort and arm, plu
         paired full/hybrid time ratios.
 Fig. 3  native XVR qualification probes and learned-start refinement outcomes.
 
-Usage: python -m experiments.make_embc2027_submission_figures [--ljubljana-repaired DIR]
+Usage: python -m experiments.make_embc2027_submission_figures [--ljubljana-repaired DIR [DIR ...]]
 Without --ljubljana-repaired the vessel panel shows the exploratory batch, labelled so.
 """
 from __future__ import annotations
@@ -34,13 +34,13 @@ C_FULL, C_HYB, C_RAW = "#2a78d6", "#eb6834", "#7d7c78"
 INK, INK2, GRID = "#1b1b1a", "#52514e", "#e4e3df"
 ARMS = (("full", "Full spatial (64)", C_FULL, "o"),
         ("hybrid", "Fourier screen + spatial top-4", C_HYB, "s"),
-        ("raw", "Raw random top-4", C_RAW, "x"))
+        ("raw", "Random 4 + spatial refine", C_RAW, "^"))
 TEXT_W = 7.16  # IEEE two-column full text width, inches
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 7.2, "axes.titlesize": 7.6,
-    "axes.labelsize": 7.2, "xtick.labelsize": 6.6, "ytick.labelsize": 6.6,
-    "legend.fontsize": 6.4, "axes.edgecolor": INK2, "axes.labelcolor": INK,
+    "font.family": "DejaVu Sans", "font.size": 8, "axes.titlesize": 8,
+    "axes.labelsize": 8, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5,
+    "legend.fontsize": 7.5, "axes.edgecolor": INK2, "axes.labelcolor": INK,
     "xtick.color": INK2, "ytick.color": INK2, "axes.linewidth": 0.6,
     "xtick.major.width": 0.6, "ytick.major.width": 0.6, "lines.linewidth": 1.2,
     "pdf.fonttype": 42, "ps.fonttype": 42, "savefig.dpi": 400,
@@ -48,12 +48,13 @@ plt.rcParams.update({
 })
 
 
-def save(fig, name):
-    OUT.mkdir(parents=True, exist_ok=True)
+def save(fig, name, output=None):
+    output = OUT if output is None else Path(output)
+    output.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
-        fig.savefig(OUT / f"{name}.{ext}", bbox_inches="tight", pad_inches=0.02)
+        fig.savefig(output / f"{name}.{ext}", bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
-    print("WROTE", OUT / f"{name}.pdf")
+    print("WROTE", output / f"{name}.pdf")
 
 
 def panel_label(ax, letter, x=-0.02, y=1.02):
@@ -66,7 +67,7 @@ def _rows(method_record):
     return [(r["tier"], r["final_mtre_mm"]) for r in method_record["rows"]]
 
 
-def load_transfer(ljubljana_repaired: Path | None):
+def load_transfer(ljubljana_repaired):
     transfer = json.loads((EVIDENCE / "2026-12-02-transfer.json").read_text())
     dfviews = json.loads((EVIDENCE / "2026-12-02-dfviews.json").read_text())
     key_nano = {"full": "nanodrr-C64-FP32", "hybrid": "PoU-FVR+nanodrr-K4-FP32", "raw": "Random-nanodrr-K4-FP32"}
@@ -90,18 +91,15 @@ def load_transfer(ljubljana_repaired: Path | None):
         "DeepFluoro\nextra pairs": cohort(sorted(dfviews["deepfluoro_extra_views"]["cases"], key=lambda c: c["id"]),
                                          key_nano, lambda c: c["id"]),
     }
-    if ljubljana_repaired is not None:
-        cases = []
-        for path in sorted(ljubljana_repaired.glob("subject*/")):
-            methods = {}
-            for k in key_ddrr.values():
-                result = json.loads((path / k / "result.json").read_text())
-                record = result["methods"][k]
-                res = json.loads((path / f"{k}.resources.json").read_text())
-                record["worker_wall_s"] = res["worker_wall_s"]
-                methods[k] = record
-            cases.append(dict(subject=path.name, methods=methods))
-        cohorts["Ljubljana DSA\n(repaired)"] = cohort(cases, key_ddrr, lambda c: c["subject"])
+    if ljubljana_repaired:
+        # Same validated loader as the paper numbers: freeze digest, roles, trial completeness.
+        from experiments.make_embc2027_numbers import load_ljubljana
+        freeze, records, _, missing, _ = load_ljubljana(list(ljubljana_repaired))
+        if missing:
+            raise ValueError(f"Repaired vessel cohort incomplete: {missing}")
+        cases = [dict(subject=s, methods={key_ddrr[arm]: records[arm][s] for arm in key_ddrr})
+                 for s in freeze["subjects"] if freeze["roles"][s] == "cohort_evaluation"]
+        cohorts["Ljubljana DSA"] = cohort(cases, key_ddrr, lambda c: c["subject"])
     else:
         base = ROOT / "outputs/coverage-20261130/colab-t4-ljubljana-20261202"
         cases = [json.loads((base / f"ljubljana_subject{i:02d}.json").read_text()) for i in range(1, 11)]
@@ -245,154 +243,269 @@ def make_fig1(panels):
     save(fig, "fig1_method_overview")
 
 
+def _norm(img, lo=1, hi=99):
+    a, b = np.percentile(img, [lo, hi])
+    return np.clip((img - a) / (b - a + 1e-9), 0, 1)
+
+
+def _smooth(img, sigma=1.6):
+    r = int(3 * sigma)
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2)
+    k /= k.sum()
+    img = np.apply_along_axis(lambda v: np.convolve(np.pad(v, r, mode='edge'), k, mode='valid'), 0, img)
+    return np.apply_along_axis(lambda v: np.convolve(np.pad(v, r, mode='edge'), k, mode='valid'), 1, img)
+
+
+def _edges(drr, pct=93.0):
+    """Smoothed gradient-magnitude field of a DRR and the level drawn as its bone contour."""
+    gy, gx = np.gradient(_smooth(_norm(drr)))
+    g = _smooth(np.hypot(gx, gy), 1.0)
+    return g, np.percentile(g, pct)
+
+
+def make_fig1_example(stage_dir, private_output):
+    """Explicit private preview; acquired pixels never become a default public asset."""
+    import hashlib
+    private_output = Path(private_output).resolve()
+    public = (ROOT / 'paper').resolve()
+    if private_output == public or public in private_output.parents:
+        raise ValueError('Real-case previews must stay outside public paper assets')
+    if any((private_output / ('fig1_method_overview.' + ext)).exists() for ext in ('pdf', 'png')):
+        raise FileExistsError('Refusing to overwrite an existing private preview')
+    data = np.load(stage_dir / 'stages.npz', allow_pickle=False)
+    meta = json.loads((stage_dir / 'stages.json').read_text(encoding='utf-8'))
+    native = json.loads((EVIDENCE / '2026-12-02-native500.json').read_text(encoding='utf-8'))
+    femur = next(d for d in native['datasets'] if d['dataset'] == 'femur')
+    cfg = next(c for c in femur['qualification']['configurations']
+               if c['blocks'] == 2 and c['precision'] == 'float32')
+    cos_med = float(np.median([r['rotation_cosine'] for r in cfg['rows']]))
+    probes = sum(len(c['rows']) for c in femur['qualification']['configurations'])
+    W, H = TEXT_W, 3.3
+    fig = plt.figure(figsize=(W, H))
+    green, orange, dark = '#13b26e', C_HYB, '#3d3c39'
+
+    def tile(x, y, w, image, title=None, overlay=None, color=green, frame=None, vmin=None, vmax=None, sub=None,
+             lw=0.5, corner=None):
+        h = w * W / H
+        ax = fig.add_axes([x, y, w, h])
+        ax.imshow(image if vmin is not None else _norm(image), cmap='gray', vmin=vmin, vmax=vmax,
+                  interpolation='bilinear')
+        if overlay is not None:
+            g, level = _edges(overlay)
+            ax.contour(g, levels=[level], colors=[color], linewidths=lw)
+        ax.set_xticks([]); ax.set_yticks([])
+        for s in ax.spines.values():
+            s.set_visible(True); s.set_linewidth(1.3 if frame else 0.4); s.set_color(frame or '#c9c7c1')
+        if title:
+            ax.set_title(title, fontsize=7.0, color=INK, pad=2, linespacing=1.15)
+        if sub:
+            ax.text(0.5, -0.03, sub, transform=ax.transAxes, ha='center', va='top', fontsize=6.2, color=INK,
+                    fontweight='bold')
+        if corner:
+            ax.text(0.05, 0.94, corner, transform=ax.transAxes, ha='left', va='top', fontsize=4.8, color='white',
+                    bbox=dict(boxstyle='square,pad=0.15', fc='black', ec='none', alpha=0.55))
+        return ax
+
+    # ---------------- (a) contrast-decomposed rendering of the real CT -----------------------
+    _box(fig, 0.0, 0.545, 0.705, 0.455, '(a) Two cached spectra render the CT at any bone contrast')
+    s, y_top = 0.083, 0.585
+    hu, b0, b1 = data['slices']
+    tile(0.012, y_top, s, hu, 'CT slice (HU)', vmin=-1000, vmax=1500)
+    _arrow(fig, (0.012 + s + 0.003, y_top + 0.095), (0.012 + s + 0.018, y_top + 0.095))
+    tile(0.115, y_top, s, b0, r'Basis $B_0$')
+    tile(0.203, y_top, s, b1, r'Basis $B_1$')
+    fig.text(0.159, 0.875, r'$\rho(H;c)=\dfrac{B_0+c\,B_1}{V(c)}$  exact', fontsize=6.6, color=INK, ha='center',
+             va='center')
+    fig.text(0.300, y_top + 0.115, 'PoU slab\nspectra of\n$B_0$, $B_1$,\ncached once', fontsize=5.7, color=INK,
+             ha='left', va='center', linespacing=1.2)
+    _arrow(fig, (0.372, y_top + 0.095), (0.395, y_top + 0.095))
+    for i, c in enumerate((1, 5, 10)):
+        tile(0.40 + i * 0.097, y_top, s, data['contrast'][i], f'DRR, $c={c}$')
+    fig.text(0.545, 0.875, r'$\mathcal{P}_\theta(\rho)=\{\mathcal{P}_\theta(B_0)+c\,\mathcal{P}_\theta(B_1)\}/V(c)$',
+             fontsize=6.4, color=INK, ha='center', va='center')
+    fig.text(0.545, 0.838, 'no new 3D FFT per contrast draw; bone brightens with $c$', fontsize=5.6, color=INK2,
+             ha='center', va='center')
+
+    # ---------------- (c) qualification gate ----------------------------------------------
+    _box(fig, 0.715, 0.545, 0.285, 0.455, '(c) Pose-gradient fidelity')
+    ax = fig.add_axes([0.722, 0.585, 0.108, 0.108 * W / H])
+    ax.set_xlim(-0.12, 1.15); ax.set_ylim(-0.2, 1.08); ax.axis('off')
+    ang = math.acos(cos_med)
+    ax.annotate('', xy=(1, 0), xytext=(0, 0), arrowprops=dict(arrowstyle='-|>', color=C_FULL, lw=1.4))
+    ax.annotate('', xy=(math.cos(ang), math.sin(ang)), xytext=(0, 0),
+                arrowprops=dict(arrowstyle='-|>', color=orange, lw=1.4))
+    ax.text(1.02, -0.07, r'$\nabla\mathcal{L}$ spatial', color=C_FULL, fontsize=5.6, ha='right', va='top')
+    ax.text(math.cos(ang) + 0.05, math.sin(ang) - 0.02, r'$\nabla\mathcal{L}$ Fourier', color=orange, fontsize=5.6,
+            va='center')
+    th = np.linspace(0, ang, 20)
+    ax.plot(0.3 * np.cos(th), 0.3 * np.sin(th), color=INK2, lw=0.6)
+    ax.text(0.34, 0.12, f'cos {cos_med:.2f}', fontsize=7, color=INK)
+    fig.text(0.732, 0.875, f'Native XVR loss; {probes} probes/dataset', fontsize=7, color=INK2,
+             va='top', linespacing=1.2)
+    fig.text(0.855, 0.775, 'Spatial and Fourier\npose gradients\ncan disagree', fontsize=7, color=INK2, va='top', linespacing=1.25)
+    fig.text(0.855, 0.64, 'Training benefit\nnot established', fontsize=7, color='#b23b0f',
+             va='top', fontweight='bold', linespacing=1.2)
+    fig.text(0.722, 0.558, 'Femur01, $2^3$ slabs, FP32', fontsize=6.5, color=INK2)
+
+    # ---------------- (b) one acquired start, stage by stage --------------------------------
+    _box(fig, 0.0, 0.0, 1.0, 0.525, '(b) Fourier screening followed by spatial refinement: acquired pelvic fluoroscopy')
+    x = data['xray']
+    w, yb = 0.148, 0.08
+    th_tile = w * W / H
+    tile(0.012, yb, w, x, 'start pose\n(projected bone edges)', overlay=data['drr_initial'],
+         sub=f"{meta['mtre_initial']:.1f} mm")
+    _arrow(fig, (0.012 + w + 0.004, yb + th_tile / 2), (0.012 + w + 0.020, yb + th_tile / 2))
+    tw, gx0, gap = 0.057, 0.186, 0.006
+    t_h = tw * W / H
+    order = list(range(4)) + [8, 20, 40, 63]
+    fig.text(gx0 + 2 * (tw + gap) - gap / 2, yb + th_tile + 0.012, 'Fourier screen: 64 candidates, 35 it.,\nranked by image loss',
+             fontsize=6.0, color=INK, ha='center', va='bottom', linespacing=1.15)
+    for k, idx in enumerate(order):
+        r, cidx = divmod(k, 4)
+        yy = yb + th_tile - t_h - r * (t_h + 0.045)
+        tile(gx0 + cidx * (tw + gap), yy, tw, data['thumbs'][idx], frame=orange if idx < 4 else None,
+             corner=f'#{idx + 1}')
+        fig.text(gx0 + cidx * (tw + gap) + tw / 2, yy - 0.006,
+                 f"{meta['candidate_mtre_after_screen'][idx]:.0f} mm", fontsize=5.0, color=INK2, ha='center', va='top')
+    xa = gx0 + 4 * (tw + gap) + 0.004
+    _arrow(fig, (xa, yb + th_tile / 2), (xa + 0.016, yb + th_tile / 2))
+    x2 = xa + 0.021
+    tile(x2, yb, w, x, 'best screened\ncandidate', overlay=data['drr_screened'], color=orange,
+         sub=f"{meta['mtre_screened_best']:.1f} mm")
+    _arrow(fig, (x2 + w + 0.004, yb + th_tile / 2), (x2 + w + 0.020, yb + th_tile / 2))
+    x3 = x2 + w + 0.025
+    tile(x3, yb, w, x, 'after spatial polish\n(top 4, 20 it.)', overlay=data['drr_final'], color=C_FULL,
+         sub=f"{meta['mtre_final']:.2f} mm")
+    x4 = x3 + w + 0.035
+    tile(x4, yb, w, x, 'control: 4 random\ncandidates, same polish', overlay=data['drr_random'], color=dark, lw=0.55,
+         sub=f"{meta['mtre_random_final']:.1f} mm")
+    fig.add_artist(plt.Line2D([x4 - 0.017, x4 - 0.017], [yb - 0.02, yb + th_tile + 0.04], transform=fig.transFigure,
+                              color='#c9c7c1', lw=0.6, ls=(0, (2, 2))))
+    from matplotlib.lines import Line2D
+    fig.legend(handles=[Line2D([], [], color=col, label=label, lw=1.5)
+                        for col, label in ((green, 'Initial pose'), (orange, 'Fourier screening'),
+                                           (C_FULL, 'Spatial refinement'), (dark, 'Random control'))],
+               loc='lower center', bbox_to_anchor=(.5, -.035), ncol=4, frameon=False,
+               handlelength=1.2, columnspacing=1.5, fontsize=7)
+    save(fig, 'fig1_method_overview', private_output)
+    sources = [stage_dir / 'stages.npz', stage_dir / 'stages.json', EVIDENCE / '2026-12-02-native500.json']
+    provenance = dict(private_preview=True, sources={str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
+                      stage_metadata=meta, cosine=cos_med, probe_count=probes)
+    (private_output / 'fig1-preview-provenance.json').write_text(json.dumps(provenance, indent=2), encoding='utf-8')
+
+
 # ---------------------------------------------------------------- Fig. 2
 def make_fig2(cohorts):
+    """One shared method/start legend; no data are covered by legend boxes."""
+    from matplotlib.lines import Line2D
     names = list(cohorts)
-    fig, axes = plt.subplots(1, 4, figsize=(TEXT_W, 2.15), gridspec_kw=dict(width_ratios=[1, 1, 1, 1.05]))
+    fig, axes = plt.subplots(1, 4, figsize=(TEXT_W, 2.65),
+                             gridspec_kw=dict(width_ratios=[1, 1, 1, 1.12]))
     rng = np.random.default_rng(20261202)
-    for ax, name, letter in zip(axes[:3], names, "abc"):
-        rows = cohorts[name]["rows"]
+    short_names = ['Femur', 'Pelvis: new views', 'Cerebral DSA']
+    for ax, name, title, letter in zip(axes[:3], names, short_names, 'abc'):
         for i, (arm, label, color, marker) in enumerate(ARMS):
-            vals = rows[arm]
-            for tier, fill in (("bounded", True), ("wide", False)):
-                ys = np.array([v for t, v in vals if t == tier and v is not None], dtype=float)
-                xs = i + (-0.13 if tier == "bounded" else 0.13) + rng.uniform(-0.07, 0.07, len(ys))
-                kw = dict(s=11, lw=0.7, zorder=3)
-                if marker == "x":
-                    ax.scatter(xs, ys, marker="x", color=color, **kw)
-                else:
-                    ax.scatter(xs, ys, marker=marker, facecolor=color if fill else "white", edgecolor=color, **kw)
-            ok = sum(1 for _, v in vals if v is not None and v < 2.0)
-            ax.text(i, 140, f"{ok}/{len(vals)}", ha="center", va="bottom", fontsize=6.4, color=INK,
-                    fontweight="bold" if arm != "raw" else "normal")
-        ax.axhline(2.0, color=INK, lw=0.7, ls=(0, (3, 2)), zorder=1)
-        ax.set_yscale("log")
-        ax.set_ylim(0.08, 260)
-        ax.set_yticks([0.1, 1, 10, 100], ["0.1", "1", "10", "100"])
-        ax.minorticks_off()
-        ax.set_xlim(-0.55, 2.55)
-        ax.set_xticks(range(3), ["Full", "Hybrid", "Raw\nrand."])
-        ax.grid(axis="y", color=GRID, lw=0.5, which="major")
-        ax.set_title(f"({letter}) " + name.replace("\n", " "), color=INK, loc="left")
-        if letter == "a":
-            ax.set_ylabel("Final mTRE (mm)")
-            ax.text(2.55, 2.25, "2 mm", ha="right", va="bottom", fontsize=5.8, color=INK2)
+            for tier, fill in (('bounded', True), ('wide', False)):
+                ys = np.array([v for t, v in cohorts[name]['rows'][arm]
+                               if t == tier and v is not None], dtype=float)
+                xs = i + (-.12 if fill else .12) + rng.uniform(-.06, .06, len(ys))
+                ax.scatter(xs, ys, marker=marker, s=17, lw=.8, zorder=3,
+                           facecolor=color if fill else 'white', edgecolor=color)
+        ax.axhline(2., color=INK, lw=.9, ls=(0, (3, 2)), zorder=1)
+        ax.set_yscale('log'); ax.set_ylim(.08, 260)
+        ax.set_yticks([.1, 1, 10, 100], ['0.1', '1', '10', '100']); ax.minorticks_off()
+        ax.set_xlim(-.5, 2.5)
+        ax.set_xticks(range(3), ['Full', 'Hybrid', 'Random'])
+        ax.grid(axis='y', color=GRID, lw=.6)
+        ax.set_title(f'({letter}) {title}', loc='left', pad=7)
+        if letter == 'a':
+            ax.set_ylabel('Final mTRE (mm; log scale)')
         else:
             ax.set_yticklabels([])
-    # legend for tiers/arms
-    from matplotlib.lines import Line2D
-    handles = [Line2D([], [], marker="o", ls="", mfc=C_FULL, mec=C_FULL, ms=4, label="bounded start"),
-               Line2D([], [], marker="o", ls="", mfc="white", mec=C_FULL, ms=4, label="wide start")]
-    axes[0].legend(handles=handles, loc="lower left", frameon=False, handletextpad=0.2, borderaxespad=0.1)
-
     ax = axes[3]
     for i, name in enumerate(names):
         c = cohorts[name]
-        xs = i + rng.uniform(-0.09, 0.09, len(c["search_ratio"]))
-        ax.scatter(xs - 0.16, c["search_ratio"], marker="D", s=10, facecolor=C_HYB, edgecolor=C_HYB, lw=0.5, zorder=3)
-        if c["wall_ratio"]:
-            xw = i + rng.uniform(-0.09, 0.09, len(c["wall_ratio"]))
-            ax.scatter(xw + 0.16, c["wall_ratio"], marker="D", s=10, facecolor="white", edgecolor=C_HYB, lw=0.8, zorder=3)
-        else:
-            ax.text(i + 0.16, 1.25, "n/a", ha="center", fontsize=5.6, color=INK2, rotation=90)
-    ax.axhline(1.0, color=INK2, lw=0.6)
-    ax.set_yscale("log")
-    ax.set_ylim(0.8, 60)
-    ax.set_yticks([1, 2, 5, 10, 20, 50], ["1", "2", "5", "10", "20", "50"])
-    ax.set_xticks(range(len(names)), ["Femur", "DF\nextra", "Lj.\nDSA"])
-    ax.set_xlim(-0.55, len(names) - 0.45)
-    ax.grid(axis="y", color=GRID, lw=0.5)
-    ax.set_ylabel("Full / hybrid time ratio (×)")
-    ax.set_title("(d) Full/hybrid cost per case", color=INK, loc="left")
-    handles = [Line2D([], [], marker="D", ls="", mfc=C_HYB, mec=C_HYB, ms=3.5, label="warm search"),
-               Line2D([], [], marker="D", ls="", mfc="white", mec=C_HYB, ms=3.5, label="complete worker")]
-    ax.legend(handles=handles, loc="upper right", frameon=False, handletextpad=0.2, borderaxespad=0.1)
-    fig.subplots_adjust(wspace=0.12, left=0.07, right=0.995, top=0.86, bottom=0.17)
-    pos = ax.get_position()
-    ax.set_position([pos.x0 + 0.045, pos.y0, pos.width - 0.045, pos.height])
-    save(fig, "fig2_transfer")
+        for offset, key, fill in ((-.13, 'search_ratio', True), (.13, 'wall_ratio', False)):
+            values = c[key]
+            xs = i + offset + rng.uniform(-.06, .06, len(values))
+            ax.scatter(xs, values, marker='D', s=17, facecolor=C_HYB if fill else 'white',
+                       edgecolor=C_HYB, lw=.8, zorder=3)
+    ax.axhline(1., color=INK2, lw=.8)
+    ax.set_ylim(0, 24); ax.set_yticks([0, 5, 10, 15, 20])
+    ax.set_xticks(range(3), ['Femur', 'Pelvis', 'DSA'])
+    ax.set_xlim(-.5, 2.5); ax.grid(axis='y', color=GRID, lw=.6)
+    ax.set_ylabel('Full / hybrid time (×)')
+    ax.set_title('(d) Speedup per case', loc='left', pad=7)
+    handles = [Line2D([], [], marker='D', ls='', mfc=C_HYB, mec=C_HYB, ms=4, label='Search only'),
+               Line2D([], [], marker='D', ls='', mfc='white', mec=C_HYB, ms=4, label='Including setup')]
+    ax.legend(handles=handles, loc='upper left', bbox_to_anchor=(-.05, -.24),
+              frameon=False, handletextpad=.4, borderaxespad=0, fontsize=7)
+    methods = [Line2D([], [], marker=m, ls='', color=c, ms=4, label=label)
+               for _, label, c, m in ARMS]
+    tiers = [Line2D([], [], marker='o', ls='', mfc=INK2, mec=INK2, ms=4, label='Bounded start'),
+             Line2D([], [], marker='o', ls='', mfc='white', mec=INK2, ms=4, label='Wide start'),
+             Line2D([], [], color=INK, ls=(0, (3, 2)), label='2 mm study criterion')]
+    fig.legend(handles=methods+tiers, loc='lower left', bbox_to_anchor=(.045, -.005),
+               ncol=3, frameon=False, columnspacing=1.2, handletextpad=.5, fontsize=7.1)
+    fig.subplots_adjust(wspace=.16, left=.075, right=.995, top=.88, bottom=.31)
+    pos=ax.get_position(); ax.set_position([pos.x0+.042, pos.y0, pos.width-.042, pos.height])
+    save(fig, 'fig2_transfer')
 
 
-# ---------------------------------------------------------------- Fig. 3
 def make_fig3():
-    native = json.loads((EVIDENCE / "2026-12-02-native500.json").read_text())
-    fig = plt.figure(figsize=(TEXT_W, 2.2))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1, 1, 1.4], wspace=0.3, left=0.065, right=0.995, top=0.86, bottom=0.17)
-    cfg_style = {2: ("#2a78d6", "o"), 4: ("#eb6834", "s")}
-    for k, ds in enumerate(native["datasets"]):
-        ax = fig.add_subplot(gs[0, k])
-        ax.add_patch(plt.Rectangle((0, 0), 1.05, 1.05, color="#e8f0fb", zorder=0, lw=0))
-        for cfg in ds["qualification"]["configurations"]:
-            color, marker = cfg_style[cfg["blocks"]]
-            fp32 = cfg["precision"] == "float32"
-            rot = [r["rotation_cosine"] for r in cfg["rows"]]
-            tr = [r["translation_cosine"] for r in cfg["rows"]]
-            ax.scatter(rot, tr, marker=marker, s=12, facecolor=color if fp32 else "white", edgecolor=color,
-                       lw=0.7, zorder=3, alpha=0.9)
-            ax.scatter([np.median(rot)], [np.median(tr)], marker="+", s=60, color=color, lw=1.4, zorder=4)
-        ax.axvline(0.8, color=INK, lw=0.7, ls=(0, (3, 2)))
-        ax.axhline(0.5, color=INK, lw=0.7, ls=(0, (3, 2)))
-        ax.axvline(0, color=INK2, lw=0.5)
-        ax.axhline(0, color=INK2, lw=0.5)
-        ax.set_xlim(-1.05, 1.05); ax.set_ylim(-1.05, 1.05)
-        ax.set_xticks([-1, -0.5, 0, 0.5, 1]); ax.set_yticks([-1, -0.5, 0, 0.5, 1])
-        ax.set_xlabel(r"rotation cosine (Fourier vs. spatial $\nabla$)")
-        if k == 0:
-            ax.set_ylabel("translation cosine")
-        name = "DeepFluoro01" if ds["dataset"] == "deepfluoro" else "Femur01"
-        ax.set_title(f"({'ab'[k]}) {name}: 0/4 configs qualify", color=INK, loc="left")
-        if k == 0:
-            from matplotlib.lines import Line2D
-            hs = [Line2D([], [], marker="o", ls="", mfc=cfg_style[2][0], mec=cfg_style[2][0], ms=3.5, label=r"$2^3$ slabs"),
-                  Line2D([], [], marker="s", ls="", mfc=cfg_style[4][0], mec=cfg_style[4][0], ms=3.5, label=r"$4^3$ slabs"),
-                  Line2D([], [], marker="o", ls="", mfc="white", mec=INK2, ms=3.5, label="BF16 (filled: FP32)"),
-                  Line2D([], [], marker="+", ls="", color=INK2, ms=6, label="config. median")]
-            ax.legend(handles=hs, loc="lower left", frameon=False, handletextpad=0.1, borderaxespad=0.1, fontsize=5.6)
-
-    # (c) learned-start refinement
-    ax = fig.add_subplot(gs[0, 2])
-    methods = (("spatial-C64", "Full", C_FULL, "o"), ("fourier-screen-K4", "Hybrid", C_HYB, "s"),
-               ("random-screened-K4", "Scr.\nrand.", "#b7b5ae", "^"), ("random-K4", "Raw\nrand.", C_RAW, "x"))
-    rng = np.random.default_rng(7)
-    for d, ds in enumerate(native["datasets"]):
-        refs = ds["refinements"]
-        for i, (m, label, color, marker) in enumerate(methods):
-            x = d * 4.6 + i
-            rows = [r for r in refs if r["method"] == m]
-            ok = [r["final_mtre_mm"] for r in rows if r["status"] == "ok" and r.get("final_mtre_mm") is not None]
-            rejected = len(rows) - len(ok)
-            xs = x + rng.uniform(-0.18, 0.18, len(ok))
-            if marker == "x":
-                ax.scatter(xs, ok, marker="x", color=color, s=12, lw=0.8, zorder=3)
-            else:
-                ax.scatter(xs, ok, marker=marker, facecolor=color, edgecolor=color, s=12, lw=0.5, zorder=3)
-            if rejected:
-                ax.text(x, 0.12, f"{rejected}✗", ha="center", va="bottom", fontsize=5.8, color="#b23b0f")
-            succ = sum(v < 2 for v in ok)
-            ax.text(x, 260, f"{succ}/{len(rows)}", ha="center", va="bottom", fontsize=6.0, color=INK)
-        ax.text(d * 4.6 + 1.5, 900, "DeepFluoro01" if ds["dataset"] == "deepfluoro" else "Femur01",
-                ha="center", va="bottom", fontsize=6.6, color=INK, fontweight="bold")
-    ax.axhline(2.0, color=INK, lw=0.7, ls=(0, (3, 2)))
-    ax.set_yscale("log")
-    ax.set_ylim(0.1, 2000)
-    ax.set_yticks([0.1, 1, 10, 100], ["0.1", "1", "10", "100"])
-    ax.minorticks_off()
-    ax.set_xticks([d * 4.6 + i for d in range(2) for i in range(4)], [m[1] for m in methods] * 2, fontsize=5.5)
-    ax.set_xlim(-0.6, 8.2)
-    ax.axvline(3.8, color=GRID, lw=0.8)
-    ax.grid(axis="y", color=GRID, lw=0.5)
-    ax.set_ylabel("Final mTRE (mm)")
-    ax.set_title("(c) Learned single-view starts", color=INK, loc="left")
-    save(fig, "fig3_qualification")
+    """Gradient comparison, with the full visual key outside the two panels."""
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    native = json.loads((EVIDENCE / '2026-12-02-native500.json').read_text(encoding='utf-8'))
+    fig, axes = plt.subplots(1, 2, figsize=(TEXT_W, 2.45))
+    cfg_style = {2: (C_FULL, 'o'), 4: (C_HYB, 's')}
+    for k, ds in enumerate(native['datasets']):
+        ax = axes[k]
+        ax.add_patch(plt.Rectangle((0, 0), 1.05, 1.05, color='#e8f0fb', zorder=0, lw=0))
+        for cfg in ds['qualification']['configurations']:
+            color, marker = cfg_style[cfg['blocks']]
+            fp32 = cfg['precision'] == 'float32'
+            rot = [r['rotation_cosine'] for r in cfg['rows']]
+            tr = [r['translation_cosine'] for r in cfg['rows']]
+            ax.scatter(rot, tr, marker=marker, s=24, facecolor=color if fp32 else 'white',
+                       edgecolor=color, lw=.9, zorder=3, alpha=.9)
+            ax.scatter([np.median(rot)], [np.median(tr)], marker='+', s=85, color=color, lw=1.6, zorder=4)
+        ax.axvline(.8, color=INK, lw=.9, ls=(0,(3,2)))
+        ax.axhline(.5, color=INK, lw=.9, ls=(0,(3,2)))
+        ax.axvline(0, color=INK2, lw=.6); ax.axhline(0, color=INK2, lw=.6)
+        ax.set_xlim(-1.05,1.05); ax.set_ylim(-1.05,1.05)
+        ax.set_xticks([-1,-.5,0,.5,1]); ax.set_yticks([-1,-.5,0,.5,1])
+        ax.set_xlabel('Rotation gradient cosine')
+        ax.set_ylabel('Translation gradient cosine')
+        name = 'DeepFluoro01' if ds['dataset']=='deepfluoro' else 'Femur01'
+        ax.set_title(f"({'ab'[k]}) {name}", loc='left', pad=6)
+    handles = [Line2D([],[],marker='o',ls='',color=C_FULL,ms=5,label=r'$2^3$ slabs'),
+               Line2D([],[],marker='s',ls='',color=C_HYB,ms=5,label=r'$4^3$ slabs'),
+               Line2D([],[],marker='o',ls='',mfc=INK2,mec=INK2,ms=5,label='FP32 spectra'),
+               Line2D([],[],marker='o',ls='',mfc='white',mec=INK2,ms=5,label='BF16 spectra'),
+               Line2D([],[],marker='+',ls='',color=INK2,ms=7,label='Configuration median'),
+               Line2D([],[],color=INK,ls=(0,(3,2)),label='Required median cosine'),
+               Patch(facecolor='#e8f0fb',label='Both cosines positive')]
+    fig.legend(handles=handles, loc='center left', bbox_to_anchor=(.735,.5), frameon=False,
+               handletextpad=.5, labelspacing=.65, fontsize=7.5)
+    fig.subplots_adjust(left=.075,right=.71,bottom=.22,top=.88,wspace=.55)
+    save(fig,'fig3_qualification')
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--ljubljana-repaired", type=Path, help="extracted DFVR-LJ-REPAIRED-COHORT-1 results root")
-    p.add_argument("--skip-fig1", action="store_true", help="skip the CPU phantom render")
+    p.add_argument("--ljubljana-repaired", type=Path, nargs="+", help="extracted DFVR-LJ-REPAIRED-COHORT-1 result roots")
+    p.add_argument("--skip-fig1", action="store_true", help="skip Fig. 1")
+    p.add_argument("--fig1-example", type=Path, help="explicit acquired-image input for a private preview only")
+    p.add_argument("--private-preview-output", type=Path, help="required with --fig1-example; outside public assets")
     args = p.parse_args()
+    if bool(args.fig1_example) != bool(args.private_preview_output):
+        p.error("--fig1-example and --private-preview-output must be supplied together")
     if not args.skip_fig1:
-        make_fig1(render_phantom_panels())
+        if args.fig1_example:
+            make_fig1_example(args.fig1_example, args.private_preview_output)
+        else:
+            make_fig1(render_phantom_panels())
     make_fig2(load_transfer(args.ljubljana_repaired))
     make_fig3()
 

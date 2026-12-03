@@ -1,0 +1,152 @@
+{
+  "schema": "DFVR-LJ-REPAIRED-COHORT-1-EVIDENCE",
+  "freeze_sha256": "177083e9528ca3f0e611b5067db0523c652b4cc267a13a44796e1d6bdb86a601",
+  "complete": true,
+  "missing": [],
+  "structurally_incomplete": [],
+  "gpus": [
+    "Tesla T4"
+  ],
+  "evaluation_subjects": [
+    "subject02",
+    "subject03",
+    "subject04",
+    "subject05",
+    "subject06",
+    "subject07",
+    "subject08",
+    "subject09",
+    "subject10"
+  ],
+  "development_subjects": [
+    "subject01"
+  ],
+  "tallies_evaluation": {
+    "full": {
+      "total": 36,
+      "below": 29,
+      "bounded": 18,
+      "wide": 11,
+      "bounded_total": 18,
+      "wide_total": 18,
+      "median": 0.48070429265499115
+    },
+    "hybrid": {
+      "total": 36,
+      "below": 27,
+      "bounded": 18,
+      "wide": 9,
+      "bounded_total": 18,
+      "wide_total": 18,
+      "median": 0.5434046983718872
+    },
+    "raw": {
+      "total": 36,
+      "below": 2,
+      "bounded": 2,
+      "wide": 0,
+      "bounded_total": 18,
+      "wide_total": 18,
+      "median": 22.118696212768555
+    }
+  },
+  "tallies_development": {
+    "full": {
+      "total": 4,
+      "below": 4,
+      "bounded": 2,
+      "wide": 2,
+      "bounded_total": 2,
+      "wide_total": 2,
+      "median": 0.444871261715889
+    },
+    "hybrid": {
+      "total": 4,
+      "below": 4,
+      "bounded": 2,
+      "wide": 2,
+      "bounded_total": 2,
+      "wide_total": 2,
+      "median": 0.4679803103208542
+    },
+    "raw": {
+      "total": 4,
+      "below": 0,
+      "bounded": 0,
+      "wide": 0,
+      "bounded_total": 2,
+      "wide_total": 2,
+      "median": 13.460384845733643
+    }
+  },
+  "search_ratio_range": [
+    16.4172730667543,
+    20.335305268355143
+  ],
+  "worker_wall_ratio_range": [
+    14.507375357478796,
+    17.51970422738028
+  ],
+  "file_sha256": {
+    "subject01/DiffDRR-C64-FP32/result.json": "cab819073caa7613552305aa520b5c8fe2dcfa2993ba7cf1054674d2fc00a113",
+    "subject01/DiffDRR-C64-FP32.resources.json": "361f42ca62eacc4d4b26ee67654474e83f99430650ab1f26b91d897cc607c741",
+    "subject01/PoU-FVR+DiffDRR-K4-FP32/result.json": "9abe72d5ed6f0b32f9376c7560f6559024504fe0297d5306a7a1b8a9414c2baa",
+    "subject01/PoU-FVR+DiffDRR-K4-FP32.resources.json": "3e9bb8774cf0fa77ad7b5c15ddc44c4f8bee305426b6876db802db648d4822c2",
+    "subject01/Random-DiffDRR-K4-FP32/result.json": "d929db932d820e2537e867667dcd05b738a6a7e4ecae09a2504a68780910098d",
+    "subject01/Random-DiffDRR-K4-FP32.resources.json": "2dd7e3b415ff0ad693027352270d379ba2996234cc3e1cfb74bbc1d99dd256f8",
+    "subject02/DiffDRR-C64-FP32/result.json": "8a9a74cab1bb357e1b342cf6908f607a6fff4b58786bc607a6377583a94cfb02",
+    "subject02/DiffDRR-C64-FP32.resources.json": "861f3fb31ce8e739fbaaa9c559bf6ef86c5eacab5b28ae35007ef76fc9ab309a",
+    "subject02/PoU-FVR+DiffDRR-K4-FP32/result.json": "df7ca80b5351dc6815b261a192c4dd84bc812d6768ca43d92e2c10ecca39469c",
+    "subject02/PoU-FVR+DiffDRR-K4-FP32.resources.json": "5f6b2be10b57c208cce13920c35e1fb3f820a8752ff547ba500b49aeb9c3e286",
+    "subject02/Random-DiffDRR-K4-FP32/result.json": "96536418d233036afbb83e8b99c8b0feff585dd175de4fd80826f7e6e841cb00",
+    "subject02/Random-DiffDRR-K4-FP32.resources.json": "3b6c9b571ec5648264a136eec73fe20b8c99f0d18a9cdcc5b91c58b31e2dd923",
+    "subject03/DiffDRR-C64-FP32/result.json": "1092f22c0a3e937a3c73137ff6f617ad142d3173caf55a1e3090a95f3cfe7ec3",
+    "subject03/DiffDRR-C64-FP32.resources.json": "8c768f873c3f08d3e75dba06eb264066204101f7023ffe8e6c526995cdb9d195",
+    "subject03/PoU-FVR+DiffDRR-K4-FP32/result.json": "499a8400e181ce96dcd92992595c22ed7f795f34a0a5146f295cb5b70588b57a",
+    "subject03/PoU-FVR+DiffDRR-K4-FP32.resources.json": "1c05b2e590abae2d52cad88500f076c964ce712964c8464525d89a556395e666",
+    "subject03/Random-DiffDRR-K4-FP32/result.json": "fadd52a038293078c8352102e8f82eb59df09e0339a059321d79e389216c3660",
+    "subject03/Random-DiffDRR-K4-FP32.resources.json": "500eab316d7dd84697946837c3c7089fe5f9d0d1e2e4bc9267d3c3c1fd0e65a7",
+    "subject04/DiffDRR-C64-FP32/result.json": "fcc1a05be632b4f121df05812449d41b0f3e95fef7d767f78257d559819c9328",
+    "subject04/DiffDRR-C64-FP32.resources.json": "2fb2c106699beb43699ec7d0f2edf89935f58ae2b4f9a26bc53953022b0d2f40",
+    "subject04/PoU-FVR+DiffDRR-K4-FP32/result.json": "2241361e94f057c9a9cceebbe313f7062bc2f98867b35718ad07331246d2caf6",
+    "subject04/PoU-FVR+DiffDRR-K4-FP32.resources.json": "587d5418919bb53706271bb693b9f7ca1c11c73eacbc862cfd4cfeff1e3b73a4",
+    "subject04/Random-DiffDRR-K4-FP32/result.json": "cab31ac70731d71d515c0cb3268328b0bb56a0770087546292d7af6d0cdf6808",
+    "subject04/Random-DiffDRR-K4-FP32.resources.json": "909dde9f3defe9638e3418f8394792136bd9515477d00e8f0aefe34f402f9b36",
+    "subject05/DiffDRR-C64-FP32/result.json": "5f593388876ab7b0bb989f4719ffe347730f569bc57a75d5e5f13fd33243e4f0",
+    "subject05/DiffDRR-C64-FP32.resources.json": "d7748fef44634ab166e6afc13b0b007def01273d72187b845b7b830c3a2e8dcf",
+    "subject05/PoU-FVR+DiffDRR-K4-FP32/result.json": "c6271d5432da6c0cae19ffa15ea9846cdc67a58ee52c290eaa5b6cf58214bbc4",
+    "subject05/PoU-FVR+DiffDRR-K4-FP32.resources.json": "10feaa4fb246af59ba4e0a119eb2f43e5ef16c040757fea7a50faaa8cfe480b9",
+    "subject05/Random-DiffDRR-K4-FP32/result.json": "b2de448a61fc426bfceec215ac7edb8305c0c8648fcaecd165c3ac3469dc91b0",
+    "subject05/Random-DiffDRR-K4-FP32.resources.json": "36fd850211e4f9fc246951a21ee24aa80aae98540d94ef6008f60445828e1e88",
+    "subject06/DiffDRR-C64-FP32/result.json": "35f185607db7ea0c02aaa6ee34e6492768771d47ab5a4cd8b5d26365dbd3b069",
+    "subject06/DiffDRR-C64-FP32.resources.json": "87c5fdcc738bdd2037b44a868512659fc2008540916d429c915cb0a3169bcc7c",
+    "subject06/PoU-FVR+DiffDRR-K4-FP32/result.json": "479af4da9f2f4176b7b05cd77102d1f4d9fc818fcf2c83a5306be5dd0ffa7e35",
+    "subject06/PoU-FVR+DiffDRR-K4-FP32.resources.json": "0b8b823cfbefcf3c996943502695c7fc83ed634ed1ed289000e7433625c9e089",
+    "subject06/Random-DiffDRR-K4-FP32/result.json": "d3f685a066ebbbf8459c21b3f25b3b5924dec1158f7216456e9ffc2c363b9ac6",
+    "subject06/Random-DiffDRR-K4-FP32.resources.json": "bc2da72b0addbc5f3b97b0a11c8a4faccce1d4e83cc3576c5eab6dc7c4efef13",
+    "subject07/DiffDRR-C64-FP32/result.json": "2c14a03921c7dea3cc14f99a388553cf7fd71efba7b8c7069e440a02edeb31db",
+    "subject07/DiffDRR-C64-FP32.resources.json": "5464258434ce8469316989426ab62fac9ec4b286f47e2f42d9f7ede4993b6d81",
+    "subject07/PoU-FVR+DiffDRR-K4-FP32/result.json": "3fa28b16fd33c527f5f63212f19602260c8f223e0e6f1794b57b0f802d94ac16",
+    "subject07/PoU-FVR+DiffDRR-K4-FP32.resources.json": "2b9a5f7187ab61507fddf90e1a2f897a56ff72c0ad2f26c85634bb0fb9066cb6",
+    "subject07/Random-DiffDRR-K4-FP32/result.json": "7c6f59755608503ddf5b5441b7ed4c3fffb816fc360279eae0d507f9726e1bde",
+    "subject07/Random-DiffDRR-K4-FP32.resources.json": "24a820265c8b2d6eb2e5f9aa98f8deefd1f182ba3fbdf04f3fdbaac228a26c54",
+    "subject08/DiffDRR-C64-FP32/result.json": "5f2414c4d663161dcab4c6b1fe295c20ed7fe9c0eabc8cd2d278a6405a5c9953",
+    "subject08/DiffDRR-C64-FP32.resources.json": "85e1c3a99df79c40fcf32e5ad50fb1db65b6adb8f2fb1ed67f923e688296261a",
+    "subject08/PoU-FVR+DiffDRR-K4-FP32/result.json": "0a9315bf55aaa97f9905238368bdb5d1693e4bbbe23e0a25f6fe6f0885b31b92",
+    "subject08/PoU-FVR+DiffDRR-K4-FP32.resources.json": "7920dfe3286ba99d4a51cace137df77a5f0cecb993029c639b5fc3b241f4f36b",
+    "subject08/Random-DiffDRR-K4-FP32/result.json": "264d2f11de34ef39cc1efa224e6cf0558fb2fb8765c4c4895911bd18e0a6bb30",
+    "subject08/Random-DiffDRR-K4-FP32.resources.json": "cd95905b88773e8b8dd74d8f36839c1ca91c464606d7d590fe4515329ff88749",
+    "subject09/DiffDRR-C64-FP32/result.json": "79e8902764f1efbc782e875472e324a806e0b53f0672cdc1d4ad966c66bd3831",
+    "subject09/DiffDRR-C64-FP32.resources.json": "e77280ea833210d1e4d3644089fac1af784186cdc63753ae699cb2c9e9855271",
+    "subject09/PoU-FVR+DiffDRR-K4-FP32/result.json": "5b25d5838cd7ab52dc81a3eefa8c3929712c398aa5e3504e96e9829e6c4c54fb",
+    "subject09/PoU-FVR+DiffDRR-K4-FP32.resources.json": "507ab25e729c52e1825666aaa8867138dd50c6e8fc0a1ed9d6bd72da7d1e128b",
+    "subject09/Random-DiffDRR-K4-FP32/result.json": "3178d22c116db143597c97b819b1a149b81011bcb9ae24ece341b5687c5caca7",
+    "subject09/Random-DiffDRR-K4-FP32.resources.json": "482f637fc6043f9b2396c7fae9a954e62c71ed438ea3870f5deba7985fcb837d",
+    "subject10/DiffDRR-C64-FP32/result.json": "a76d7a3a09ec5b9365fa04102229dae81465eb7aa79cc716357d6c95709c1ec4",
+    "subject10/DiffDRR-C64-FP32.resources.json": "a61012ab32bd121e13146cf943e1794ffb1da4061df086ccd90d877e3c886d71",
+    "subject10/PoU-FVR+DiffDRR-K4-FP32/result.json": "d9709ef28c1f0fbe6a23045c277bd84d1fba1edf24bc495c6fcb8b2e0759c9ad",
+    "subject10/PoU-FVR+DiffDRR-K4-FP32.resources.json": "d2015427a4e707dbc766f8a2f90ca0a7e95a609d138a83bc9cb37d193f56630b",
+    "subject10/Random-DiffDRR-K4-FP32/result.json": "92b96f98065c25d471d7e1475ad4cc457c740b571e84ad31d8ed6be0066ad356",
+    "subject10/Random-DiffDRR-K4-FP32.resources.json": "4bb4d9d651ceaaab464a617188f11bf444648ae341e11eb8a44ba4fef27a3874"
+  }
+}

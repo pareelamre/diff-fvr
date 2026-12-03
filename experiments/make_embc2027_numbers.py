@@ -151,7 +151,8 @@ def write_ljubljana(roots, allow_partial):
     macros = {
         'AllRegs': str(bone_registrations() + vessel_rows),
         'LjAbstract': f'{tag}on cerebral DSA ({n} subjects) the hybrid reached {t["hybrid"]["below"]}/{t["hybrid"]["total"]} '
-                      f'versus {t["full"]["below"]}/{t["full"]["total"]}.',
+                      f'versus {t["full"]["below"]}/{t["full"]["total"]} with {rng(wall)}$\\times$ lower worker time.',
+        'LjWallRange': rng(wall),
         'LjData': ('The ten Ljubljana subjects add a vessel modality. They were rendered with a repaired adapter '
                    '(upstream detector conventions, actual resized pixel spacing, no reference-informed calibration) '
                    'whose roster and settings were frozen before execution; subject01 served adapter development, and '

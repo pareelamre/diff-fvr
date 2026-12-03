@@ -1,0 +1,16 @@
+{
+  "schema": "DFVR-LJ-NUMERICAL-ARCHIVE-1",
+  "archive_path": "outputs/coverage-20261130/repaired-ljubljana-metadata-20261203.zip",
+  "archive_sha256": "450ac91e3f58ff4b0dff47b95344539167175b9bb988e023eb28c63870c656dd",
+  "archive_bytes": 67518,
+  "files": 62,
+  "verified_result_resource_hashes": 60,
+  "registrations": 120,
+  "workers": 30,
+  "freeze_sha256": "177083e9528ca3f0e611b5067db0523c652b4cc267a13a44796e1d6bdb86a601",
+  "gpu_uuids": [
+    "GPU-cd216605-93d0-47b1-04d3-9399e0142345"
+  ],
+  "evidence": "docs/evidence/2026-12-02-ljubljana-repaired.json",
+  "note": "Numerical JSON metadata only; no images, CTs, image arrays, masks or model weights. Existing frozen measurements unchanged."
+}
