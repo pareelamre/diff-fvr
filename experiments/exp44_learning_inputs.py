@@ -90,10 +90,10 @@ def run(args):
             with (out/'events.jsonl').open('a') as journal:journal.write(json.dumps(dict(phase=phase,**detail))+'\n');journal.flush()
         trainer=Trainer(**dict(config,outpath=str(out)))
         expected=make_training_drr(subject,profile).cuda()
-        if not torch.equal(trainer.drr.volume,expected.volume) or not torch.allclose(trainer.drr.affine.matrix,expected.affine.matrix):
+        if not torch.equal(trainer.drr.volume,subject.volume.data.squeeze(0).to(trainer.drr.volume)) or not torch.allclose(trainer.drr.affine.matrix,expected.affine.matrix):
             raise ValueError('Native Trainer and declared profile volume or affine frames differ')
         for key in ('sdd','height','width','delx','dely','x0','y0','reverse_x_axis'):
-            if getattr(trainer.drr.detector,key)!=getattr(expected.detector,key):raise ValueError('Native/Fourier camera differs: '+key)
+            if getattr(trainer.drr.detector,key)!=getattr(expected.detector,key):raise ValueError('Native Trainer and declared profile camera differ: '+key)
         del expected
         trainer.lossfn=getattr(trainer.lossfn,'_orig_mod',trainer.lossfn)
         initial=state_sha(trainer.model.state_dict())
