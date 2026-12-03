@@ -1,0 +1,510 @@
+{
+  "schema": "DFVR-NATIVE-CACHE-SUMMARY-1",
+  "study_started": "2026-12-03",
+  "completed_client_date": "2026-12-04",
+  "timezone": "Europe/Berlin",
+  "source_commit": "beac732fb19741db512d4dcabc04c7b6b3a74307",
+  "execution_snapshot": "0af931e401d89f1d5c8252b34d7d9324a60216ce",
+  "source_archive_sha256": "706e0c9873176864c69560d8569983d71ca585f3d61e8b291f8c993e78f4abd4",
+  "source_linkage": {
+    "exact_execution_files": 118,
+    "all_src_experiments_tests_included": true,
+    "origin_comparison": "All 118 execution files equal origin Git blobs after CRLF-to-LF normalization; original CRLF bytes remain bound exactly by the archived source and every phase identity",
+    "origin_git_blob_sha256": {
+      ".gitignore": "1b096ad288233c00c4ed6973967db7296f891aa6d8352f26a66b1777bc5f6567",
+      "docs/plans/2026-12-03-native-contrast-cache.md": "7a275a60d012a37edaab38ce8985b293ce13d2f664e2a05d0198613a0865fa6f",
+      "docs/reviews/2026-12-03-native-cache-audit.md": "3fead5edf1b721cd21a6a2022b266eea54ea650c191ce5c0bb5db2dd9597900c",
+      "experiments/colab_collect.py": "bb1d8bd1b89862cd76a87ddf21da03154ede6309d474a13c1185849206d74c0c",
+      "experiments/colab_gradient_ablation.py": "2b5bc86d445644b74d2bb69aaf659f74764e67caee849eb456125287c1ede1c7",
+      "experiments/colab_ljubljana_cohort.py": "1e06a6e513585baf74c754101e22674ae6fdc9ec8aec9ac4849c2fa4dbf95747",
+      "experiments/colab_native_cache.py": "896f46bbe5a1c745e3131e1cca13be00fde7cc895f37d9e2e712f35dff9bdee3",
+      "experiments/colab_prepared_runner.py": "3a6daad764298b6f560197a2ebc46d0fea18816c1a0898795f693991f72356b1",
+      "experiments/colab_qualified_pilot.py": "9d09b264da7c7c8b6b9cfa5ab138fdd407f486f7c37c467571b7cb912d29bfaa",
+      "experiments/colab_remaining_validation.py": "b620be1af8b6a59e01520d96fad179abb00153e2daee1dc88c0194a239d595e8",
+      "experiments/coverage.py": "c6d6b07e4f01185ad1610c016d4148d386ed142f0cb331958f13413d29b6fc39",
+      "experiments/coverage_validation.py": "ca9007d55a4849b58e9b3e31d9eb3b3b060f86fa792f9f1d5b6601b755b36c53",
+      "experiments/exp10_metal_occlusion_stress.py": "e92a06deeb60fcb131f97a40a54fa1cf7c092f53a7d2a365593911f378847996",
+      "experiments/exp11_radiation_dose_sweep.py": "f47cd7893f6395466a99df163d395c7f56f08b9831038197f0090bebd0653a57",
+      "experiments/exp12_multicenter_kaggle_benchmark.py": "d381206424bb4e013adbaf77c40e2b3282dac4e919df64ba3538a10d4e802197",
+      "experiments/exp13_amos_nct_benchmark.py": "6ad213d633453846ef06e1147632679fd82b70a79ac3cad43af6644aae1f3840",
+      "experiments/exp14_resolved_physical_limits.py": "b20ef0a85a1c7a8d4aa8d1cca923c28a8504708ed52d1831e491542600a79bfe",
+      "experiments/exp15_articulated_spine_registration.py": "b4acf6a7f60027a39d6b0cb120481443c48f09ed413f0fabefdcd90f87c3a941",
+      "experiments/exp16_unified_ced_curves.py": "fe2ddb001694d39e01f8ea0c130f6d9c1246fc16643ded69fdec4a95832c61ca",
+      "experiments/exp17_fov_truncation_stress.py": "6c58580d441a23a42d9749701cc824c2749f833cf98e61969745000db3bc30bf",
+      "experiments/exp18_non_orthogonal_angulation_sweep.py": "6c8e89a2a8f72ab074bc45072ce36f0de5ec5bffbc32ec72833331996813f5f6",
+      "experiments/exp19_beam_hardening_soft_tissue.py": "607558a3fa72c2e7099f90be95daf87ebda3f7511a42350f497ddbdde0b5c8c8",
+      "experiments/exp1_complexity_scaling.py": "6462d9998a7abab2470deca130022b8adfb4f2de7a7395e37cd0ca39ac40d04b",
+      "experiments/exp20_intraoperative_motion_blur.py": "ec684e85a184907617892690c3fc7e07ed8ec13e64e4e34bad27a684742602c2",
+      "experiments/exp21_ct_slice_thickness_anisotropy.py": "3c13f7243438df1f67cdf5cd15d1c963227b7d978e99e540266df5f450edf024",
+      "experiments/exp22_dynamic_streaming_tracking.py": "8f3658b4bce89cb2f6441ed97e162bbfd92a48f84859ce2a7b7e651dfb45bd91",
+      "experiments/exp23_articulated_instrumented_spine.py": "1de2c6b136cfbd779f580d0709c7538956cc47452fa19b2f929ff5e52e462bb8",
+      "experiments/exp24_torch_gpu_benchmark.py": "b8a5008a5af939afec8373027af07f5033db2d5c1c7aeaff2452cc1139f6f6da",
+      "experiments/exp25_deepfluoro_real_xray_baseline.py": "205c6c58be6f77f274724986075e1b7dea79fdc4ea2ec43467a4196c3d7f7f78",
+      "experiments/exp26_deepfluoro_multisubject.py": "9b6e58aef24241656e7dac6c32b817d81ac7c9e1b2dde51a7755c5c3e75228a0",
+      "experiments/exp27_geometry_matched_benchmark.py": "12678b18a9d581195a476078718bf7a2e8888e05300e234104f3c3745bdd5327",
+      "experiments/exp29_gpu_triton_and_ablation.py": "76bae3c947dd2a040cbcbc71d343ddbaefcb046cb0a95899c5d0d2abb7f3c5c1",
+      "experiments/exp2_rotation_fidelity_360.py": "27a26fe68de36b75d3b054a390815da69e31eac4f3b554bb849b49e7fed4711a",
+      "experiments/exp30_gpu_multistart_registration.py": "b51e6837d94f378270769128c357945b5922af765bac4a13acdd373569016cee",
+      "experiments/exp31_deepfluoro_gpu_cohort.py": "03514f67d42b4e4d3ef49b287c3ae14872f002921c321b3ef1ce7bc481ded062",
+      "experiments/exp32_reviewer_rebuttal_gpu.py": "32c9be24e721a2f53f9ecd14b50773885b658f2b5b7cc2f295b21a29167a17ff",
+      "experiments/exp33_softspot_fixes_gpu.py": "5841ca9d4b5de430dd5882d9777f3c9e7b43e647ad72c4feaeae3c7b81e93080",
+      "experiments/exp34_journal_replication.py": "2b1cabcb92419b0fc64fb155f4129b7b8d6bb294dc1a7c6b9eaccb6fc27ad642",
+      "experiments/exp35_coverage.py": "891b6b4902af355006975b0a61258c24583871c3d2d01ae3f92e8b2c201e3263",
+      "experiments/exp36_xvr_learning.py": "541301b9ab56b0bf34f4c8522d209cf9bb5aa5bff3fff7042b65acd188ce8691",
+      "experiments/exp37_ljubljana_vessels.py": "574ee51e7a017260fcfdb337890c15d19ab3960a4fe26b4fb5426bc8b69644b0",
+      "experiments/exp38_xvr_end2end.py": "64c1ac5df992cdc41262d38aec53f362bc8aa2113a2f8d341d8fe3de9a61ffd7",
+      "experiments/exp39_qualified_pipeline.py": "2ca159609e0dd14e5d7515fb16683947baa318caff306a24834ca91f9bb5b5c4",
+      "experiments/exp3_ablation_studies.py": "fb17ae762ed30f8bd344b2742f5232d902479e842984e502f50ea20ca416d7eb",
+      "experiments/exp41_gradient_ablation.py": "a95eb8aee0bf66931993d7db2bab6a0de3d84e1f00f6c63ace55d173f8c87465",
+      "experiments/exp42_derivative_controls.py": "e9b5473be8077822e987780e2005ff7a930028f1fd5f8d344dc6924fd0cdd2d4",
+      "experiments/exp43_native_registration.py": "ec1c7f958d8fd3cf475ee080e4dbcfaa0f590b81e7d4c958c4759d8db67ee625",
+      "experiments/exp44_learning_inputs.py": "30e3321fb5e4253df2198e4474527349a48550b9f2a04ce8804868a05c85e8f8",
+      "experiments/exp45_native_contrast_cache.py": "8c4a925f93a828c9380dff8a7bbaabfc55efd5269fa8b9dc5b0069cfe5162321",
+      "experiments/exp4_registration_monte_carlo.py": "5fe86069d7b6ffcfe6717cd16f9d434bde274ad59b836ddb695f54599f1ad018",
+      "experiments/exp5_energy_landscape.py": "740e1f33a82e34e6afda1f022c22c7159b685129525a16c54a1878b74b72b835",
+      "experiments/exp6_biplanar_registration_benchmark.py": "c8fb7368498b0bf6e2fbd466a7c3857a52f03a2e5e50bc8ff851161073e2eba9",
+      "experiments/exp7_clinical_dicom_registration.py": "47ff5db35e91874d7b6322d259f667ef1ad44958cddbb44fe8dbd5bff043ac8a",
+      "experiments/exp8_capture_basin_sweep.py": "c36e710c895583fb3a05f47dddcf44c10b70539cf0822f6df784e5bca9197919",
+      "experiments/exp9_perspective_conebeam_stress.py": "cf7b3a539a606dbf012df31fcebed1f667bfcde1b1d538cb36b696b28f852d1d",
+      "experiments/exp9b_perspective_isocenter_calibrated.py": "18fb53b00c8de533d8c29256ab21c3e705a71953182af23f64aed09192a0e3d8",
+      "experiments/journal_protocol.py": "2b3823d7b39b7c073d9859757423ba92243fefb2dcb5fceddce2b500ec47ba23",
+      "experiments/learning_input_augmentation.py": "78a2abd6fb934a70b1150124775226624714a47f2c788f6ef7cca56943a9dba2",
+      "experiments/learning_protocol.py": "96b16056e345abd8336090fa4ab5b6e96d153ee9b47447c2fba586de2934b896",
+      "experiments/make_embc2027_fig1_example.py": "6a886163a29d768a373042d92d5d206d77eff0028c6d3f92d2d9ef7f7161693b",
+      "experiments/make_embc2027_figures.py": "e2401be6c1b1d108a8c19c8679f0f37665862b4a3ab485b1a24ec39e400a8ea8",
+      "experiments/make_embc2027_numbers.py": "1477cf491c2d337f1c3c84913052d779e421afa91b85962bfe7bca6d5ec97b05",
+      "experiments/make_embc2027_submission_figures.py": "a242eef542d4d19a3bf9e930ff23bf991d309fcd5ce18a92713b578a66b8cdd4",
+      "experiments/make_gpu_figures.py": "b326ca4c39a43224d6a3d73ce1ff01ef841f07deadaf4a44be6fb216cc14adef",
+      "experiments/make_paper_figures_js.py": "82ac97522fc400f678612aa498b20110d29c51e9013c8f8f5f4c185549a01481",
+      "experiments/native_cache_protocol.py": "6b7e81b1569e8575c90fbab9c3dc61cd4d9c81833e3a7b31d93e01ff71a01aa3",
+      "experiments/native_density_cache.py": "f75bb08e303e50356d03d7e3186a06e815a2117d02af58b77977e5f688ee82ef",
+      "experiments/prepare_coverage.py": "197624b0bfeab888455bc58002d589ae0a595c7b616523a6b78510dd3e29bea4",
+      "experiments/process_resources.py": "844c3e9775b11962c78ac954cc0c568eda78e668281f979c3bf1a7021dacef53",
+      "experiments/summarize_journal_replication.py": "a74dd516f059a26d5c10bf0e6fa1aac706dfa001f683de935d84d38d07f69910",
+      "experiments/summarize_journal_sessions.py": "2418e6b7879bd11f05230b89a892b67a613ecd29af10fb1b2912e3f2b56d2a64",
+      "experiments/validate_independent_parallel.py": "df705719f79f2318110917a0d60dc17b6faa0862b31847d118d0b28124c213b5",
+      "experiments/validation_protocol.py": "2ff8fc1a24839a68479579a37758aa836bfe2d6379cece214224ad5bea29d3e3",
+      "experiments/verse_data.py": "e75f217f397b8accb2a25a227e5e9899093c7e027e534f73d6c7d36f4b53cdd4",
+      "outputs/coverage-20261130/acquisition-v4/catalog.json": "02a489cc8a41c7e59c53b1e9f536be67a2d8c3cb50d34011b8a70bece30a3257",
+      "outputs/xvr-learning-20261201/development-mask-manifest.json": "792310365206902d82ff2f3c56979ede9921ed68f8a7222f92f807fb556e6806",
+      "src/fvr/__init__.py": "ce100b45cb7bce3c0bd1291a8927f139f671ac7fcf2a5f6a410b140af9224f44",
+      "src/fvr/articulated_spine.py": "f85ccf38f2bd0945c95522eb846710665c2a885d32406757a561f8654282828d",
+      "src/fvr/cli.py": "9b9f442c0b7512a9859f28f5444f32c329e5a5c10bc2aa2559dcc1ba143df3db",
+      "src/fvr/cone_beam_fvr.py": "2a4dd1f61668fa3a57e4cb1948d4174c95621533c7b39936ec37d16706b6f990",
+      "src/fvr/core_engine.py": "a4f6c782c2424f1f2d32b19a32b2b9ecd40802ff129db3d372e288af204239fe",
+      "src/fvr/dicom_loader.py": "bdb35efbfb4046dbaa650e885f49d8f7d4e84c55b5543bbb1178dc01e766ea4e",
+      "src/fvr/diff_fvr.py": "dd2f474cda28712805aa4b9ee7371dcff673b3d31f34c60a0f19b85a3ea6d61b",
+      "src/fvr/fvr_engine.py": "bd8069eba905a94f6556140a49158e0d43469dd505eca430c12f5bbe7603f3ee",
+      "src/fvr/gradient_optimizer.py": "b1879c38b404d56fe0480d0b85406e1b28233c7abf6d89999daf491e4884112c",
+      "src/fvr/gradients.py": "28b8f171e53cb25b6c66f6e70465875f9515ddd3029e3c288a7068a6a4a09036",
+      "src/fvr/raycasting_drr.py": "7224bc8f1214354060ba3bc57eb462383ed98be893b07c766873e73ec9876d55",
+      "src/fvr/registration_3d2d.py": "61e2b1e7c5e5b86e32b2c86ad2b220fffbefaf147a5733f2d220fcf5955f06d8",
+      "src/fvr/robust_registration.py": "768674aeae3547920ab1849b86f6b97225dabe331749dede0e67c7bd3ed7fe2d",
+      "src/fvr/rotation_2d.py": "58a552ca41352373b4615e5399988b85607985895a001c5f5ce6fc13e89a3094",
+      "src/fvr/torch_engine.py": "f33865abe494c573de2d5aada678563f8a86fcca393032bf8d938d1a1c3607f3",
+      "src/fvr/triton_slice.py": "6866ad92ef5e943a54a9444cd43bf04dcad8d05fc13a5edc330e8fa39ac5af8b",
+      "src/fvr/xvr_learning.py": "4f60cf05ae1b21a23123a458b6edf711bb19c02b5cf7fffcb745f383e97be5b2",
+      "tests/test_colab_collect.py": "9086116d599ab73d64e0ff991b17e7550f1c6ecd0295eb5cc7ea02cfd2e0d8f2",
+      "tests/test_colab_prepared_runner.py": "016c5f67b6e6256232e3817f195407cd00b934750833b004378c68291f35034a",
+      "tests/test_cone_beam_fvr.py": "74b4b15703eb0b29ba828ef327b9a7ff0bfcd7bb132ae39bd0403a8797a4cf40",
+      "tests/test_core_engine.py": "1507cc5e4aba8a3a2cfee44e467851fada2df8ceda1da68c3244b8303a8c8618",
+      "tests/test_coverage.py": "a9a6cbc174c5b2ea43e31b1f13d85f2ce18c088a5fc8e1f212dcd79ca45dc9ac",
+      "tests/test_coverage_gate.py": "4b13fd79b24d1e4dc311076a56fe1075726065a88a1eb4b2f2324e5ec825c5dd",
+      "tests/test_embc2027_numbers.py": "e29dcc9edcf9544a0a840b0408995c94e1d862a93cbcad4cac72c9df25bfe646",
+      "tests/test_gradient_numerical.py": "226e4e9792e7efa7536db9474b6934a091ac3f6bd4e29bf380bcd4565a8fe786",
+      "tests/test_gradient_optimizer.py": "f9f16354a4b728b5d8f330b2af38ad88a3aa2711774c7b7b1f0e4d6d0f0cf52c",
+      "tests/test_independent_parallel.py": "359775721b3ee345430ca4f27081f5c2503e33606c690f38250fef7c95d54adb",
+      "tests/test_journal_protocol.py": "22b48288b1eb1c53eb50669a9a3a0c3be69aa84c00ab7409220864b1c30b9e39",
+      "tests/test_journal_sessions.py": "7d8f11d6d746bfe2fb2f3a4e8bb85dc65cdffae519a57f609ae0cb9c00d99fff",
+      "tests/test_journal_summary.py": "3dc077f0110fe36359bc29f4e205e6ca7c970910ea773436d6e733fb2ab7d577",
+      "tests/test_learning_input_augmentation.py": "157f88a59f0ebc4c932f51996ea0057ebaaac72b26d2429704eb217bf260d174",
+      "tests/test_learning_protocol.py": "b5985c43696b63b7460fa500ccf50d0b9702409268985195cf428693b173f129",
+      "tests/test_ljubljana_cohort.py": "071bb9bcce2d596df06235999195e20f499244b309f1d7a64a9157b635b40f7a",
+      "tests/test_native_cache_protocol.py": "429760d37672bafd95c0d40d482c31f3e22d239ba2cc0c629d409130ddb6a92d",
+      "tests/test_native_density_cache.py": "fbce150246dabb974b88eed3ab8e45a995d16d427cb693ce59d1d32cb6119c08",
+      "tests/test_parallel_geometry.py": "43ed93c0acc775dc6c3be8a7f234296d528ed0ca8508fee2e2d389f0c09190fb",
+      "tests/test_physical_units.py": "e53ffd00b90cd0230d8652046b849d75c9eb65453de858872444a0e33b951f43",
+      "tests/test_process_resources.py": "36bb5975a750c31f3f91839d4125da930c71ecf026c676dd06202691a22bb5b7",
+      "tests/test_remaining_validation.py": "bc36f297173bcf737adbe1d3d5cd5b7c37aa2d4c52d56fbc79b01a431bd98f2a",
+      "tests/test_robust_engine.py": "826026d5f30fba025d35b5956ecbd51f6470ca352747f86806d8ba2b148c364b",
+      "tests/test_torch_engine.py": "d6de1eeda4cbdf8b2f8de0a2e1551bcc834c0821d4ecf4e1ae74b37659ec83e3",
+      "tests/test_xvr_learning.py": "1fc78f913580deebababe41c1ece9df3b79157a987ceb33c241ead3dfc336b43"
+    }
+  },
+  "audit": "aud_HfJhvciKhW",
+  "adjudication": "adj-UcGvoO95bTpsPrqz",
+  "complete": true,
+  "improvement_demonstrated": false,
+  "development_anatomies": 2,
+  "independent_new_anatomies": 0,
+  "acquired_views_per_anatomy": 4,
+  "synthetic_validation_poses_per_seed": 32,
+  "proof": {
+    "tracked_source_files": 118,
+    "density_byte_equal_checks": 74,
+    "full_loss_checks": 2,
+    "training_arms": 14,
+    "main_arms": 10,
+    "main_updates": 5000,
+    "integration_updates": 32,
+    "telemetry_workers": 16,
+    "paired_comparisons": 4,
+    "gpu_identity": {
+      "name": "Tesla T4",
+      "uuid": "GPU-db1e9804-1a18-e232-04cb-d53af0d35fb3",
+      "driver": "580.82.07",
+      "physical_index": 0,
+      "nvml_visible_devices": 1
+    }
+  },
+  "qualification": [
+    {
+      "dataset": "deepfluoro",
+      "preprocessing_speedup": 5.935724278943424,
+      "native_preprocessing_median_ms": 19.554655999968418,
+      "cached_preprocessing_median_ms": 3.294400999948266,
+      "cache_setup_s": 0.10217316000000665,
+      "cache_basis_bytes": 213891568,
+      "break_even_updates": 6.28361363335815,
+      "gradient_relative_error": 3.2959615055005997e-06,
+      "cached_image_error": {
+        "relative_l2": 4.378039619723495e-08,
+        "max_abs": 1.52587890625e-05
+      },
+      "native_repeat_image_error": {
+        "relative_l2": 4.3738147326166654e-08,
+        "max_abs": 1.52587890625e-05
+      },
+      "full_losses": [
+        0.6822751760482788,
+        0.6822751760482788
+      ]
+    },
+    {
+      "dataset": "femur",
+      "preprocessing_speedup": 5.218980472476936,
+      "native_preprocessing_median_ms": 55.76823000001241,
+      "cached_preprocessing_median_ms": 10.68565600007787,
+      "cache_setup_s": 0.09303794200002358,
+      "cache_basis_bytes": 711180000,
+      "break_even_updates": 2.0637229364977845,
+      "gradient_relative_error": 1.3160575917936512e-06,
+      "cached_image_error": {
+        "relative_l2": 4.160895628047001e-08,
+        "max_abs": 1.9073486328125e-06
+      },
+      "native_repeat_image_error": {
+        "relative_l2": 4.125187302861377e-08,
+        "max_abs": 1.9073486328125e-06
+      },
+      "full_losses": [
+        0.7536051273345947,
+        0.7536051273345947
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "native_training_setup_s": 186.81198506799979,
+      "cached_training_setup_s": 179.70455798000012,
+      "saving_percent": 3.804588386239005,
+      "native_worker_wall_s": 201.94171664200007,
+      "cached_worker_wall_s": 193.68706176599994,
+      "native_acquired_median_mm": 24.150511741638184,
+      "cached_acquired_median_mm": 29.355967044830322,
+      "native_synthetic_median_mm": 16.289106369018555,
+      "cached_synthetic_median_mm": 17.958740234375,
+      "native_peak_gpu_bytes": 8663334912,
+      "cached_peak_gpu_bytes": 8663334912,
+      "native_peak_tree_rss_bytes": 3410022400,
+      "cached_peak_tree_rss_bytes": 3410014208,
+      "dataset": "deepfluoro",
+      "seed": 20261203,
+      "paired": true,
+      "complete": true,
+      "quality_within_declared_limits": false,
+      "acquired_deltas_mm": {
+        "000": -8.581534385681152,
+        "001": 4.876012325286865,
+        "002": 18.99244499206543,
+        "004": 29.335229873657227
+      },
+      "bytewise_render_stream_equal": false,
+      "synthetic_median_delta_mm": 1.6696338653564453,
+      "setup_inclusive_speedup": 1.0395506222429298,
+      "synchronized_step_speedup": 1.0419031093754252,
+      "demonstrated": false,
+      "caveat": "Observed development parity limits; no statistical or clinical equivalence claim",
+      "parameter_disagreement": {
+        "bitwise_equal": false,
+        "max_abs": 0.07784534059464931,
+        "relative_l2": 0.11135783661772833
+      }
+    },
+    {
+      "native_training_setup_s": 221.92085958100006,
+      "cached_training_setup_s": 198.79053752899995,
+      "saving_percent": 10.422779587133702,
+      "native_worker_wall_s": 237.46540889900007,
+      "cached_worker_wall_s": 213.79017691000013,
+      "native_acquired_median_mm": 28.412670135498047,
+      "cached_acquired_median_mm": 51.30658149719238,
+      "native_synthetic_median_mm": 34.711082458496094,
+      "cached_synthetic_median_mm": 34.21342086791992,
+      "native_peak_gpu_bytes": 10101981184,
+      "cached_peak_gpu_bytes": 10101981184,
+      "native_peak_tree_rss_bytes": 5299052544,
+      "cached_peak_tree_rss_bytes": 5303824384,
+      "dataset": "femur",
+      "seed": 20261203,
+      "paired": true,
+      "complete": true,
+      "quality_within_declared_limits": false,
+      "acquired_deltas_mm": {
+        "04": 15.902956008911133,
+        "08": 28.02731704711914,
+        "09": 40.04009819030762,
+        "11": 2.820220947265625
+      },
+      "bytewise_render_stream_equal": false,
+      "synthetic_median_delta_mm": -0.4976615905761719,
+      "setup_inclusive_speedup": 1.116355246781431,
+      "synchronized_step_speedup": 1.1312732434597623,
+      "demonstrated": false,
+      "caveat": "Observed development parity limits; no statistical or clinical equivalence claim",
+      "parameter_disagreement": {
+        "bitwise_equal": false,
+        "max_abs": 0.11198407784104347,
+        "relative_l2": 0.11073144942675774
+      }
+    },
+    {
+      "native_training_setup_s": 186.98891586499985,
+      "cached_training_setup_s": 173.21099091299993,
+      "saving_percent": 7.368311051093079,
+      "native_worker_wall_s": 199.7980456399996,
+      "cached_worker_wall_s": 187.54052339300006,
+      "native_acquired_median_mm": 33.02502632141113,
+      "cached_acquired_median_mm": 26.32491970062256,
+      "native_synthetic_median_mm": 20.422155380249023,
+      "cached_synthetic_median_mm": 18.690898895263672,
+      "native_peak_gpu_bytes": 8663334912,
+      "cached_peak_gpu_bytes": 8663334912,
+      "native_peak_tree_rss_bytes": 3410092032,
+      "cached_peak_tree_rss_bytes": 3410333696,
+      "dataset": "deepfluoro",
+      "seed": 20261204,
+      "paired": true,
+      "complete": true,
+      "quality_within_declared_limits": false,
+      "acquired_deltas_mm": {
+        "000": -8.548208236694336,
+        "001": -1.4878692626953125,
+        "002": -4.8520050048828125,
+        "004": 15.08230972290039
+      },
+      "bytewise_render_stream_equal": false,
+      "synthetic_median_delta_mm": -1.7312564849853516,
+      "setup_inclusive_speedup": 1.0795441725688197,
+      "synchronized_step_speedup": 1.078093840520567,
+      "demonstrated": false,
+      "caveat": "Observed development parity limits; no statistical or clinical equivalence claim",
+      "parameter_disagreement": {
+        "bitwise_equal": false,
+        "max_abs": 0.07981014251708984,
+        "relative_l2": 0.11021009030283599
+      }
+    },
+    {
+      "native_training_setup_s": 230.3988471910002,
+      "cached_training_setup_s": 205.15062101000012,
+      "saving_percent": 10.958486333080186,
+      "native_worker_wall_s": 244.87891133499988,
+      "cached_worker_wall_s": 219.52256800399982,
+      "native_acquired_median_mm": 84.19653511047363,
+      "cached_acquired_median_mm": 60.12065887451172,
+      "native_synthetic_median_mm": 26.6512393951416,
+      "cached_synthetic_median_mm": 37.993080139160156,
+      "native_peak_gpu_bytes": 10101981184,
+      "cached_peak_gpu_bytes": 10101981184,
+      "native_peak_tree_rss_bytes": 5300363264,
+      "cached_peak_tree_rss_bytes": 5300740096,
+      "dataset": "femur",
+      "seed": 20261204,
+      "paired": true,
+      "complete": true,
+      "quality_within_declared_limits": false,
+      "acquired_deltas_mm": {
+        "04": 30.02149772644043,
+        "08": -24.48647689819336,
+        "09": -39.823577880859375,
+        "11": -25.46124267578125
+      },
+      "bytewise_render_stream_equal": false,
+      "synthetic_median_delta_mm": 11.341840744018555,
+      "setup_inclusive_speedup": 1.1230716536791245,
+      "synchronized_step_speedup": 1.1333320940594063,
+      "demonstrated": false,
+      "caveat": "Observed development parity limits; no statistical or clinical equivalence claim",
+      "parameter_disagreement": {
+        "bitwise_equal": false,
+        "max_abs": 0.09684014320373535,
+        "relative_l2": 0.11555367660448444
+      }
+    }
+  ],
+  "native_repeat_controls": [
+    {
+      "native_acquired_median_mm": 24.150511741638184,
+      "repeat_acquired_median_mm": 24.91567897796631,
+      "maximum_absolute_acquired_delta_mm": 12.479249477386475,
+      "dataset": "deepfluoro",
+      "paired": true,
+      "complete": true,
+      "quality_within_declared_limits": false,
+      "acquired_deltas_mm": {
+        "000": 4.31989860534668,
+        "001": 12.479249477386475,
+        "002": -2.7895641326904297,
+        "004": 2.7654781341552734
+      },
+      "bytewise_render_stream_equal": false,
+      "synthetic_median_delta_mm": 1.0621280670166016,
+      "setup_inclusive_speedup": 0.9966822281128169,
+      "synchronized_step_speedup": 0.9985148994321151,
+      "demonstrated": false,
+      "caveat": "Observed development parity limits; no statistical or clinical equivalence claim",
+      "parameter_disagreement": {
+        "bitwise_equal": false,
+        "max_abs": 0.09367888793349266,
+        "relative_l2": 0.11267907103975386
+      }
+    },
+    {
+      "native_acquired_median_mm": 28.412670135498047,
+      "repeat_acquired_median_mm": 16.845481872558594,
+      "maximum_absolute_acquired_delta_mm": 41.17823028564453,
+      "dataset": "femur",
+      "paired": true,
+      "complete": true,
+      "quality_within_declared_limits": false,
+      "acquired_deltas_mm": {
+        "04": 27.58217430114746,
+        "08": 5.930501937866211,
+        "09": -13.250125885009766,
+        "11": -41.17823028564453
+      },
+      "bytewise_render_stream_equal": false,
+      "synthetic_median_delta_mm": -1.0048980712890625,
+      "setup_inclusive_speedup": 0.9668148761632854,
+      "synchronized_step_speedup": 0.9685181293424532,
+      "demonstrated": false,
+      "caveat": "Observed development parity limits; no statistical or clinical equivalence claim",
+      "parameter_disagreement": {
+        "bitwise_equal": false,
+        "max_abs": 0.09865433722734451,
+        "relative_l2": 0.11176135044720821
+      }
+    }
+  ],
+  "main_wall_s": 2152.955792871,
+  "continuation": {
+    "approved": true,
+    "estimated_total_s": 5330.751144535505,
+    "budget_s": 7200,
+    "rule": "Two seeds plus one native repeat per CT; 1.5(profiled fixed startup + 500 mean complete loop steps + two extra validations); technical/cost checks only"
+  },
+  "packages": {
+    "torch": "2.14.1+cu130",
+    "diffdrr": "0.6.1",
+    "numpy": "2.4.6",
+    "timm": "1.0.31"
+  },
+  "archives": [
+    {
+      "path": "outputs/native-cache-20261203/initial-qualification-evidence.zip",
+      "bytes": 473383,
+      "sha256": "0822d94be1cc2fe03c86f63caa5a75c015be9b1997dc90451693cbcd8da8004b"
+    },
+    {
+      "path": "outputs/native-cache-20261203/revised-study-evidence.zip",
+      "bytes": 3200471,
+      "sha256": "b566c631714e3aaf80d760fc48d61301fe538f82842a79855cdb78a869777153"
+    },
+    {
+      "path": "outputs/native-cache-20261203/static-evidence.zip",
+      "bytes": 4617,
+      "sha256": "66803bda8974b591ba4673d0e48f91d9de7ef752790c260bdd06a7cdd181aa1b"
+    }
+  ],
+  "static_analysis": {
+    "version": "1.188.0",
+    "command": [
+      "/content/cache-static-env/bin/semgrep",
+      "scan",
+      "--config",
+      "p/python",
+      "--metrics",
+      "off",
+      "--disable-version-check",
+      "--json",
+      "--output",
+      "/content/cache-static-check/semgrep.json",
+      "experiments/native_density_cache.py",
+      "experiments/native_cache_protocol.py",
+      "experiments/exp45_native_contrast_cache.py",
+      "experiments/colab_native_cache.py"
+    ],
+    "returncode": 0,
+    "scanned": [
+      "experiments/colab_native_cache.py",
+      "experiments/exp45_native_contrast_cache.py",
+      "experiments/native_cache_protocol.py",
+      "experiments/native_density_cache.py"
+    ],
+    "findings": 0,
+    "errors": [],
+    "source_files": {
+      "experiments/native_density_cache.py": "5ff3e876171ba43430e87f59b5bb92e90f7f50b84f2257da597f6fadccaf3238",
+      "experiments/native_cache_protocol.py": "fbba7553d4950b71759c6c9f7196bafe5aca93acc7781b051b63b9b0d33bc2a0",
+      "experiments/exp45_native_contrast_cache.py": "32db981a2c51f6342cc95d26be0e126bafb11a8c94cd96e9dd37825782237aa4",
+      "experiments/colab_native_cache.py": "8a8a5351e3a5a01eae68538122920f267f4a702a38ddf76230ce045da7fe4d9b"
+    },
+    "metrics": "off",
+    "engine": "local OSS; no login or CI upload"
+  },
+  "private_checkpoints": {
+    "verified": {
+      "checkpoints": 14,
+      "archive_hashes_verified": true,
+      "all_index_hashes_match_public_summaries": true
+    },
+    "archives": [
+      {
+        "kind": "private-weights",
+        "phase": "integration",
+        "bytes": 316652340,
+        "sha256": "bcd8df1f37c361a2c34125519b06840ee77f41f12575f4962cfd5fd7d9a472ae",
+        "checkpoints": 4
+      },
+      {
+        "kind": "private-weights",
+        "phase": "main",
+        "bytes": 791630769,
+        "sha256": "16b8b10aeeb5fd7dc26f3dbeb9900114a607d1a4570f94b8e0bb58871b9bb68e",
+        "checkpoints": 10
+      }
+    ],
+    "storage": "Machine-local private artifacts; no weights committed or published"
+  },
+  "runtime": {
+    "session": "dfvr-native-cache",
+    "stopped": true,
+    "active_assignments": 0,
+    "usage_rate_per_hr": 0,
+    "observed_balance_before": 82.32,
+    "observed_balance_after": 80.85,
+    "observed_balance_change": 1.47,
+    "billing_note": "Observed account balance change, not isolated per-worker billing; existing units, no purchases"
+  }
+}
