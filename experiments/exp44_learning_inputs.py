@@ -244,9 +244,9 @@ def run(args):
         return result
     for arm in ('native','mixed'):
         rows=run_stages([(arm,lambda arm=arm:train(arm))],args.output/(arm+'-stage'));results.extend(rows)
-        folder=args.output/arm
+        accounting_folder=args.output/arm
         def journal_rows(name):
-            path=folder/name;return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+            path=accounting_folder/name;return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
         updates=journal_rows('training.jsonl');acquired=journal_rows('acquired.jsonl');events=journal_rows('events.jsonl')
         write_new(args.output/(arm+'-accounting.json'),dict(stage_status=rows[0]['status'],
             returned_updates=[r['step'] for r in updates],unreturned_updates=list(range(len(updates)+1,args.steps+1)),
