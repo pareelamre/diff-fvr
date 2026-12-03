@@ -1,4 +1,10 @@
-# EMBC 2027 submission package (working draft)
+# Historical EMBC 2027 manuscript export
+
+The active manuscript lives in the separate [Overleaf-linked manuscript repository](https://github.com/pareelamre/diff-fvr-embc2027-paper), which is private while the authors work on it. This folder preserves an earlier export. The descriptions and rebuild instructions below are historical; this main.tex is not the current submission source.
+
+Current plotting code produces a consolidated cost–capture graph. Use the verified repaired Ljubljana metadata and --skip-fig1 to reproduce that graph. Acquired-image method previews require explicit private-preview options. Completed native and derivative controls are summarized in docs/evidence/2026-12-03-native-controls.json and docs/evidence/2026-12-03-derivative-controls.json.
+
+## Historical package notes
 
 Deadline: 24 January 2027, 23:59 AoE. Limit: 4 technical pages + 1 page for acknowledgments/references, at most 20 references (currently 14). Template: `IEEEtran` conference, US letter.
 

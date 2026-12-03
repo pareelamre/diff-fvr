@@ -34,3 +34,13 @@ Source: aud_mybNed4rz9 (deep). One external audit for this logical change. Four 
 - Original native500 ZIP hash, four initialization entries and four checkpoint camera configurations independently verified. Public bundle omits reference matrices; canonical SHA 6e4aa6c9df5e76527d7a9e3a571fee300ef8e70ddbe1b6190be9f0cc2d474f69.
 - Figure cosine/probe count derived from evidence; duplicated GPU case values were removed rather than hardcoded. Private preview refuses overwrite and records source/NPZ hashes.
 - Every executed worker must still provide valid physical-GPU telemetry and exact result identity. Requested backend is checked against observed dispatch entries; a missing backend is a recorded failed probe, never a silently accepted fallback.
+
+## Completed cloud verification
+
+All 32 native registrations and all 90 repaired derivative probes (450 finite-difference records) completed on physical T4 GPU-c7fb30e7-1c01-f1f6-a263-ae63da639110. Result hashes match telemetry records. Requested slice/warp backends were observed without fallback.
+
+The original derivative archive retains 20 completed and 70 failed probe records. Diagnostic call histories retained spectrum tensors; integer-only counters fixed that instrumentation. A weak-reference regression failed before repair and passed afterwards. The maximum absolute gradient change on previously completed probes was 2.6226e-6. Numerical settings and the original qualification remain unchanged.
+
+The final focused regression has 22 passing tests (21.965 s), including paired case-wise cost ratios, exact start denominators and missing-data rejection. The consolidated results figure uses unchanged numerical outcomes. Figure 1 is protected in the separate manuscript repository.
+
+Summaries: docs/evidence/2026-12-03-native-controls.json and docs/evidence/2026-12-03-derivative-controls.json. Four small JSON/log/source archives are preserved; they contain no raw images or weights. After verified collection, Colab reported zero active assignments and 83.87 remaining units; stop returned session not found because no assignment remained.

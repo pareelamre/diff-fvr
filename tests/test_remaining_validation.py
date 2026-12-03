@@ -283,6 +283,22 @@ class RemainingValidationTests(unittest.TestCase):
                 self.assertIsNone(reference(),'Dispatch observation must not retain spectrum tensors')
                 self.assertEqual(counters['torch_slice'],1)
 
+    def test_tradeoff_summary_uses_paired_case_costs_and_all_starts(self):
+        from experiments.make_embc2027_submission_figures import tradeoff_points
+        cohort=dict(rows={'full':[('bounded',1.),('wide',3.)],
+                          'hybrid':[('bounded',1.),('wide',1.5)],
+                          'raw':[('bounded',4.),('wide',5.)]},
+                    method_wall_ratio={'full':[1.,1.],'hybrid':[2.,6.],'raw':[4.,12.]})
+        points=tradeoff_points(cohort)
+        self.assertEqual(points['hybrid']['speedup'],4.)
+        self.assertEqual(points['hybrid']['speedup_range'],[2.,6.])
+        self.assertEqual(points['hybrid']['below'],2)
+        self.assertEqual(points['hybrid']['total'],2)
+        self.assertEqual(points['full']['capture_percent'],50.)
+        self.assertEqual(points['raw']['capture_percent'],0.)
+        cohort['rows']['raw'][0]=('bounded',None)
+        with self.assertRaises(ValueError):tradeoff_points(cohort)
+
 
 if __name__ == '__main__':
     unittest.main()

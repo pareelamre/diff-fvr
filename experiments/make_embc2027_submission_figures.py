@@ -74,7 +74,8 @@ def load_transfer(ljubljana_repaired):
     key_ddrr = {"full": "DiffDRR-C64-FP32", "hybrid": "PoU-FVR+DiffDRR-K4-FP32", "raw": "Random-DiffDRR-K4-FP32"}
 
     def cohort(cases, keys, label_fn, wall=True):
-        out = dict(rows={a: [] for a in keys}, search_ratio=[], wall_ratio=[], case_labels=[])
+        out = dict(rows={a: [] for a in keys}, search_ratio=[], wall_ratio=[], case_labels=[],
+                   method_wall_ratio={a: [] for a in keys})
         for case in cases:
             m = case["methods"]
             for arm, k in keys.items():
@@ -82,6 +83,8 @@ def load_transfer(ljubljana_repaired):
             out["search_ratio"].append(m[keys["full"]]["median_registration_s"] / m[keys["hybrid"]]["median_registration_s"])
             if wall:
                 out["wall_ratio"].append(m[keys["full"]]["worker_wall_s"] / m[keys["hybrid"]]["worker_wall_s"])
+                for arm, key in keys.items():
+                    out["method_wall_ratio"][arm].append(m[keys["full"]]["worker_wall_s"] / m[key]["worker_wall_s"])
             out["case_labels"].append(label_fn(case))
         return out
 
@@ -395,61 +398,78 @@ def make_fig1_example(stage_dir, private_output):
 
 
 # ---------------------------------------------------------------- Fig. 2
+def tradeoff_points(cohort):
+    """Descriptive counts and median paired case-wise cost ratios; no pooling of time."""
+    import math
+    import statistics
+    points = {}
+    for arm, _, _, _ in ARMS:
+        values = [value for _, value in cohort['rows'][arm]]
+        ratios = cohort['method_wall_ratio'][arm]
+        if (not values or not ratios or any(v is None or not math.isfinite(v) or v < 0 for v in values)
+                or any(not math.isfinite(v) or v <= 0 for v in ratios)):
+            raise ValueError('Tradeoff figure requires complete finite accuracy and paired worker times')
+        below = sum(v < 2. for v in values)
+        points[arm] = dict(speedup=statistics.median(ratios), speedup_range=[min(ratios),max(ratios)],
+                           below=below,total=len(values),capture_percent=100.*below/len(values))
+    return points
+
+
 def make_fig2(cohorts):
-    """One shared method/start legend; no data are covered by legend boxes."""
+    """A single cost--capture graph replaces the repeated per-dataset panels."""
     from matplotlib.lines import Line2D
-    names = list(cohorts)
-    fig, axes = plt.subplots(1, 4, figsize=(TEXT_W, 2.65),
-                             gridspec_kw=dict(width_ratios=[1, 1, 1, 1.12]))
-    rng = np.random.default_rng(20261202)
-    short_names = ['Femur', 'Pelvis: new views', 'Cerebral DSA']
-    for ax, name, title, letter in zip(axes[:3], names, short_names, 'abc'):
-        for i, (arm, label, color, marker) in enumerate(ARMS):
-            for tier, fill in (('bounded', True), ('wide', False)):
-                ys = np.array([v for t, v in cohorts[name]['rows'][arm]
-                               if t == tier and v is not None], dtype=float)
-                xs = i + (-.12 if fill else .12) + rng.uniform(-.06, .06, len(ys))
-                ax.scatter(xs, ys, marker=marker, s=17, lw=.8, zorder=3,
-                           facecolor=color if fill else 'white', edgecolor=color)
-        ax.axhline(2., color=INK, lw=.9, ls=(0, (3, 2)), zorder=1)
-        ax.set_yscale('log'); ax.set_ylim(.08, 260)
-        ax.set_yticks([.1, 1, 10, 100], ['0.1', '1', '10', '100']); ax.minorticks_off()
-        ax.set_xlim(-.5, 2.5)
-        ax.set_xticks(range(3), ['Full', 'Hybrid', 'Random'])
-        ax.grid(axis='y', color=GRID, lw=.6)
-        ax.set_title(f'({letter}) {title}', loc='left', pad=7)
-        if letter == 'a':
-            ax.set_ylabel('Final mTRE (mm; log scale)')
-        else:
-            ax.set_yticklabels([])
-    ax = axes[3]
-    for i, name in enumerate(names):
-        c = cohorts[name]
-        for offset, key, fill in ((-.13, 'search_ratio', True), (.13, 'wall_ratio', False)):
-            values = c[key]
-            xs = i + offset + rng.uniform(-.06, .06, len(values))
-            ax.scatter(xs, values, marker='D', s=17, facecolor=C_HYB if fill else 'white',
-                       edgecolor=C_HYB, lw=.8, zorder=3)
-    ax.axhline(1., color=INK2, lw=.8)
-    ax.set_ylim(0, 24); ax.set_yticks([0, 5, 10, 15, 20])
-    ax.set_xticks(range(3), ['Femur', 'Pelvis', 'DSA'])
-    ax.set_xlim(-.5, 2.5); ax.grid(axis='y', color=GRID, lw=.6)
-    ax.set_ylabel('Full / hybrid time (×)')
-    ax.set_title('(d) Speedup per case', loc='left', pad=7)
-    handles = [Line2D([], [], marker='D', ls='', mfc=C_HYB, mec=C_HYB, ms=4, label='Search only'),
-               Line2D([], [], marker='D', ls='', mfc='white', mec=C_HYB, ms=4, label='Including setup')]
-    ax.legend(handles=handles, loc='upper left', bbox_to_anchor=(-.05, -.24),
-              frameon=False, handletextpad=.4, borderaxespad=0, fontsize=7)
-    methods = [Line2D([], [], marker=m, ls='', color=c, ms=4, label=label)
-               for _, label, c, m in ARMS]
-    tiers = [Line2D([], [], marker='o', ls='', mfc=INK2, mec=INK2, ms=4, label='Bounded start'),
-             Line2D([], [], marker='o', ls='', mfc='white', mec=INK2, ms=4, label='Wide start'),
-             Line2D([], [], color=INK, ls=(0, (3, 2)), label='2 mm study criterion')]
-    fig.legend(handles=methods+tiers, loc='lower left', bbox_to_anchor=(.045, -.005),
-               ncol=3, frameon=False, columnspacing=1.2, handletextpad=.5, fontsize=7.1)
-    fig.subplots_adjust(wspace=.16, left=.075, right=.995, top=.88, bottom=.31)
-    pos=ax.get_position(); ax.set_position([pos.x0+.042, pos.y0, pos.width-.042, pos.height])
-    save(fig, 'fig2_transfer')
+    from matplotlib.patches import Patch
+    fig,ax=plt.subplots(figsize=(TEXT_W,3.15))
+    markers=('o','s','D')
+    labels=('Femur: 5 specimens, 20 starts','Pelvis: 6 specimens, 24 starts','DSA: 9 subjects, 36 starts')
+    offsets={
+        ('full',0):(7,-12),('full',1):(7,5),('full',2):(7,6),
+        ('hybrid',0):(7,7),('hybrid',1):(7,-29),('hybrid',2):(-7,7),
+        ('raw',0):(-8,15),('raw',1):(8,5),('raw',2):(-8,7)}
+    largest=1.
+    evidence={}
+    for index,(name,cohort) in enumerate(cohorts.items()):
+        points=tradeoff_points(cohort);evidence[name]=points
+        full,hybrid=points['full'],points['hybrid']
+        ax.annotate('',xy=(hybrid['speedup'],hybrid['capture_percent']),
+                    xytext=(full['speedup'],full['capture_percent']),
+                    arrowprops=dict(arrowstyle='->',color=C_HYB,lw=1.3,alpha=.7,
+                                    shrinkA=6,shrinkB=7),zorder=2)
+        for arm,_,color,_ in ARMS:
+            point=points[arm];x=point['speedup'];lo,hi=point['speedup_range'];y=point['capture_percent']
+            largest=max(largest,hi)
+            ax.errorbar(x,y,xerr=[[x-lo],[hi-x]],fmt=markers[index],markersize=7,
+                        color=color,mfc=color,mec='white',mew=.7,elinewidth=1.,capsize=3,
+                        capthick=1.,zorder=4)
+            if arm=='hybrid':
+                dx,dy=offsets[arm,index]
+                change=y-full['capture_percent']
+                change_text='0 pp' if abs(change)<1e-8 else f'{change:.1f} pp'.replace('.0 pp',' pp')
+                ax.annotate(f"{x:.1f}× faster\n{change_text} capture",(x,y),xytext=(dx,dy),
+                            textcoords='offset points',ha='left' if dx>0 else 'right',
+                            va='bottom',fontsize=8,color=color,fontweight='bold',
+                            bbox=dict(boxstyle='round,pad=.15',fc='white',ec='none',alpha=.95))
+    ax.set_xscale('log',base=2);ax.set_xlim(.8,max(24.,largest*1.25))
+    ticks=[v for v in (1,2,4,8,16,32,64,128) if v<=ax.get_xlim()[1]]
+    ax.set_xticks(ticks,[str(v) for v in ticks]);ax.minorticks_off()
+    ax.set_ylim(-6,110);ax.set_yticks([0,25,50,75,100],['0','25','50','75','100'])
+    ax.axvline(1.,color=INK2,lw=.8,ls=(0,(3,3)),zorder=0)
+    ax.grid(axis='y',color=GRID,lw=.6)
+    ax.set_xlabel('Speedup over full spatial search (×, including setup)',labelpad=6,fontsize=9)
+    ax.set_ylabel('Starts reaching mTRE < 2 mm (%)',labelpad=6,fontsize=9)
+    ax.tick_params(labelsize=8)
+    methods=[Patch(facecolor=C_FULL,label='Full spatial: 64 candidates'),
+             Patch(facecolor=C_HYB,label='Fourier screen + refine 4'),
+             Patch(facecolor=C_RAW,label='Random 4 + same refinement')]
+    fig.legend(handles=methods,loc='upper center',bbox_to_anchor=(.52,1.015),
+               ncol=3,frameon=False,fontsize=8,columnspacing=1.2,handlelength=1.)
+    datasets=[Line2D([],[],marker=m,ls='',color=INK2,ms=6,label=label)
+              for m,label in zip(markers,labels)]
+    fig.legend(handles=datasets,loc='lower center',bbox_to_anchor=(.52,-.015),
+               ncol=3,frameon=False,fontsize=8,columnspacing=1.6)
+    fig.subplots_adjust(left=.10,right=.985,bottom=.22,top=.88)
+    save(fig,'fig2_transfer')
+    (OUT/'fig2-transfer-summary.json').write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf-8')
 
 
 def make_fig3():
@@ -496,6 +516,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--ljubljana-repaired", type=Path, nargs="+", help="extracted DFVR-LJ-REPAIRED-COHORT-1 result roots")
     p.add_argument("--skip-fig1", action="store_true", help="skip Fig. 1")
+    p.add_argument("--include-gradient-detail", action="store_true",
+                   help="optional supporting diagnostic plot; omitted from the consolidated manuscript")
     p.add_argument("--fig1-example", type=Path, help="explicit acquired-image input for a private preview only")
     p.add_argument("--private-preview-output", type=Path, help="required with --fig1-example; outside public assets")
     args = p.parse_args()
@@ -507,7 +529,8 @@ def main():
         else:
             make_fig1(render_phantom_panels())
     make_fig2(load_transfer(args.ljubljana_repaired))
-    make_fig3()
+    if args.include_gradient_detail:
+        make_fig3()
 
 
 if __name__ == "__main__":
