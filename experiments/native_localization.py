@@ -141,7 +141,7 @@ def validate_rows(rows,cases):
         if row.get('axis_report')!=axes_report(row['derivatives'],row['arm'],row['assessment']) or row.get('crossed')!=crossed(row['derivatives'],row['arm']):raise ValueError('Axis or crossed readout differs')
         if row.get('target_dtype')!='torch.float32' or row.get('target_shape')!=[1,1,128,128] or row.get('units')!=('dimensionless_basis_groups' if row['arm']=='image_loss64' else 'rad_mm_pose_groups'):raise ValueError('Target or units differ')
         trace=row.get('precision_trace',{})
-        if not isinstance(trace,dict) or trace.get('valid') is not True or trace.get('violations')!=[] or trace.get('dependent_operators',0)<=0 or len(trace.get('operator_sha256',''))!=64:raise ValueError('Operation precision audit missing/invalid')
+        if not isinstance(trace,dict) or trace.get('valid') is not True or trace.get('scope')!='dependent_forward_arithmetic' or trace.get('violations')!=[] or trace.get('dependent_operators',0)<=0 or trace.get('parameter_dependent_operators',0)<=0 or len(trace.get('operator_sha256',''))!=64:raise ValueError('Operation precision audit missing/invalid')
         if row.get('boundary_calls')!=99 or row.get('boundary_receipt')!={k:'torch.float64' for k in ('renderer','blur_pred','blur_target','transform_pred','transform_target','ncc_or_mse')}:raise ValueError('Layer boundary precision differs')
     for case in cases:
         pair={r['arm']:r['derivatives'] for r in rows if r['case_id']==case['id']}

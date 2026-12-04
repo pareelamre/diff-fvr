@@ -52,7 +52,7 @@ class LocalizationTests(unittest.TestCase):
         case=dict(id='fixed',target_sha256='a'*64);rows=[]
         for arm in ARMS:
             raw,check=measure(lambda x:.25+(x*torch.tensor([1.,.1,.7,.03,.01,.02],dtype=x.dtype)).sum(),arm,device='cpu')
-            rows.append(dict(case_id='fixed',arm=arm,status='complete',input_kind='image_basis' if arm=='image_loss64' else 'pose',units='dimensionless_basis_groups' if arm=='image_loss64' else 'rad_mm_pose_groups',derivatives=raw,assessment=check,axis_report=axes_report(raw,arm,check),crossed=crossed(raw,arm),dtype_calls=99,dtype_receipt=dict(theta='torch.float64',input='torch.float64',prediction='torch.float64',objective='torch.float64'),boundary_calls=99,boundary_receipt={k:'torch.float64' for k in ('renderer','blur_pred','blur_target','transform_pred','transform_target','ncc_or_mse')},precision_trace=dict(valid=True,violations=[],dependent_operators=5,operator_sha256='a'*64),target_dtype='torch.float32',target_shape=[1,1,128,128],target_sha256='a'*64))
+            rows.append(dict(case_id='fixed',arm=arm,status='complete',input_kind='image_basis' if arm=='image_loss64' else 'pose',units='dimensionless_basis_groups' if arm=='image_loss64' else 'rad_mm_pose_groups',derivatives=raw,assessment=check,axis_report=axes_report(raw,arm,check),crossed=crossed(raw,arm),dtype_calls=99,dtype_receipt=dict(theta='torch.float64',input='torch.float64',prediction='torch.float64',objective='torch.float64'),boundary_calls=99,boundary_receipt={k:'torch.float64' for k in ('renderer','blur_pred','blur_target','transform_pred','transform_target','ncc_or_mse')},precision_trace=dict(valid=True,scope='dependent_forward_arithmetic',violations=[],dependent_operators=5,parameter_dependent_operators=3,operator_sha256='a'*64),target_dtype='torch.float32',target_shape=[1,1,128,128],target_sha256='a'*64))
         self.assertTrue(validate_rows(rows,[case]))
         for field in ('input_kind','dtype_receipt','dtype_calls','target_sha256','assessment','precision_trace','boundary_receipt','axis_report','crossed','target_shape'):
             bad=copy.deepcopy(rows);bad[0][field]=None
@@ -76,6 +76,12 @@ class LocalizationTests(unittest.TestCase):
         self.assertTrue(good.report()['valid']);self.assertEqual(y.dtype,torch.float64)
         with PrecisionTrace([x]) as bad:y=x.float().double().sum()
         self.assertFalse(bad.report()['valid']);self.assertTrue(bad.report()['violations'])
+        with PrecisionTrace([x]) as alias:
+            matrix=torch.zeros(6,6,dtype=torch.float64);matrix[:,0].copy_(x);y=matrix.float().double().sum()
+        self.assertFalse(alias.report()['valid']);self.assertGreater(alias.report()['parameter_dependent_operators'],0)
+        from src.fvr.xvr_learning import _se3_exp_single
+        with PrecisionTrace([x]) as pose:y=_se3_exp_single(x*1e-3).float().double().sum()
+        self.assertFalse(pose.report()['valid']);self.assertGreater(pose.report()['parameter_dependent_operators'],0)
 
     def test_weak_axis_kink_does_not_establish_all_coordinate_reliability(self):
         raw,check=measure(lambda x:.25+x[0]+.005*x[1].abs()+x[2]+x[3:].sum(),'local64',device='cpu')
