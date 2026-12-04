@@ -1,0 +1,21 @@
+[{"stream_name":"stdout","time":182.689030287,"data":"{\n"}
+,{"stream_name":"stdout","time":182.689094783,"data":"  \"source_origin\": \"c391ae3c02231e90b08c231ec263eb6374b50934\",\n"}
+,{"stream_name":"stdout","time":182.689101368,"data":"  \"snapshot\": \"5b2d761dc06ff404d7cef8004b158f59ca81a0b8\",\n"}
+,{"stream_name":"stdout","time":182.689104875,"data":"  \"archive_sha256\": \"4888d522a77802338acac00fd67a290362dc5e0cec113e46d0ef7c5b9da48ac6\",\n"}
+,{"stream_name":"stdout","time":182.689108933,"data":"  \"hardware\": \"0, Tesla T4, GPU-dd94faf9-88b6-2869-a18e-1506f40bc1db, 15360 MiB, 580.178.04\\n1, Tesla T4, GPU-a9cb4481-aa96-18c3-526d-c74b92a01873, 15360 MiB, 580.178.04\\n\",\n"}
+,{"stream_name":"stdout","time":182.689113886,"data":"  \"execution_provider\": \"kaggle\",\n"}
+,{"stream_name":"stdout","time":182.689117336,"data":"  \"selected_physical_gpu\": 0,\n"}
+,{"stream_name":"stdout","time":182.689120404,"data":"  \"trained_updates\": 0,\n"}
+,{"stream_name":"stdout","time":182.689124058,"data":"  \"preparation\": \"complete\",\n"}
+,{"stream_name":"stdout","time":182.689127866,"data":"  \"diagnostic\": \"complete\",\n"}
+,{"stream_name":"stdout","time":182.689131262,"data":"  \"total_wall_s\": 181.127209549,\n"}
+,{"stream_name":"stdout","time":182.689134214,"data":"  \"public_archive_sha256\": \"f2f3870aeaf8f8d663d990c34d10759855e1e86004021dfdefc3592b6655bb01\",\n"}
+,{"stream_name":"stdout","time":182.689138038,"data":"  \"public_archive_bytes\": 666535\n"}
+,{"stream_name":"stdout","time":182.689142276,"data":"}\n"}
+,{"stream_name":"stderr","time":184.87990429,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":184.879943972,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":185.134247096,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":185.134300253,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":185.91465049,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":186.983456946,"data":"[NbConvertApp] Writing 923815 bytes to __results__.html\n"}
+]
