@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 import time
 from experiments.learning_protocol import write_new,json_safe
-from experiments.fourier_frequency import blur_image,roster,summarize_band,evidence,SIGMAS,FD_STEPS
+from experiments.fourier_frequency import blur_image,roster,summarize_band,evidence,configure_threads,SIGMAS,FD_STEPS
 from experiments.native_reproducibility import capture_warnings,assert_runtime
 
 
@@ -40,7 +40,7 @@ def run(args):
             from experiments.exp42_derivative_controls import observe_backend
             from experiments.validation_protocol import PERTURBATIONS,derivative_sweep
             from src.fvr.xvr_learning import ContrastDecomposedPoUFVR,render_xvr_spatial,compare_gradient_directions
-            root=Path(__file__).resolve().parents[1];identity=execution_identity(root,'fourier-frequency')
+            root=Path(__file__).resolve().parents[1];configure_threads();identity=execution_identity(root,'fourier-frequency')
             upstream=use_upstream(args.upstream)
             from xvr.register.losses import GradientMultiscaleNormalizedCrossCorrelation2d
             from xvr.utils import XrayTransforms

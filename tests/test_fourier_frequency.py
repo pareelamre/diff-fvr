@@ -107,6 +107,20 @@ class FrequencyTests(unittest.TestCase):
   with self.assertRaises(ValueError):validate(bad)
 
 
+ def test_explicit_cpu_threads_apply_even_if_environment_alone_does_not(self):
+  import os
+  from unittest.mock import patch
+  from experiments.fourier_frequency import configure_threads
+  before=torch.get_num_threads()
+  try:
+   torch.set_num_threads(1)
+   with patch.dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2'):
+    configure_threads();self.assertEqual(torch.get_num_threads(),2)
+   with patch.dict(os.environ,OMP_NUM_THREADS='1',MKL_NUM_THREADS='2'):
+    with self.assertRaises(ValueError):configure_threads()
+  finally:torch.set_num_threads(before)
+
+
 def valid_rows():
  from experiments.fourier_frequency import FD_STEPS,evidence
  rows=[]

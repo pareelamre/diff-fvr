@@ -12,7 +12,7 @@ from experiments.learning_protocol import write_new,use_upstream
 from experiments.native_cache_protocol import verify_archive,execution_identity
 from experiments.validation_protocol import prepared_commands
 from experiments.process_resources import run_profiled,NvmlMemory
-from experiments.fourier_frequency import roster,summarize_band,evidence,reconcile,SIGMAS
+from experiments.fourier_frequency import roster,summarize_band,evidence,reconcile,configure_threads,SIGMAS
 from experiments.fourier_frequency_inputs import input_receipt,upstream_receipt
 
 
@@ -58,7 +58,7 @@ def main(args):
         root=Path(__file__).resolve().parents[1]
         if subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()!=args.snapshot or subprocess.check_output(['git','-C',str(root),'status','--porcelain']).strip():raise ValueError('Clean declared snapshot required')
         import torch
-        if torch.get_num_threads()!=2 or os.environ.get('OMP_NUM_THREADS')!='2' or os.environ.get('MKL_NUM_THREADS')!='2':raise ValueError('Controller and workers require explicit OMP/MKL threads2')
+        configure_threads()
         verify_archive(root,args.archive,args.archive_sha);identity=execution_identity(root,'fourier-frequency')
         protocol=hashlib.sha256((root/'docs/plans/2026-12-04-fourier-frequency.md').read_bytes()).hexdigest()
         memory=NvmlMemory();gpu=memory.identity;memory.close()

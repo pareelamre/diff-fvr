@@ -1,5 +1,6 @@
 """Frozen image-frequency intervention and complete gradient-gate accounting."""
 import math
+import os
 import statistics
 import torch
 import torch.nn.functional as F
@@ -8,6 +9,12 @@ from experiments.learning_protocol import qualifies
 SIGMAS=(0,2,4,8)
 RENDERERS=('spatial500','spatial250','fourier')
 FD_STEPS=((.00025,.025),(.0005,.05))
+
+
+def configure_threads():
+    if os.environ.get('OMP_NUM_THREADS')!='2' or os.environ.get('MKL_NUM_THREADS')!='2':raise ValueError('Explicit OMP/MKL threads2 required')
+    torch.set_num_threads(2)
+    if torch.get_num_threads()!=2:raise RuntimeError('Requested Torch threads2 did not apply')
 
 
 def blur_image(image,sigma):
