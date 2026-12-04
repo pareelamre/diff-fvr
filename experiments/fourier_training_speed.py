@@ -8,6 +8,20 @@ import torch
 ARMS=('native','cached','fourier2','fourier4')
 
 
+def prepared_speed_commands(rows):
+    from experiments.validation_protocol import prepared_commands
+    native_flags={'--foundation','--warp'};extra={};normalized=[]
+    for row in rows:
+        command=row['result']['command'];flags=command[3::2];values=command[4::2]
+        if len(flags)!=len(values) or len(flags)!=len(set(flags)):raise ValueError('Duplicate or malformed prepared training flags')
+        options=dict(zip(flags,values))
+        if not native_flags<=options.keys() or any(not isinstance(options[k],str) or not options[k] or options[k].startswith('--') for k in native_flags):raise ValueError('Missing prepared checkpoint/warp')
+        extra[row['stage']]={k:options[k] for k in native_flags}
+        normalized.append(dict(stage=row['stage'],result=dict(command=command[:3]+[v for k in flags if k not in native_flags for v in (k,options[k])])) )
+    parsed=prepared_commands(normalized)
+    return {ds:(python,dict(options,**extra[ds])) for ds,(python,options) in parsed.items()}
+
+
 def pilot_roster():
     return [dict(dataset=ds,repeat=repeat,arm=arm) for ds in ('deepfluoro','femur') for repeat in (0,1) for arm in (ARMS if repeat==0 else tuple(reversed(ARMS)))]
 

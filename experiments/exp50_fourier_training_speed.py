@@ -12,7 +12,7 @@ import statistics
 import sys
 import time
 from experiments.learning_protocol import write_new,json_safe
-from experiments.fourier_training_speed import ARMS,pilot_roster,main_roster,admit,SpeedRenderAdapter,state_digest,comparisons
+from experiments.fourier_training_speed import ARMS,pilot_roster,main_roster,admit,SpeedRenderAdapter,state_digest,comparisons,prepared_speed_commands
 
 PLAN='docs/plans/2026-12-04-fourier-training-speed.md'
 SCHEMA='DFVR-FOURIER-TRAINING-SPEED-1'
@@ -173,7 +173,6 @@ def controller(args):
     from experiments.native_cache_protocol import execution_identity,verify_archive
     from experiments.derivative_resolution_execution import archive_matches_identity
     from experiments.fourier_frequency import configure_threads
-    from experiments.validation_protocol import prepared_commands
     from experiments.process_resources import NvmlMemory,run_profiled
     root=Path(__file__).resolve().parents[1];args.output.mkdir(parents=True,exist_ok=False);started=time.monotonic();rows=[];metadata={};planned=pilot_roster();main_plan=[];common_source=[]
     write_new(args.output/'pilot-roster.json',planned)
@@ -182,7 +181,7 @@ def controller(args):
         if identity['snapshot']!=args.snapshot or os.environ.get('CUDA_VISIBLE_DEVICES')!='0':raise ValueError('Wrong source or selected device')
         monitor=NvmlMemory(device_index=0);gpu=monitor.identity;monitor.close()
         if 'T4' not in gpu['name']:raise ValueError('Fixed speed benchmark requires T4')
-        prepared=args.prepared.read_bytes();paths=prepared_commands([json.loads(l) for l in prepared.splitlines()]);protocol=hashlib.sha256((root/PLAN).read_bytes()).hexdigest()
+        prepared=args.prepared.read_bytes();paths=prepared_speed_commands([json.loads(l) for l in prepared.splitlines()]);protocol=hashlib.sha256((root/PLAN).read_bytes()).hexdigest()
         metadata=dict(identity=identity,gpu_identity=gpu,protocol_sha256=protocol,source_archive_sha256=args.archive_sha,prepared_sha256=hashlib.sha256(prepared).hexdigest())
         write_new(args.output/'controller.json',metadata)
         def execute(job,phase,steps):

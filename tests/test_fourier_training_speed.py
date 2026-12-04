@@ -1,7 +1,7 @@
 import copy
 import unittest
 import torch
-from experiments.fourier_training_speed import ARMS,pilot_roster,main_roster,admit,paired_metrics,SpeedRenderAdapter,pair_valid,comparisons,state_digest
+from experiments.fourier_training_speed import ARMS,pilot_roster,main_roster,admit,paired_metrics,SpeedRenderAdapter,pair_valid,comparisons,state_digest,prepared_speed_commands
 
 
 def pilot():
@@ -13,6 +13,16 @@ def pilot():
 
 
 class SpeedTests(unittest.TestCase):
+    def test_native_training_preparation_accepts_only_expected_checkpoint_flags(self):
+        rows=[]
+        for ds in ('deepfluoro','femur'):
+            flags={'--dataset':ds,'--data-root':'/public','--upstream':'/xvr','--mask':'/mask','--output':'/unused','--steps':'8','--foundation':'/model','--warp':'/warp'}
+            rows.append(dict(stage=ds,result=dict(command=['/python','-m','experiments.exp39_qualified_pipeline']+[v for pair in flags.items() for v in pair])))
+        parsed=prepared_speed_commands(rows);self.assertEqual(parsed['femur'][1]['--foundation'],'/model')
+        for tail in (['--unknown','bad'],['--foundation','duplicate']):
+            bad=copy.deepcopy(rows);bad[0]['result']['command']+=tail
+            with self.assertRaises(ValueError):prepared_speed_commands(bad)
+
     def test_exact_counterbalanced_roster(self):
         rows=pilot_roster();self.assertEqual(len(rows),16)
         for ds in ('deepfluoro','femur'):
