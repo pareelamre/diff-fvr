@@ -10,7 +10,7 @@ from experiments.learning_protocol import DEVELOPMENT_VIEWS
 
 def study_mode(study):
     value=os.environ.get('DFVR_REPRO_MODE')
-    if study=='native-reproducibility':
+    if study in ('native-reproducibility','fourier-frequency'):
         if value!='warn':raise ValueError('Native reproducibility study requires explicit DFVR_REPRO_MODE=warn')
         return 'warn'
     if study!='contrast-cache' or value not in (None,'native'):
