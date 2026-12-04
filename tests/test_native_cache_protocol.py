@@ -11,6 +11,12 @@ class CacheProtocolTests(unittest.TestCase):
             acquired=[dict(view=i,mtre_mm=10.) for i in ('000','001','002','004')],acquired_median_mtre_mm=10.,history=[dict(validation={'median_mtre_mm':12.})],
             setup_s=1.,training_loop_s=8.,training_s=7.,max_validation_s=.5)
 
+    def test_exact_two_percent_saving_boundary(self):
+        a=self.summary();a.update(setup_s=0.,training_loop_s=100.)
+        for elapsed,expected in ((98.01,False),(98.,True),(97.99,True),(100/1.02,False)):
+            b=copy.deepcopy(a);b['training_loop_s']=elapsed
+            self.assertEqual(pair_checks(a,b,8)['demonstrated'],expected)
+
     def test_cost_counts_fixed_startup_once_and_scales_recurring_work(self):
         result=estimate_job(self.summary(),dict(status='ok',returncode=0,worker_wall_s=10.))
         self.assertAlmostEqual(result,1.5*(2.+500.+1.))

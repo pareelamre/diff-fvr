@@ -13,10 +13,12 @@ from experiments.learning_protocol import (use_upstream,verify_upstream_modules,
     verify_warp,safe_foundation_checkpoint,write_new,json_safe,DEVELOPMENT_VIEWS)
 from experiments.native_density_cache import NativeDensityCache,density_patch,byte_equal
 from experiments.native_cache_protocol import execution_identity
+from experiments.native_reproducibility import study_mode,assert_runtime,capture_warnings,check_update
 from experiments.learning_input_augmentation import require_disjoint
 
 
-def run(args):
+def _run(args,warning_counts,state):
+    study_mode(args.study)
     import numpy as np
     import torch
     from diffdrr.data import transform_hu_to_density as native_density
@@ -31,7 +33,7 @@ def run(args):
     verify_development_inputs(args.data_root,args.dataset,'subject01',DEVELOPMENT_VIEWS[args.dataset])
     verify_warp(args.warp,args.dataset)
     root=Path(__file__).resolve().parents[1]
-    identity=execution_identity(root);source_files=identity['files']
+    identity=execution_identity(root,args.study);source_files=identity['files']
     if args.steps:
         if args.qualification is None:raise ValueError('Training requires fixed-source qualification')
         qualification=json.loads(args.qualification.read_text())
@@ -42,8 +44,10 @@ def run(args):
         decision=json.loads(args.continuation.read_text())
         if not decision['approved'] or decision['identity']!=identity or decision['estimated_total_s']>7200:
             raise ValueError('Main run was not approved by source-matched technical/cost checks')
-    args.output.mkdir(parents=True,exist_ok=False)
+    args.output.mkdir(parents=True,exist_ok=False);state["owns_output"]=True
     safe=args.output/'safe-foundation.pt';safe_foundation_checkpoint(args.foundation,safe)
+    from experiments.learning_protocol import FOUNDATION_SHA256,WARP_SHA256,CATALOG_LF_SHA256
+    input_identity=dict(dataset=args.dataset,subject='subject01',catalog_sha256=CATALOG_LF_SHA256,foundation_sha256=FOUNDATION_SHA256,warp_sha256=WARP_SHA256[args.dataset],upstream_commit=upstream['commit'],upstream_source_sha256=upstream['source_sha256'])
     folder=args.data_root/args.dataset/'subject01';profile=PROFILES[args.dataset]
     def sync():torch.cuda.synchronize()
     def seed():
@@ -64,7 +68,7 @@ def run(args):
         n_grad_accum_itrs=1,n_samples=500,num_workers=0,ckptpath=str(safe),warp=str(args.warp),
         weight_ncc=1.,weight_geo=.01,weight_dice=0.,weight_haus=0.,p_augmentation=.333)
     for k in ('alphamin','alphamax','betamin','betamax','gammamin','gammamax','txmin','txmax','tymin','tymax','tzmin','tzmax','sdd','height','delx'):config[k]=profile[k]
-    trainer=module.Trainer(**config);trainer.lossfn=getattr(trainer.lossfn,'_orig_mod',trainer.lossfn)
+    trainer=module.Trainer(**config);assert_runtime(identity['reproducibility']);trainer.lossfn=getattr(trainer.lossfn,'_orig_mod',trainer.lossfn)
     volume,_,world2grid,offset=trainer.load(None,torch.float32,torch.device('cuda'))
     fids=torch.load(folder/'fiducials.pt',weights_only=True,map_location='cpu').float().cuda()
     generator=torch.Generator().manual_seed(args.seed+999)
@@ -76,7 +80,7 @@ def run(args):
     if args.arm=='cached' or args.steps==0:
         sync();start=time.perf_counter();cache=NativeDensityCache(volume);sync();cache_setup=time.perf_counter()-start
     protocol=dict(schema='DFVR-NATIVE-CONTRAST-CACHE-1',dataset=args.dataset,subject='subject01',seed=args.seed,
-        steps=args.steps,arm=args.arm,config=config,upstream=upstream,source_files=source_files,identity=identity,
+        steps=args.steps,arm=args.arm,study=args.study,input_identity=input_identity,config=config,upstream=upstream,source_files=source_files,identity=identity,
         snapshot_commit=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),
         packages={n:importlib.metadata.version(n) for n in ('torch','diffdrr','numpy','timm')},cuda=torch.version.cuda,
         initial_model_sha256=model_sha(trainer.model),validation_pose_sha256=tensor_sha(poses.matrix),
@@ -119,9 +123,11 @@ def run(args):
                     sync();start=time.perf_counter();value=(native_density if name=='native' else cache)(volume,c);sync()
                     timings[name].append(time.perf_counter()-start);del value
         native_median=statistics.median(timings['native']);cached_median=statistics.median(timings['cached'])
-        result=dict(passed=all(equality) and masks_equal and cached_error['relative_l2']<=1e-6 and repeat_error['relative_l2']<=1e-6 and prediction_error<=1e-6 and abs(losses[0]-losses[1])<=1e-6 and relative<=1e-4 and cosine>=.99999,
+        assert_runtime(identity['reproducibility'])
+        result=dict(phase='qualification',arm=args.arm,seed=args.seed,steps=0,input_identity=input_identity,runtime_end=assert_runtime(identity['reproducibility']),warnings=dict(warning_counts),passed=all(equality) and masks_equal and cached_error['relative_l2']<=1e-6 and repeat_error['relative_l2']<=1e-6 and prediction_error<=1e-6 and abs(losses[0]-losses[1])<=1e-6 and relative<=1e-4 and cosine>=.99999,
             dataset=args.dataset,source_files=source_files,identity=identity,contrasts=contrasts,density_bitwise_equal=equality,
-            image_bitwise_equal=image_equal,gradient_relative_error=relative,gradient_cosine=cosine,
+            image_bitwise_equal=image_equal,native_repeat_image_bitwise_equal=bool(byte_equal(repeated_image,val_image)),
+            gradient_bitwise_equal=bool(byte_equal(gradients[0],gradients[1])),gradient_relative_error=relative,gradient_cosine=cosine,
             full_losses=losses,prediction_mask_visibility_bitwise_equal=prediction_equal,
             cached_image_error=cached_error,native_repeat_image_error=repeat_error,prediction_image_relative_l2=prediction_error,masks_visibility_equal=masks_equal,
             native_gradient=gradients[0].cpu().tolist(),cached_gradient=gradients[1].cpu().tolist(),timings=timings,
@@ -162,7 +168,9 @@ def run(args):
       with density_patch(module,density),(args.output/'training.jsonl').open('x') as journal:
         for step in range(args.steps):
             write_new(args.output/f'update-{step+1:04d}-started.json',dict(step=step+1))
+            observed.clear();before=counts.copy();density_before=len(density_calls);assert_runtime(identity['reproducibility'])
             sync();start=time.perf_counter();log,_,_=trainer.step(step,None);sync();times.append(time.perf_counter()-start)
+            assert_runtime(identity['reproducibility']);check_update(before,counts,observed,density_before,len(density_calls))
             row=dict(step=step+1,seconds=times[-1],metrics={k:float(v) for k,v in log.items()})
             journal.write(json.dumps(json_safe(row),allow_nan=False)+'\n');journal.flush()
             if not all(np.isfinite(v) for v in row['metrics'].values()):raise ValueError('Nonfinite update retained in journal')
@@ -191,8 +199,8 @@ def run(args):
         rotation,translation=compute_pose_errors(pred,gt)
         row=dict(view=view,matrix=pred.matrix.detach().cpu().tolist(),mtre_mm=float(compute_mtre_batch(pred,gt,fids).item()),rotation_deg=float(rotation.item()),translation_mm=float(translation.item()));acquired.append(row)
         with (args.output/'acquired.jsonl').open('a') as f:f.write(json.dumps(row)+'\n')
-    write_new(args.output/'summary.json',dict(dataset=args.dataset,arm=args.arm,seed=args.seed,steps=args.steps,
-        source_files=source_files,identity=identity,initial_model_sha256=protocol['initial_model_sha256'],final_model_sha256=final_model,
+    write_new(args.output/'summary.json',dict(phase='integration' if args.steps==8 else 'main',dataset=args.dataset,arm=args.arm,seed=args.seed,steps=args.steps,input_identity=input_identity,
+        validation_visible=protocol['visible'],runtime_end=assert_runtime(identity['reproducibility']),warnings=dict(warning_counts),source_files=source_files,identity=identity,initial_model_sha256=protocol['initial_model_sha256'],final_model_sha256=final_model,
         target_input_stream_sha256=hashlib.sha256(''.join(stream).encode()).hexdigest(),final_rng_sha256=final_rng,
         pose_contrast_stream_sha256=hashlib.sha256(''.join(pose_stream).encode()).hexdigest(),volume_sha256=volume_sha,
         validation_image_sha256=protocol['validation_image_sha256'],checkpoint_sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
@@ -204,8 +212,17 @@ def run(args):
         timing_scope='No added barriers inside density conversion. Synchronized step sums include passive render/model observers; overlap checks, hashes and journals are outside steps. Training-loop wall includes all observers, checks, journals and in-loop validation; external profiler includes all startup/evaluation/exports.'))
 
 
+def run(args):
+    state={}
+    with capture_warnings() as counts:
+        try:return _run(args,counts,state)
+        finally:
+            if state.get('owns_output'):write_new(args.output/'runtime-warnings.json',dict(counts))
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--study',choices=['contrast-cache','native-reproducibility'],required=True)
     p.add_argument('--dataset',choices=['deepfluoro','femur'],required=True)
     p.add_argument('--arm',choices=['native','cached'],required=True)
     p.add_argument('--steps',type=int,choices=[0,8,500],required=True)

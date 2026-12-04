@@ -9,138 +9,201 @@ import subprocess
 import sys
 import time
 
-from experiments.learning_protocol import write_new
-from experiments.process_resources import run_profiled,NvmlMemory
-from experiments.native_cache_protocol import execution_identity,verify_archive,estimate_job,pair_checks,compare_checkpoints
+from experiments.learning_protocol import (write_new, use_upstream, FOUNDATION_SHA256,
+    WARP_SHA256, CATALOG_LF_SHA256)
+from experiments.process_resources import run_profiled, NvmlMemory
+from experiments.native_cache_protocol import (execution_identity, verify_archive, estimate_job,
+    pair_checks, compare_checkpoints)
+from experiments.native_reproducibility import (compare_reproducibility, validate_record,
+    controlled_qualification, study_mode, evaluation_issues)
+
+DATASETS=('deepfluoro','femur')
+BUDGET_S=7200
+FINALIZATION_RESERVE_S=180
+WORKER_CAP_S=1800
 
 
-def execute(args,rows):
-    root=Path(__file__).resolve().parents[1]
-    os.chdir(root)
+def job_roster(phase):
+    if phase not in ('qualification','integration','main'):raise ValueError('Unknown phase')
+    seeds=(20261203,20261204) if phase=='main' else (20261203,)
+    rows=[dict(dataset=d,arm=a,seed=s,steps=0 if phase=='qualification' else 8 if phase=='integration' else 500,replicate=False,status='unstarted')
+        for s in seeds for d in DATASETS for a in (('native',) if phase=='qualification' else ('native','cached') if s==20261203 else ('cached','native'))]
+    if phase=='main':rows.extend(dict(dataset=d,arm='native',seed=20261203,steps=500,replicate=True,status='unstarted') for d in DATASETS)
+    return rows
+
+
+def job_name(row):
+    return row['dataset'] if row['steps']==0 else f"{row['dataset']}-{row['arm']}-{row['seed']}"+('-repeat' if row['replicate'] else '')
+
+
+def cost_decision(per_job,remaining):
+    values=list(per_job.values())
+    if len(values)!=4 or not all(isinstance(v,(int,float)) and 0<v<=WORKER_CAP_S for v in values):
+        return dict(approved=False,estimated_total_s=None,reason='Every extrapolated job must fit the worker cap')
+    total=sum((3 if arm=='native' else 2)*v for (dataset,arm),v in per_job.items())
+    return dict(approved=total+FINALIZATION_RESERVE_S<=remaining,estimated_total_s=total,
+        budget_s=BUDGET_S,finalization_reserve_s=FINALIZATION_RESERVE_S,worker_cap_s=WORKER_CAP_S)
+
+
+def check_deadline(deadline):
+    if time.monotonic()>=deadline:raise TimeoutError('Whole-phase deadline reached; no positive verdict')
+
+
+def accepted_record(root,row,identity,gpu,protocol_hash,input_identity):
+    name=job_name(row);folder=root/name;path=folder/('qualification.json' if row['steps']==0 else 'summary.json')
+    raw=path.read_bytes();value=json.loads(raw);resources=json.loads((root/(name+'-resources.json')).read_text())
+    expected={k:row[k] for k in ('dataset','arm','seed','steps')}
+    expected.update(phase='qualification' if row['steps']==0 else 'integration' if row['steps']==8 else 'main',identity=identity,input_identity=input_identity,runtime_end=identity['reproducibility'])
+    validate_record(value,resources,expected,raw,protocol_hash,gpu)
+    if row['steps'] and evaluation_issues(value):raise ValueError('Incomplete evaluation record')
+    return value,resources
+
+
+def prior_phase(root,phase,identity,gpu,protocol_hash,prepared_sha,inputs):
+    controller=json.loads((root/'controller.json').read_text());terminal=json.loads((root/'terminal.json').read_text())
+    expected=dict(phase=phase,identity=identity,gpu_identity=gpu,protocol_sha256=protocol_hash,prepared_sha256=prepared_sha,planned=job_roster(phase))
+    if any(controller.get(k)!=v for k,v in expected.items()):raise ValueError('Prior controller source/protocol/roster mismatch')
+    rows=terminal.get('attempts',[])
+    if terminal.get('status')!='complete' or len(rows)!=len(expected['planned']):raise ValueError('Prior phase incomplete')
+    records={}
+    for plan,row in zip(expected['planned'],rows):
+        if any(row.get(k)!=v for k,v in plan.items() if k!='status') or row.get('status')!='complete':raise ValueError('Prior attempt rejected')
+        value,resources=accepted_record(root,row,identity,gpu,protocol_hash,inputs[row['dataset']])
+        if row.get('resources')!=resources:raise ValueError('Prior attempt telemetry changed')
+        records[job_name(row)]=(value,resources)
+    return records
+
+
+def phase_verdict(phase,pairs,repeats,controlled,attempts_complete=True):
+    if phase!='main':return dict(observed_native_repeatability=None,observed_native_cache_parity=None,improvement_demonstrated=None)
+    stable=len(repeats)==2 and all(r.get('paired') and r.get('complete') and r.get('quality_within_declared_limits') for r in repeats)
+    exact_repeats=attempts_complete and len(repeats)==2 and all(r.get('reproducibility',{}).get('matched',False) for r in repeats)
+    exact_pairs=attempts_complete and len(pairs)==4 and all(r.get('reproducibility',{}).get('matched',False) for r in pairs)
+    demonstrated=attempts_complete and len(pairs)==4 and all(p.get('demonstrated',False) for p in pairs) and stable and (not controlled or (exact_repeats and exact_pairs))
+    return dict(observed_native_repeatability=exact_repeats,observed_native_cache_parity=exact_pairs,improvement_demonstrated=demonstrated)
+
+
+def execute(args,rows,deadline):
+    study_mode(args.study)
+    root=Path(__file__).resolve().parents[1];os.chdir(root)
     revision=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
     if revision!=args.snapshot or subprocess.check_output(['git','status','--porcelain']).strip():raise ValueError('Execution source differs from clean declared snapshot')
     verify_archive(root,args.archive,args.archive_sha)
-    identity=execution_identity(root)
+    identity=execution_identity(root,args.study)
+    study_plan=root/('docs/plans/2026-12-04-native-reproducibility.md' if args.study=='native-reproducibility' else 'docs/plans/2026-12-03-native-contrast-cache.md')
+    protocol_hash=hashlib.sha256(study_plan.read_bytes()).hexdigest()
+    prepared_sha=hashlib.sha256(args.prepared.read_bytes()).hexdigest()
     memory=NvmlMemory();gpu=memory.identity;memory.close()
     if 'T4' not in gpu['name']:raise ValueError('Study requires a physical T4')
     prepared=[json.loads(line) for line in args.prepared.read_text().splitlines()]
-    if len(prepared)!=2 or {r['stage'] for r in prepared}!={'deepfluoro','femur'} or any(r['status']!='complete' for r in prepared):raise ValueError('Incomplete prepared input roster')
+    if len(prepared)!=2 or {r['stage'] for r in prepared}!=set(DATASETS) or any(r['status']!='complete' for r in prepared):raise ValueError('Incomplete prepared input roster')
     paths={}
     for row in prepared:
         cmd=row['result']['command'];paths[row['stage']]={key:cmd[cmd.index(key)+1] for key in ('--data-root','--upstream','--foundation','--warp')}
-    jobs=[];decision=None;qualified={}
+    inputs={}
+    for dataset in DATASETS:
+        upstream=use_upstream(Path(paths[dataset]['--upstream']))
+        inputs[dataset]=dict(dataset=dataset,subject='subject01',catalog_sha256=CATALOG_LF_SHA256,foundation_sha256=FOUNDATION_SHA256,warp_sha256=WARP_SHA256[dataset],upstream_commit=upstream['commit'],upstream_source_sha256=upstream['source_sha256'])
+    qualified={};decision=None;per_job={}
     if args.phase!='qualification':
         if args.qualification_root is None:raise ValueError('Missing qualification root')
-        for dataset in paths:
-            path=args.qualification_root/dataset/'qualification.json';q=json.loads(path.read_text())
-            resources=json.loads((args.qualification_root/(dataset+'-resources.json')).read_text())
+        records=prior_phase(args.qualification_root,'qualification',identity,gpu,protocol_hash,prepared_sha,inputs)
+        for dataset in DATASETS:
+            q,_=records[dataset]
             if not q['passed'] or q['preprocessing_speedup']<=1.2 or q['break_even_updates'] is None or q['break_even_updates']>=500:raise ValueError('Qualification, speed or break-even gate failed')
-            if q['identity']!=identity or resources['status']!='ok' or resources['returncode']!=0 or resources['gpu_identity']!=gpu:raise ValueError('Qualification source/dependency/GPU differs')
-            qualified[dataset]=path
+            if args.study=='native-reproducibility' and not controlled_qualification(q):raise ValueError('Controlled-mode exact qualification failed')
+            qualified[dataset]=args.qualification_root/dataset/'qualification.json'
     if args.phase=='main':
-        if args.integration_root is None:raise ValueError('Missing completed integration root')
-        estimates=[];gpus=[];sources=[];per_job={}
-        for dataset in paths:
+        if args.integration_root is None:raise ValueError('Missing integration root')
+        records=prior_phase(args.integration_root,'integration',identity,gpu,protocol_hash,prepared_sha,inputs)
+        for dataset in DATASETS:
             pair=[]
             for arm in ('native','cached'):
-                name=f'{dataset}-{arm}-20261203';folder=args.integration_root/name
-                pair.append(json.loads((folder/'summary.json').read_text()))
-                resources=json.loads((args.integration_root/(name+'-resources.json')).read_text())
-                if resources['status']!='ok' or resources['returncode']!=0 or pair[-1]['steps']!=8:raise ValueError('Integration did not complete with valid telemetry')
-                gpus.append(resources['gpu_identity']);sources.append(pair[-1]['identity'])
-                per_job[(dataset,arm)]=estimate_job(pair[-1],resources);estimates.append((3 if arm=='native' else 2)*per_job[(dataset,arm)])
-            check=pair_checks(pair[0],pair[1],8)
+                value,resources=records[f'{dataset}-{arm}-20261203'];pair.append(value)
+                per_job[(dataset,arm)]=estimate_job(value,resources)
+            check=pair_checks(*pair,8)
             if not check['paired'] or not check['complete']:raise ValueError('Integration pairing/counts failed')
-        if any(s!=identity for s in sources) or any(g!=gpu for g in gpus):raise ValueError('Integration source/GPU mismatch')
-        decision=dict(approved=sum(estimates)<=7200,identity=identity,estimated_total_s=sum(estimates),budget_s=7200,
-            rule='Two seeds plus one native repeat per CT; 1.5(profiled fixed startup + 500 mean complete loop steps + two extra validations); technical/cost checks only')
-    shutil.copyfile(args.archive,args.output/'executed-source.tar.gz')
-    shutil.copyfile(__file__,args.output/'executed-controller.py')
-    if decision:
+            if args.study=='native-reproducibility' and not compare_reproducibility(*pair)['matched']:raise ValueError('Controlled integration lost exact model/input/evaluation agreement')
+        decision=cost_decision(per_job,deadline-time.monotonic());decision['identity']=identity
         write_new(args.output/'continuation.json',decision)
-        if not decision['approved']:raise SystemExit('Main training deferred by measured-cost gate')
-    if args.phase=='qualification':jobs=[(d,'native',20261203,0) for d in paths]
-    elif args.phase=='integration':jobs=[(d,a,20261203,8) for d in paths for a in ('native','cached')]
-    else:jobs=[(d,a,s,500) for s in (20261203,20261204) for d in paths for a in (('native','cached') if s==20261203 else ('cached','native'))]+[(d,'native',20261203,500) for d in paths]
-    rows[:]=[dict(dataset=d,arm=a,seed=s,steps=n,replicate=args.phase=='main' and i>=8,status='unstarted') for i,(d,a,s,n) in enumerate(jobs)]
-    write_new(args.output/'controller.json',dict(phase=args.phase,source_snapshot=revision,source_archive_sha256=args.archive_sha,
-        prepared_sha256=hashlib.sha256(args.prepared.read_bytes()).hexdigest(),identity=identity,gpu_identity=gpu,planned=rows,started_unix=time.time()))
-    started=time.monotonic()
+        if not decision['approved']:raise ValueError('Main training deferred by measured-cost gate')
+    check_deadline(deadline)
+    shutil.copyfile(args.archive,args.output/'executed-source.tar.gz');shutil.copyfile(__file__,args.output/'executed-controller.py')
+    write_new(args.output/'controller.json',dict(phase=args.phase,study=args.study,source_snapshot=revision,source_archive_sha256=args.archive_sha,
+        prepared_sha256=prepared_sha,protocol_sha256=protocol_hash,identity=identity,gpu_identity=gpu,planned=rows,started_unix=time.time(),budget_s=BUDGET_S,finalization_reserve_s=FINALIZATION_RESERVE_S))
     deferred_pairs=set()
-    for index,(dataset,arm,seed,steps) in enumerate(jobs):
-        repeat=decision is not None and index>=8
-        name=dataset if steps==0 else f'{dataset}-{arm}-{seed}'+('-repeat' if repeat else '');folder=args.output/name
-        cmd=[sys.executable,'-m','experiments.exp45_native_contrast_cache','--dataset',dataset,'--arm',arm,'--steps',str(steps),'--seed',str(seed),'--output',str(folder)]
+    for index,row in enumerate(rows):
+        dataset=row['dataset'];arm=row['arm'];seed=row['seed'];steps=row['steps'];repeat=row['replicate']
+        name=job_name(row);folder=args.output/name
+        cmd=[sys.executable,'-m','experiments.exp45_native_contrast_cache','--study',args.study,'--dataset',dataset,'--arm',arm,'--steps',str(steps),'--seed',str(seed),'--output',str(folder)]
         for key,value in paths[dataset].items():cmd.extend([key,value])
         if steps:cmd.extend(['--qualification',str(qualified[dataset])])
         if decision:cmd.extend(['--continuation',str(args.output/'continuation.json')])
-        remaining=7200-(time.monotonic()-started)
-        pair_id=(dataset,seed)
+        remaining=deadline-time.monotonic()-FINALIZATION_RESERVE_S;pair_id=(dataset,seed)
         if decision and index%2==0 and not repeat and sum(per_job[(dataset,a)] for a in ('native','cached'))>remaining:deferred_pairs.add(pair_id)
         if remaining<=0 or pair_id in deferred_pairs or (repeat and per_job[(dataset,arm)]>remaining):
-            rows[index].update(status='deferred',reason='Compute deadline or pair-cost reserve reached');write_new(args.output/f'attempt-{index:02d}.json',rows[index]);continue
+            row.update(status='deferred',reason='Compute deadline or pair-cost reserve reached');write_new(args.output/f'attempt-{index:02d}.json',row);continue
+        row['status']='running'
         try:
             with (args.output/(name+'.log')).open('x') as log:
                 result_path=folder/('qualification.json' if steps==0 else 'summary.json')
                 resources=run_profiled(cmd,args.output/(name+'-resources.json'),gpu_required=True,stdout=log,
                     env=dict(os.environ,PYTHONPATH=str(root),CUDA_VISIBLE_DEVICES='0',OMP_NUM_THREADS='2',MKL_NUM_THREADS='2',WANDB_MODE='disabled',WANDB_DISABLED='true'),
-                    result_path=result_path,protocol_sha256=hashlib.sha256((root/'docs/plans/2026-12-03-native-contrast-cache.md').read_bytes()).hexdigest(),timeout_s=min(1800,remaining))
-            if resources['status']!='ok' or resources['returncode']!=0 or not result_path.exists():raise ValueError('Worker or telemetry invalid')
-            if resources['gpu_identity']!=gpu:raise ValueError('Physical GPU changed')
-            rows[index].update(status='complete',resources=resources)
-        except Exception as exc:  # aqg: top-level boundary - every planned job retained on worker failure
-            rows[index].update(status='failed',error=type(exc).__name__+': '+str(exc))
-        write_new(args.output/f'attempt-{index:02d}.json',rows[index]);print('ATTEMPT',name,rows[index]['status'],flush=True)
-    paired=[]
+                    result_path=result_path,protocol_sha256=protocol_hash,timeout_s=min(WORKER_CAP_S,remaining))
+            accepted_record(args.output,row,identity,gpu,protocol_hash,inputs[dataset]);check_deadline(deadline)
+            row.update(status='complete',resources=resources)
+        except Exception as exc:  # aqg: top-level boundary - every failed worker retained
+            row.update(status='failed',error=type(exc).__name__+': '+str(exc))
+        write_new(args.output/f'attempt-{index:02d}.json',row);print('ATTEMPT',name,row['status'],flush=True)
+    paired=[];repeats=[]
+    def compare_rows(left,right):
+        check_deadline(deadline)
+        if left['status']!='complete' or right['status']!='complete':raise ValueError('Rejected worker attempt cannot contribute to verdict')
+        values=[];folders=[]
+        for row in (left,right):
+            value,resources=accepted_record(args.output,row,identity,gpu,protocol_hash,inputs[row['dataset']])
+            if row['resources']!=resources:raise ValueError('Attempt telemetry changed')
+            folder=args.output/job_name(row)
+            if hashlib.sha256((folder/'checkpoint.pt').read_bytes()).hexdigest()!=value['checkpoint_sha256']:raise ValueError('Checkpoint digest mismatch')
+            values.append(value);folders.append(folder)
+        result=pair_checks(*values,left['steps']);result['reproducibility']=compare_reproducibility(*values)
+        result['parameter_disagreement']=compare_checkpoints(*(f/'checkpoint.pt' for f in folders));check_deadline(deadline)
+        return result
     if args.phase in ('integration','main'):
-        for seed in ((20261203,) if args.phase=='integration' else (20261203,20261204)):
-            for dataset in paths:
-                try:
-                    folders=[args.output/f'{dataset}-{arm}-{seed}' for arm in ('native','cached')]
-                    summaries=[json.loads((f/'summary.json').read_text()) for f in folders]
-                    check=pair_checks(*summaries,8 if args.phase=='integration' else 500)
-                    for folder,summary in zip(folders,summaries):
-                        if hashlib.sha256((folder/'checkpoint.pt').read_bytes()).hexdigest()!=summary['checkpoint_sha256']:raise ValueError('Checkpoint digest mismatch')
-                    check['parameter_disagreement']=compare_checkpoints(*(f/'checkpoint.pt' for f in folders))
-                    paired.append(dict(dataset=dataset,seed=seed,**check))
-                except Exception as exc:  # aqg: top-level boundary - failed pairs remain explicit in results
-                    paired.append(dict(dataset=dataset,seed=seed,paired=False,complete=False,demonstrated=False,error=type(exc).__name__+': '+str(exc)))
-        repeat_controls=[]
-        if args.phase=='main':
-            for dataset in paths:
-                try:
-                    base=args.output/f'{dataset}-native-20261203';repeat=args.output/f'{dataset}-native-20261203-repeat'
-                    a=json.loads((base/'summary.json').read_text());b=json.loads((repeat/'summary.json').read_text())
-                    for folder,summary in ((base,a),(repeat,b)):
-                        if hashlib.sha256((folder/'checkpoint.pt').read_bytes()).hexdigest()!=summary['checkpoint_sha256']:raise ValueError('Native-repeat checkpoint digest mismatch')
-                    result=pair_checks(a,b,500);result['parameter_disagreement']=compare_checkpoints(base/'checkpoint.pt',repeat/'checkpoint.pt')
-                    repeat_controls.append(dict(dataset=dataset,**result))
-                except Exception as exc:  # aqg: top-level boundary - native repeat failure is not hidden
-                    repeat_controls.append(dict(dataset=dataset,paired=False,complete=False,quality_within_declared_limits=False,error=str(exc)))
-        stable=all(p['paired'] and p['complete'] and p['quality_within_declared_limits'] for p in repeat_controls)
-        write_new(args.output/'paired-results.json',dict(pairs=paired,native_repeat_controls=repeat_controls,improvement_demonstrated=all(p['demonstrated'] for p in paired) and stable))
-    return dict(pairs=paired,wall_s=time.monotonic()-started)
+        lookup={(r['dataset'],r['arm'],r['seed'],r['replicate']):r for r in rows}
+        roster=[(d,s,False) for s in ((20261203,) if args.phase=='integration' else (20261203,20261204)) for d in DATASETS]
+        if args.phase=='main':roster.extend((d,20261203,True) for d in DATASETS)
+        for dataset,seed,repeat in roster:
+            try:
+                left=lookup[(dataset,'native',seed,False)];right=lookup[(dataset,'native' if repeat else 'cached',seed,repeat)]
+                check=compare_rows(left,right)
+            except Exception as exc:  # aqg: top-level boundary - rejected comparison remains explicit
+                check=dict(paired=False,complete=False,demonstrated=False,error=type(exc).__name__+': '+str(exc))
+            (repeats if repeat else paired).append(dict(dataset=dataset,seed=seed,**check))
+        check_deadline(deadline)
+        verdict=phase_verdict(args.phase,paired,repeats,args.study=='native-reproducibility',all(r['status']=='complete' for r in rows))
+        write_new(args.output/'paired-results.json',dict(phase=args.phase,pairs=paired,native_repeat_controls=repeats,**verdict))
+    return dict(pairs=paired)
 
 
 def main(args):
-    args.output.mkdir(parents=True,exist_ok=False)
-    seeds=(20261203,20261204) if args.phase=='main' else (20261203,)
-    rows=[dict(dataset=d,arm=a,seed=s,status='unstarted') for s in seeds for d in ('deepfluoro','femur') for a in (('native',) if args.phase=='qualification' else ('native','cached'))]
-    if args.phase=='main':rows.extend(dict(dataset=d,arm='native',seed=20261203,replicate=True,status='unstarted') for d in ('deepfluoro','femur'))
-    write_new(args.output/'planned.json',rows)
-    result={};error=None
-    try:result=execute(args,rows)
-    except (Exception,KeyboardInterrupt) as exc:  # aqg: top-level boundary - preserve gate rejection and all remaining work
+    started=time.monotonic();deadline=started+BUDGET_S
+    args.output.mkdir(parents=True,exist_ok=False);rows=job_roster(args.phase)
+    write_new(args.output/'planned.json',rows);result={};error=None
+    try:result=execute(args,rows,deadline)
+    except (Exception,KeyboardInterrupt) as exc:  # aqg: top-level boundary - preserve gate rejection and remaining work
         error=type(exc).__name__+': '+str(exc);write_new(args.output/'gate-failure.json',dict(error=error))
         for row in rows:
-            if row['status']=='unstarted':row.update(status='deferred',reason='Phase gate or controller failed')
+            if row['status'] in ('unstarted','running'):row.update(status='deferred',reason='Phase gate or controller failed: '+error)
     finally:
-        write_new(args.output/'terminal.json',dict(status='complete' if not error and all(r['status']=='complete' for r in rows) else 'incomplete',attempts=rows,error=error,**result))
+        elapsed=time.monotonic()-started
+        write_new(args.output/'terminal.json',dict(status='complete' if not error and elapsed<BUDGET_S and all(r['status']=='complete' for r in rows) else 'incomplete',attempts=rows,error=error,wall_s=elapsed,budget_s=BUDGET_S,deadline_exceeded=elapsed>=BUDGET_S,**result))
     if error:raise SystemExit(error)
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--study',choices=['contrast-cache','native-reproducibility'],required=True)
     p.add_argument('--phase',choices=['qualification','integration','main'],required=True)
     for name in ('archive','prepared','output'):p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--archive-sha',required=True);p.add_argument('--snapshot',required=True)

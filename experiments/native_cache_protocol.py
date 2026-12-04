@@ -2,19 +2,22 @@
 import hashlib
 import importlib.metadata
 import json
+import os
 from pathlib import Path
 import subprocess
 import tarfile
 from experiments.learning_protocol import DEVELOPMENT_VIEWS
+from experiments.native_reproducibility import configure_runtime,study_mode
 
 
-def execution_identity(root):
+def execution_identity(root,study="contrast-cache"):
+    runtime=configure_runtime(study_mode(study))
     root=Path(root)
     names=subprocess.check_output(['git','-C',str(root),'ls-files'],text=True).splitlines()
     packages={n:importlib.metadata.version(n) for n in ('torch','diffdrr','numpy','timm')}
     if packages['diffdrr']!='0.6.1':raise ValueError('Study requires pinned DiffDRR 0.6.1')
     return dict(snapshot=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),
-        files={n:hashlib.sha256((root/n).read_bytes()).hexdigest() for n in names},packages=packages)
+        files={n:hashlib.sha256((root/n).read_bytes()).hexdigest() for n in names},packages=packages,reproducibility=runtime,study=study,environment=sorted([d.metadata.get('Name','').lower(),d.version] for d in importlib.metadata.distributions()))
 
 
 def verify_archive(root,archive,expected):
@@ -55,7 +58,7 @@ def pair_checks(native,cached,steps):
         bytewise_render_stream_equal=native['target_input_stream_sha256']==cached['target_input_stream_sha256'],
         synthetic_median_delta_mm=synthetic_delta,setup_inclusive_speedup=ratio,
         synchronized_step_speedup=native['training_s']/cached['training_s'],
-        demonstrated=paired and complete and quality and ratio>=1.02,
+        demonstrated=paired and complete and quality and cached_time<=.98*native_time,
         caveat='Observed development parity limits; no statistical or clinical equivalence claim')
 
 
