@@ -1,0 +1,295 @@
+{
+  "schema": "DFVR-BRANCH-CONTENT-1",
+  "baseline": "5c2507f77ca974d531130c1413a51a25f3e3bda4",
+  "protected_blobs": {
+    "outputs/journal_j34": [
+      "100644 blob 691a0f1ffdd4454b7aaa895f1e26dfd1d7d09196\toutputs/journal_j34/README.md",
+      "100644 blob b1f517b61ddee04917af059e8e88ae7412aa430f\toutputs/journal_j34/complete-numeric-records.tar.gz",
+      "100644 blob 504d5e2c75e34722f26472286522f9dc51b2b05d\toutputs/journal_j34/j34-session-summary.json",
+      "100644 blob 8aebeba1dc80632b24ac1cba2debd791e8504e97\toutputs/journal_j34/j34-trials.csv",
+      "100644 blob c84c33384800dae2331cd161dbf618892646f637\toutputs/journal_j34/j34-worker-resources.csv",
+      "100644 blob bba28951a2fcbfc37209a701200e25055cd2938a\toutputs/journal_j34/manifest.json",
+      "100644 blob 06f4395ed80114b44dbb91e2794312d47e06fc34\toutputs/journal_j34/measured-independent-source.tar.gz",
+      "100644 blob 5ab80821c0b6833286c6d620bda61f1c67a44f68\toutputs/journal_j34/verse-independent-protocol.json",
+      "100644 blob 013f50b31fe23e51a5f06d69f9d6f7bd7c397c7a\toutputs/journal_j34/verse-independent-results.json",
+      "100644 blob bef38ec4d77e95cdee28053021418f615cbfbe90\toutputs/journal_j34/verse-independent-selection-pinned.json",
+      "100644 blob 09221fe77bb1e0dba0f543fa8d2108aa24cdb140\toutputs/journal_j34/verse-independent-selection.json",
+      "100644 blob 64536dcd9767680e6a7b39444e54f3d771c8e38d\toutputs/journal_j34/verse-independent-validation-addendum.json"
+    ],
+    "outputs/array_submission_documents": [],
+    "src/fvr": [
+      "100644 blob 9a021d570f97b57463d90980e83987754b2890b0\tsrc/fvr/__init__.py",
+      "100644 blob 54f02af18c600953900852b5223bd8411407382c\tsrc/fvr/articulated_spine.py",
+      "100644 blob 4aa9c363c15b7e739203882db17dbacec91fef5b\tsrc/fvr/cli.py",
+      "100644 blob 95b44ca5a4106eb72099722c53936486706e6676\tsrc/fvr/cone_beam_fvr.py",
+      "100644 blob b12821d163d008efd40c0b8b911218335f7f65c1\tsrc/fvr/core_engine.py",
+      "100644 blob ff0f7efdfc0b42eb1281b7dda38217ce70c0af73\tsrc/fvr/dicom_loader.py",
+      "100644 blob ae8b8efe0bd83fdb01436a5de039d9d9a00bbb52\tsrc/fvr/diff_fvr.py",
+      "100644 blob 8a6fe1612ce7cd26104a9edc98863033ad6c7f00\tsrc/fvr/fvr_engine.py",
+      "100644 blob dc890e5b403b5026507a5f1d2b27c8429db29f76\tsrc/fvr/gradient_optimizer.py",
+      "100644 blob 11fa9475d6c1accdedf34d0e212dcf747e8a04a0\tsrc/fvr/gradients.py",
+      "100644 blob d43d2fd70a492cbc9b10cf77df333cbb8f807c87\tsrc/fvr/raycasting_drr.py",
+      "100644 blob e20d1713cc92345ec6bcbc0a05fe9d84a3c33b52\tsrc/fvr/registration_3d2d.py",
+      "100644 blob d65ef54c5796691bb13c4fa4509b3eeb27e421c8\tsrc/fvr/robust_registration.py",
+      "100644 blob 951af4af82082db0ea5fc0926c6cea208eca9f23\tsrc/fvr/rotation_2d.py",
+      "100644 blob cb17b880e70cfe20d52c9cc98ffef0fbac6f3d8f\tsrc/fvr/torch_engine.py",
+      "100644 blob 31bed6ae143210edad7548c218d81638e6ff42c8\tsrc/fvr/triton_slice.py",
+      "100644 blob d360e018b61989c34b7e3ce13de25d1bc70bdf05\tsrc/fvr/xvr_learning.py"
+    ]
+  },
+  "files": [
+    {
+      "source_revision": "a23e1edbf8d34b26eb7db94928e82212c0898142",
+      "source_path": "docs/endoscopy/data_status.md",
+      "candidate_path": "docs/endoscopy/data_status.md",
+      "disposition": "superseded with reviewed resolution",
+      "reason": "Original historical text retained verbatim after an explicit unvalidated-archive notice.",
+      "source_blob": "0720765f61e3f385b0c345e545f1ce30410e0269",
+      "candidate_sha256": "bccc014366209100a7f050ccfcbd75dc0e3e7fb9a3b90ec57e14514113cc9f26"
+    },
+    {
+      "source_revision": "a23e1edbf8d34b26eb7db94928e82212c0898142",
+      "source_path": "docs/endoscopy/phase3_decision.md",
+      "candidate_path": "docs/endoscopy/phase3_decision.md",
+      "disposition": "superseded with reviewed resolution",
+      "reason": "Original historical text retained verbatim after an explicit unvalidated-archive notice.",
+      "source_blob": "9a0157e1b79e07572e0445c07de7e257918fe37a",
+      "candidate_sha256": "491214ae932cbf346822e1e3736114f0b471ff49c6285cfa8491583c0cf6364d"
+    },
+    {
+      "source_revision": "a23e1edbf8d34b26eb7db94928e82212c0898142",
+      "source_path": "docs/endoscopy/spectral_hypothesis.md",
+      "candidate_path": "docs/endoscopy/spectral_hypothesis.md",
+      "disposition": "superseded with reviewed resolution",
+      "reason": "Original historical text retained verbatim after an explicit unvalidated-archive notice.",
+      "source_blob": "c3551c22a1e68f14f509aa86d7b4189b7547a2e7",
+      "candidate_sha256": "ab429c0b064cb29a3ab3599765d468ab582121f4bb55b8e2561dda62d855dfa4"
+    },
+    {
+      "source_revision": "a23e1edbf8d34b26eb7db94928e82212c0898142",
+      "source_path": "experiments/exp34_endoscopy_screening_pilot.py",
+      "candidate_path": "research/archive/endoscopy/exp34_endoscopy_screening_pilot.py.txt",
+      "disposition": "relocated exact retired snapshot",
+      "reason": "Content retained.",
+      "source_blob": "1ea518c40cae32f8b02427a3bd359dd0ef2d0c48",
+      "candidate_sha256": "169fd0b6d5b759d9f481fa5d445d0ee6a7d62e0cf570ff2932cf5faf79952b7a"
+    },
+    {
+      "source_revision": "a23e1edbf8d34b26eb7db94928e82212c0898142",
+      "source_path": "experiments/make_endoscopy_pilot_figure.py",
+      "candidate_path": "research/archive/endoscopy/make_endoscopy_pilot_figure.py.txt",
+      "disposition": "relocated exact retired snapshot",
+      "reason": "Content retained.",
+      "source_blob": "d90d4fa1d8030189e2d85f7622f3974cc7680090",
+      "candidate_sha256": "3bd2fdef02d35e56d3d0a19bb06b60e9dcb207ddaa32cd7a1600d189fa7eaf98"
+    },
+    {
+      "source_revision": "a23e1edbf8d34b26eb7db94928e82212c0898142",
+      "source_path": "outputs/endoscopy_pilot/exp34_pilot_cases.csv",
+      "candidate_path": "outputs/endoscopy_pilot/exp34_pilot_cases.csv",
+      "disposition": "preserved exactly",
+      "reason": "Content retained.",
+      "source_blob": "549b48c041fe60535159243c9a8650821e2b78ad",
+      "candidate_sha256": "8ff8165332f3798324bf26d5a09b9ddbc518b3b851c435c14667760dc210e124"
+    },
+    {
+      "source_revision": "a23e1edbf8d34b26eb7db94928e82212c0898142",
+      "source_path": "outputs/endoscopy_pilot/exp34_pilot_summary.json",
+      "candidate_path": "outputs/endoscopy_pilot/exp34_pilot_summary.json",
+      "disposition": "preserved exactly",
+      "reason": "Content retained.",
+      "source_blob": "a5cd1cd667b772c9e2fb7ead1802eace71b8426c",
+      "candidate_sha256": "8b181a1c83dc8ba30610326e103d12c19606f817d1b5b33c105970baeb53a067"
+    },
+    {
+      "source_revision": "a23e1edbf8d34b26eb7db94928e82212c0898142",
+      "source_path": "outputs/endoscopy_pilot/fig_endoscopy_pilot.png",
+      "candidate_path": "outputs/endoscopy_pilot/fig_endoscopy_pilot.png",
+      "disposition": "preserved exactly",
+      "reason": "Content retained.",
+      "source_blob": "32d4c89b958df58671aab218e5cdeb9821226a0c",
+      "candidate_sha256": "d3de959f6dd36f993cc07ab6a67a98f3cb78e932907d205c735fd7c6f0fd0b65"
+    },
+    {
+      "source_revision": "a23e1edbf8d34b26eb7db94928e82212c0898142",
+      "source_path": "src/fvr/endoscopy_rigid.py",
+      "candidate_path": "research/archive/endoscopy/endoscopy_rigid.py.txt",
+      "disposition": "relocated exact retired snapshot",
+      "reason": "Content retained.",
+      "source_blob": "3aaade769082c1994f0ade3f7e31459da0e33e3b",
+      "candidate_sha256": "2b7079a71f02295a8ce04d3087367e73a07490cdaa48e86f7ca13ff1654033eb"
+    },
+    {
+      "source_revision": "a23e1edbf8d34b26eb7db94928e82212c0898142",
+      "source_path": "src/fvr/endoscopy_screening.py",
+      "candidate_path": "research/archive/endoscopy/endoscopy_screening.py.txt",
+      "disposition": "relocated exact retired snapshot",
+      "reason": "Content retained.",
+      "source_blob": "e98683e39ff3636c962130bc6702f0dad561031b",
+      "candidate_sha256": "8cac75692e6841cde399b9ec048404a9401468229c7d9195fe73128e74a96467"
+    },
+    {
+      "source_revision": "a23e1edbf8d34b26eb7db94928e82212c0898142",
+      "source_path": "tests/test_endoscopy_rigid.py",
+      "candidate_path": "research/archive/endoscopy/test_endoscopy_rigid.py.txt",
+      "disposition": "relocated exact retired snapshot",
+      "reason": "Content retained.",
+      "source_blob": "76ab6af9ea06ba0f2c666ea7660497cb429bf73f",
+      "candidate_sha256": "3bfa1e2caa6a698f7bbfac146cbd3de360fe7b812c926eab8c29d72c3583b9fa"
+    },
+    {
+      "source_revision": "a23e1edbf8d34b26eb7db94928e82212c0898142",
+      "source_path": "tests/test_endoscopy_screening.py",
+      "candidate_path": "research/archive/endoscopy/test_endoscopy_screening.py.txt",
+      "disposition": "relocated exact retired snapshot",
+      "reason": "Content retained.",
+      "source_blob": "fee80b64da0d987417ec17b93c51c199520f27af",
+      "candidate_sha256": "6cfd005d299e626404a3a0eb2bfba38a63780169d83590aa50f40c7302c8bffb"
+    },
+    {
+      "source_revision": "c868f9529733bc287b2b1c62e2ebea16207810f8",
+      "source_path": "docs/embc2027/embc_vs_array_scope.md",
+      "candidate_path": "docs/embc2027/embc_vs_array_scope.md",
+      "disposition": "superseded with reviewed resolution",
+      "reason": "Later verified scientific rewrite supersedes this earlier draft correction; unchanged current file retained and raw reassessment JSON/review preserved. The separate manuscript repository is authoritative.",
+      "source_blob": "a795cc99d1e6486016d0784ed5cc11242165917b",
+      "candidate_sha256": "05a97a0ccd24053a9b398a37e58f7bc8754455479c532de2f7c484512801d819"
+    },
+    {
+      "source_revision": "c868f9529733bc287b2b1c62e2ebea16207810f8",
+      "source_path": "docs/evidence/2026-12-02-reassessment.json",
+      "candidate_path": "docs/evidence/2026-12-02-reassessment.json",
+      "disposition": "preserved exactly",
+      "reason": "Content retained.",
+      "source_blob": "cfb1a17850425122dad5644bd512ba741581fe49",
+      "candidate_sha256": "085ef967c61db857c4b4c87ece49013c2fb74968e31a615b1953199018f284a0"
+    },
+    {
+      "source_revision": "c868f9529733bc287b2b1c62e2ebea16207810f8",
+      "source_path": "docs/reviews/2026-12-02-gemini-reassessment.md",
+      "candidate_path": "docs/reviews/2026-12-02-gemini-reassessment.md",
+      "disposition": "preserved exactly",
+      "reason": "Content retained.",
+      "source_blob": "e4f20441aefddda5fbdaaa9a8c863afcfd3fd12e",
+      "candidate_sha256": "f325d6eef75450435a63a988a20d7a2f98bb175258c9c57e038e50b44078c1e5"
+    },
+    {
+      "source_revision": "c868f9529733bc287b2b1c62e2ebea16207810f8",
+      "source_path": "paper/embc2027/main.tex",
+      "candidate_path": "paper/embc2027/main.tex",
+      "disposition": "superseded with reviewed resolution",
+      "reason": "Later verified scientific rewrite supersedes this earlier draft correction; unchanged current file retained and raw reassessment JSON/review preserved. The separate manuscript repository is authoritative.",
+      "source_blob": "f6fc3a93767a012f8c9d6bb70b6dc082a37ec584",
+      "candidate_sha256": "38f247b79dcfa1f9b9b64288dd71fa3f769acde76fbf64643a0e04bb71135d86"
+    },
+    {
+      "source_revision": "c868f9529733bc287b2b1c62e2ebea16207810f8",
+      "source_path": "paper/embc2027/references.bib",
+      "candidate_path": "paper/embc2027/references.bib",
+      "disposition": "superseded with reviewed resolution",
+      "reason": "Later verified scientific rewrite supersedes this earlier draft correction; unchanged current file retained and raw reassessment JSON/review preserved. The separate manuscript repository is authoritative.",
+      "source_blob": "2a97bb57ff6dec259e5e76ec312727c7bfecf988",
+      "candidate_sha256": "ee1081ff21cd41baf100ba918a0eab574314f6468cb5cb9d7c2576075ac1504c"
+    },
+    {
+      "source_revision": "e83201da148b9439725c3cdd2e52c846b702786e",
+      "source_path": "CITATION.cff",
+      "candidate_path": "CITATION.cff",
+      "disposition": "superseded with reviewed resolution",
+      "reason": "Version1.2.0 retained; affiliation clarified as alumnus, consistent with current repository attribution.",
+      "source_blob": "75bd48d8fa3302672b878daa6f9511e1eb0ab814",
+      "candidate_sha256": "263889e3cc1de9ecaa1888f6b08d6c4d0abe120c9ef8a73a8878ba05ff4b0d7e"
+    },
+    {
+      "source_revision": "e83201da148b9439725c3cdd2e52c846b702786e",
+      "source_path": "README.md",
+      "candidate_path": "README.md",
+      "disposition": "superseded with reviewed resolution",
+      "reason": "Consolidated current README or historical-draft labeling supersedes old navigation/claims; historical results remain separately preserved.",
+      "source_blob": "89c4b318443d6116c28407ecd605a3581cb4a696",
+      "candidate_sha256": "f53a6e60b06462809b87d835bc650412757c751301ccdbd6a08e360afb0da7b0"
+    },
+    {
+      "source_revision": "e83201da148b9439725c3cdd2e52c846b702786e",
+      "source_path": "benchmarks/historical-results.md",
+      "candidate_path": "benchmarks/historical-results.md",
+      "disposition": "preserved exactly",
+      "reason": "Content retained.",
+      "source_blob": "73aec4a6e7bf3c50a8887c6a2dcbc673574b02fb",
+      "candidate_sha256": "80b996d1c596fe8d6e500bf60624bf24859af0992d231a68b9b47728624849cf"
+    },
+    {
+      "source_revision": "e83201da148b9439725c3cdd2e52c846b702786e",
+      "source_path": "docs/METHOD_NAMING.md",
+      "candidate_path": "docs/METHOD_NAMING.md",
+      "disposition": "preserved exactly",
+      "reason": "Content retained.",
+      "source_blob": "566f843410f9cfb7df088ecf9bc25c3f686d98b6",
+      "candidate_sha256": "1d4cd44e0595146842a43a681e608a9b3faf1ecbca20f74c3439985c739e6eab"
+    },
+    {
+      "source_revision": "e83201da148b9439725c3cdd2e52c846b702786e",
+      "source_path": "paper/README.md",
+      "candidate_path": "paper/README.md",
+      "disposition": "superseded with reviewed resolution",
+      "reason": "Consolidated current README or historical-draft labeling supersedes old navigation/claims; historical results remain separately preserved.",
+      "source_blob": "1f0a698427750c88ab54d90fbb783ee8511b821d",
+      "candidate_sha256": "d127d52cc1b5afe5aa85a453febbdfc592fb744917ef30ea290493a2451ca089"
+    },
+    {
+      "source_revision": "e83201da148b9439725c3cdd2e52c846b702786e",
+      "source_path": "paper/cover_letter.md",
+      "candidate_path": "paper/cover_letter.md",
+      "disposition": "preserved exactly",
+      "reason": "Content retained.",
+      "source_blob": "c20f0422d82a105edac182b8a9c36845b04880b8",
+      "candidate_sha256": "daa35189a0e77f5e2ec0ee91a7fb5272ecebb8ae832f479226f6ed58b38235bf"
+    },
+    {
+      "source_revision": "e83201da148b9439725c3cdd2e52c846b702786e",
+      "source_path": "paper/highlights_media.txt",
+      "candidate_path": "paper/highlights_media.txt",
+      "disposition": "preserved exactly",
+      "reason": "Content retained.",
+      "source_blob": "27abcf0e4b099454e22efc9a3da831ccbcbf8617",
+      "candidate_sha256": "7e5356a5c04074cdc0ff73fb20a34cc2d6e4df7d30f2196ab623a574139740ab"
+    },
+    {
+      "source_revision": "e83201da148b9439725c3cdd2e52c846b702786e",
+      "source_path": "paper/main_arxiv.tex",
+      "candidate_path": "paper/main_arxiv.tex",
+      "disposition": "preserved exactly",
+      "reason": "Content retained.",
+      "source_blob": "59f43534556bca3d7255e9bdbde3b5d936e7f20d",
+      "candidate_sha256": "79ce871ae79e995bce3fcb38c4c3ca64ba8b0ea220f563257dcf34ab248ec4ec"
+    },
+    {
+      "source_revision": "e83201da148b9439725c3cdd2e52c846b702786e",
+      "source_path": "paper/main_ieee_tmi.tex",
+      "candidate_path": "paper/main_ieee_tmi.tex",
+      "disposition": "preserved exactly",
+      "reason": "Content retained.",
+      "source_blob": "657ed7470c1db01c62c0c9e64aa474c45b07abfb",
+      "candidate_sha256": "6482f592e36e5ade25e76f6044581af5f701423b9d9b1597a71466dff3d78327"
+    },
+    {
+      "source_revision": "e83201da148b9439725c3cdd2e52c846b702786e",
+      "source_path": "paper/main_media_elsarticle.tex",
+      "candidate_path": "paper/main_media_elsarticle.tex",
+      "disposition": "preserved exactly",
+      "reason": "Content retained.",
+      "source_blob": "47100e25b5bcd33f072fbaadfbf4f82952108ce4",
+      "candidate_sha256": "89310a4ffd2f7d5ec77248bc6c2956e3ba38b721034e83138b0968264e5d0bf5"
+    },
+    {
+      "source_revision": "e83201da148b9439725c3cdd2e52c846b702786e",
+      "source_path": "paper/main_miccai_llncs.tex",
+      "candidate_path": "paper/main_miccai_llncs.tex",
+      "disposition": "preserved exactly",
+      "reason": "Content retained.",
+      "source_blob": "3f2c9eff953417ce6a1a0662a39c0c6f77dcfa63",
+      "candidate_sha256": "ba3a22c3d9ec77626b95e00a9f9a77e2adcff0b6e354134458041a458db35f9b"
+    }
+  ],
+  "review_redaction": "Only author contact metadata was redacted externally; actual pyproject authors retained."
+}

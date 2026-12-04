@@ -1,0 +1,43 @@
+{
+  "schema": "DFVR-RETIRED-RESEARCH-1",
+  "source_revision": "a23e1edbf8d34b26eb7db94928e82212c0898142",
+  "status": "retired-unvalidated",
+  "snapshots": [
+    {
+      "original_path": "src/fvr/endoscopy_rigid.py",
+      "archive_path": "research/archive/endoscopy/endoscopy_rigid.py.txt",
+      "origin_git_blob": "3aaade769082c1994f0ade3f7e31459da0e33e3b",
+      "origin_sha256": "6cffa2c696285828e5677e6206c000c5df94dafaf86fa43ef6f8e03e04c5d8a5"
+    },
+    {
+      "original_path": "src/fvr/endoscopy_screening.py",
+      "archive_path": "research/archive/endoscopy/endoscopy_screening.py.txt",
+      "origin_git_blob": "e98683e39ff3636c962130bc6702f0dad561031b",
+      "origin_sha256": "e0a93d8032142204ce099f6da71f2589f28fdcde01b1741c346825bee39394cb"
+    },
+    {
+      "original_path": "experiments/exp34_endoscopy_screening_pilot.py",
+      "archive_path": "research/archive/endoscopy/exp34_endoscopy_screening_pilot.py.txt",
+      "origin_git_blob": "1ea518c40cae32f8b02427a3bd359dd0ef2d0c48",
+      "origin_sha256": "73cb624544e186b91f7e8ae454c84f8af3baa450f07a316ebc58221727e3b97f"
+    },
+    {
+      "original_path": "experiments/make_endoscopy_pilot_figure.py",
+      "archive_path": "research/archive/endoscopy/make_endoscopy_pilot_figure.py.txt",
+      "origin_git_blob": "d90d4fa1d8030189e2d85f7622f3974cc7680090",
+      "origin_sha256": "48c2eddc4790f10c508deb0afec84797df6dca08272370d8e0a074b68a1079b5"
+    },
+    {
+      "original_path": "tests/test_endoscopy_rigid.py",
+      "archive_path": "research/archive/endoscopy/test_endoscopy_rigid.py.txt",
+      "origin_git_blob": "76ab6af9ea06ba0f2c666ea7660497cb429bf73f",
+      "origin_sha256": "108a0f1a86f9dbd89a9bc500dd772f802def7c80ab2ff64a01f35fea2efe74e0"
+    },
+    {
+      "original_path": "tests/test_endoscopy_screening.py",
+      "archive_path": "research/archive/endoscopy/test_endoscopy_screening.py.txt",
+      "origin_git_blob": "fee80b64da0d987417ec17b93c51c199520f27af",
+      "origin_sha256": "499849574fb6c457909fb4892eec8a276fe6f143049712d5533d44bd31c19d11"
+    }
+  ]
+}
