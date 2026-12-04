@@ -24,11 +24,11 @@ WORKER_CAP_S=1800
 
 
 def job_roster(phase):
-    if phase not in ('qualification','integration','main'):raise ValueError('Unknown phase')
+    if phase not in ('qualification','integration','main','bounded-main'):raise ValueError('Unknown phase')
     seeds=(20261203,20261204) if phase=='main' else (20261203,)
     rows=[dict(dataset=d,arm=a,seed=s,steps=0 if phase=='qualification' else 8 if phase=='integration' else 500,replicate=False,status='unstarted')
         for s in seeds for d in DATASETS for a in (('native',) if phase=='qualification' else ('native','cached') if s==20261203 else ('cached','native'))]
-    if phase=='main':rows.extend(dict(dataset=d,arm='native',seed=20261203,steps=500,replicate=True,status='unstarted') for d in DATASETS)
+    if phase in ('main','bounded-main'):rows.extend(dict(dataset=d,arm='native',seed=20261203,steps=500,replicate=True,status='unstarted') for d in DATASETS)
     return rows
 
 
@@ -36,11 +36,12 @@ def job_name(row):
     return row['dataset'] if row['steps']==0 else f"{row['dataset']}-{row['arm']}-{row['seed']}"+('-repeat' if row['replicate'] else '')
 
 
-def cost_decision(per_job,remaining):
+def cost_decision(per_job,remaining,phase="main"):
     values=list(per_job.values())
     if len(values)!=4 or not all(isinstance(v,(int,float)) and 0<v<=WORKER_CAP_S for v in values):
         return dict(approved=False,estimated_total_s=None,reason='Every extrapolated job must fit the worker cap')
-    total=sum((3 if arm=='native' else 2)*v for (dataset,arm),v in per_job.items())
+    if phase not in ('main','bounded-main'):raise ValueError('Unknown cost roster')
+    total=sum(((3 if arm=='native' else 2) if phase=='main' else (2 if arm=='native' else 1))*v for (dataset,arm),v in per_job.items())
     return dict(approved=total+FINALIZATION_RESERVE_S<=remaining,estimated_total_s=total,
         budget_s=BUDGET_S,finalization_reserve_s=FINALIZATION_RESERVE_S,worker_cap_s=WORKER_CAP_S)
 
@@ -75,12 +76,15 @@ def prior_phase(root,phase,identity,gpu,protocol_hash,prepared_sha,inputs):
 
 
 def phase_verdict(phase,pairs,repeats,controlled,attempts_complete=True):
-    if phase!='main':return dict(observed_native_repeatability=None,observed_native_cache_parity=None,improvement_demonstrated=None)
+    if phase not in ('main','bounded-main'):return dict(observed_native_repeatability=None,observed_native_cache_parity=None,improvement_demonstrated=None)
+    expected=4 if phase=='main' else 2
     stable=len(repeats)==2 and all(r.get('paired') and r.get('complete') and r.get('quality_within_declared_limits') for r in repeats)
     exact_repeats=attempts_complete and len(repeats)==2 and all(r.get('reproducibility',{}).get('matched',False) for r in repeats)
-    exact_pairs=attempts_complete and len(pairs)==4 and all(r.get('reproducibility',{}).get('matched',False) for r in pairs)
-    demonstrated=attempts_complete and len(pairs)==4 and all(p.get('demonstrated',False) for p in pairs) and stable and (not controlled or (exact_repeats and exact_pairs))
-    return dict(observed_native_repeatability=exact_repeats,observed_native_cache_parity=exact_pairs,improvement_demonstrated=demonstrated)
+    exact_pairs=attempts_complete and len(pairs)==expected and all(r.get('reproducibility',{}).get('matched',False) for r in pairs)
+    demonstrated=attempts_complete and len(pairs)==expected and all(p.get('demonstrated',False) for p in pairs) and stable and (not controlled or (exact_repeats and exact_pairs))
+    result=dict(observed_native_repeatability=exact_repeats,observed_native_cache_parity=exact_pairs,improvement_demonstrated=demonstrated if phase=='main' else None)
+    if phase=='bounded-main':result['bounded_improvement_observed']=demonstrated
+    return result
 
 
 def execute(args,rows,deadline):
@@ -90,7 +94,7 @@ def execute(args,rows,deadline):
     if revision!=args.snapshot or subprocess.check_output(['git','status','--porcelain']).strip():raise ValueError('Execution source differs from clean declared snapshot')
     verify_archive(root,args.archive,args.archive_sha)
     identity=execution_identity(root,args.study)
-    study_plan=root/('docs/plans/2026-12-04-native-reproducibility-memory.md' if args.study=='native-reproducibility' else 'docs/plans/2026-12-03-native-contrast-cache.md')
+    study_plan=root/('docs/plans/2026-12-04-native-reproducibility-bounded.md' if args.study=='native-reproducibility' else 'docs/plans/2026-12-03-native-contrast-cache.md')
     protocol_hash=hashlib.sha256(study_plan.read_bytes()).hexdigest()
     prepared_sha=hashlib.sha256(args.prepared.read_bytes()).hexdigest()
     memory=NvmlMemory();gpu=memory.identity;memory.close()
@@ -113,7 +117,7 @@ def execute(args,rows,deadline):
             if not q['passed'] or q['preprocessing_speedup']<=1.2 or q['break_even_updates'] is None or q['break_even_updates']>=500:raise ValueError('Qualification, speed or break-even gate failed')
             if args.study=='native-reproducibility' and not controlled_qualification(q):raise ValueError('Controlled-mode exact qualification failed')
             qualified[dataset]=args.qualification_root/dataset/'qualification.json'
-    if args.phase=='main':
+    if args.phase in ('main','bounded-main'):
         if args.integration_root is None:raise ValueError('Missing integration root')
         records=prior_phase(args.integration_root,'integration',identity,gpu,protocol_hash,prepared_sha,inputs)
         for dataset in DATASETS:
@@ -124,7 +128,7 @@ def execute(args,rows,deadline):
             check=pair_checks(*pair,8)
             if not check['paired'] or not check['complete']:raise ValueError('Integration pairing/counts failed')
             if args.study=='native-reproducibility' and not compare_reproducibility(*pair)['matched']:raise ValueError('Controlled integration lost exact model/input/evaluation agreement')
-        decision=cost_decision(per_job,deadline-time.monotonic());decision['identity']=identity
+        decision=cost_decision(per_job,deadline-time.monotonic(),args.phase);decision['identity']=identity
         write_new(args.output/'continuation.json',decision)
         if not decision['approved']:raise ValueError('Main training deferred by measured-cost gate')
     check_deadline(deadline)
@@ -169,10 +173,10 @@ def execute(args,rows,deadline):
         result=pair_checks(*values,left['steps']);result['reproducibility']=compare_reproducibility(*values)
         result['parameter_disagreement']=compare_checkpoints(*(f/'checkpoint.pt' for f in folders));check_deadline(deadline)
         return result
-    if args.phase in ('integration','main'):
+    if args.phase in ('integration','main','bounded-main'):
         lookup={(r['dataset'],r['arm'],r['seed'],r['replicate']):r for r in rows}
-        roster=[(d,s,False) for s in ((20261203,) if args.phase=='integration' else (20261203,20261204)) for d in DATASETS]
-        if args.phase=='main':roster.extend((d,20261203,True) for d in DATASETS)
+        roster=[(d,s,False) for s in ((20261203,) if args.phase in ('integration','bounded-main') else (20261203,20261204)) for d in DATASETS]
+        if args.phase in ('main','bounded-main'):roster.extend((d,20261203,True) for d in DATASETS)
         for dataset,seed,repeat in roster:
             try:
                 left=lookup[(dataset,'native',seed,False)];right=lookup[(dataset,'native' if repeat else 'cached',seed,repeat)]
@@ -204,7 +208,7 @@ def main(args):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--study',choices=['contrast-cache','native-reproducibility'],required=True)
-    p.add_argument('--phase',choices=['qualification','integration','main'],required=True)
+    p.add_argument('--phase',choices=['qualification','integration','main','bounded-main'],required=True)
     for name in ('archive','prepared','output'):p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--archive-sha',required=True);p.add_argument('--snapshot',required=True)
     p.add_argument('--qualification-root',type=Path);p.add_argument('--integration-root',type=Path)

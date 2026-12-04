@@ -17,6 +17,18 @@ class ControllerTests(unittest.TestCase):
   self.assertEqual([r['replicate'] for r in rows],[False]*8+[True]*2)
   self.assertEqual(len({c.job_name(r) for r in rows}),10)
 
+ def test_bounded_roster_keeps_first_seed_pairs_and_both_native_repeats(self):
+  rows=c.job_roster('bounded-main');self.assertEqual(len(rows),6)
+  self.assertTrue(all(r['seed']==20261203 and r['steps']==500 for r in rows))
+  self.assertEqual([r['arm'] for r in rows],['native','cached','native','cached','native','native'])
+  self.assertEqual([r['replicate'] for r in rows],[False]*4+[True]*2)
+  values={(d,a):1000. for d in c.DATASETS for a in ('native','cached')}
+  self.assertFalse(c.cost_decision(values,7200)['approved'])
+  self.assertTrue(c.cost_decision(values,7200,'bounded-main')['approved'])
+  good=dict(paired=True,complete=True,quality_within_declared_limits=True,demonstrated=True,reproducibility={'matched':True})
+  verdict=c.phase_verdict('bounded-main',[good]*2,[good]*2,True)
+  self.assertTrue(verdict['observed_native_repeatability']);self.assertTrue(verdict['bounded_improvement_observed']);self.assertIsNone(verdict['improvement_demonstrated'])
+
  def test_cost_requires_each_job_cap_and_finalization_reserve(self):
   values={(d,a):100. for d in c.DATASETS for a in ('native','cached')}
   self.assertTrue(c.cost_decision(values,1180)['approved']);self.assertFalse(c.cost_decision(values,1179)['approved'])
