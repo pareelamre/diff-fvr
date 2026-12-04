@@ -37,15 +37,27 @@ class LocalizationTests(unittest.TestCase):
         with self.assertRaises(ValueError):measure(lambda x:x.sum(),'unknown',device='cpu')
 
     def test_archived_assessments_remain_identical(self):
-        import json,zipfile
+        import json,zipfile,math
         from pathlib import Path
+        def compare(actual,expected):
+            if isinstance(expected,float):
+                # Python versions can round aggregate diagnostics differently.
+                # Verdicts, selected steps, flags and structure remain exact.
+                self.assertTrue(math.isclose(actual,expected,rel_tol=2e-14,abs_tol=1e-14),(actual,expected))
+            elif isinstance(expected,dict):
+                self.assertEqual(actual.keys(),expected.keys())
+                for key in expected:compare(actual[key],expected[key])
+            elif isinstance(expected,list):
+                self.assertEqual(len(actual),len(expected))
+                for a,b in zip(actual,expected):compare(a,b)
+            else:self.assertEqual(actual,expected)
         root=Path(__file__).resolve().parents[1]
         for folder in ('fourier-resolution-20261204','native-precision-20261204'):
             with zipfile.ZipFile(root/'outputs'/folder/'final-evidence.zip') as z:
                 for ds in ('deepfluoro','femur'):
                     for r in json.loads(z.read('study/'+ds+'/result.json'))['rows']:
                         old=r['assessment'] if 'assessment' in r else r['derivative_check']
-                        self.assertEqual(assess(r['derivatives']),old)
+                        compare(assess(r['derivatives']),old)
 
     def test_raw_roster_dtype_kind_target_and_calibration_validation(self):
         from experiments.native_localization import validate_calibration
