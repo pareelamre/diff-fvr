@@ -1,0 +1,80 @@
+{
+  "analysis": "post hoc annotation-quality sensitivity; accuracy only, no timing recomputation",
+  "original_source_sha256": "dca7755925595c87e85b20c0c4d3df829ba318423dbd288de095610683b59b25",
+  "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+  "upstream_source": "experiments/evaluate.py:18-25",
+  "issue": "https://github.com/rg2/DeepFluoroLabeling-IPCAI2020/issues/8",
+  "excluded_case": {
+    "subject": "subject01",
+    "pair": "003+017",
+    "reason": "contains view003 excluded by native XVR as questionable GT; not proof all its pose annotations are wrong"
+  },
+  "results": [
+    {
+      "method": "DiffDRR-C64-FP32",
+      "original_trials": 24,
+      "original_below_2mm": 23,
+      "retained_trials": 20,
+      "retained_specimens": 5,
+      "retained_below_2mm": 20,
+      "median_mtre_mm": 0.8596434593200684,
+      "mean_mtre_mm": 0.8368818521499634
+    },
+    {
+      "method": "DiffDRR-SS-FP32",
+      "original_trials": 24,
+      "original_below_2mm": 8,
+      "retained_trials": 20,
+      "retained_specimens": 5,
+      "retained_below_2mm": 7,
+      "median_mtre_mm": 5.052587270736694,
+      "mean_mtre_mm": 9.581106147170066
+    },
+    {
+      "method": "PoU-FVR+DiffDRR-K4-FP32",
+      "original_trials": 24,
+      "original_below_2mm": 24,
+      "retained_trials": 20,
+      "retained_specimens": 5,
+      "retained_below_2mm": 20,
+      "median_mtre_mm": 0.8374121785163879,
+      "mean_mtre_mm": 0.8424275934696197
+    },
+    {
+      "method": "PoU-FVR+nanodrr-K4-FP32",
+      "original_trials": 24,
+      "original_below_2mm": 24,
+      "retained_trials": 20,
+      "retained_specimens": 5,
+      "retained_below_2mm": 20,
+      "median_mtre_mm": 0.9590846002101898,
+      "mean_mtre_mm": 0.9120698750019074
+    },
+    {
+      "method": "PoU-FVR-G4x4x4-R64",
+      "original_trials": 24,
+      "original_below_2mm": 20,
+      "retained_trials": 20,
+      "retained_specimens": 5,
+      "retained_below_2mm": 17,
+      "median_mtre_mm": 1.0447929501533508,
+      "mean_mtre_mm": 1.3781211376190186
+    },
+    {
+      "method": "nanodrr-C64-FP32",
+      "original_trials": 24,
+      "original_below_2mm": 22,
+      "retained_trials": 20,
+      "retained_specimens": 5,
+      "retained_below_2mm": 19,
+      "median_mtre_mm": 0.9920161664485931,
+      "mean_mtre_mm": 1.1350178986787796
+    }
+  ],
+  "limitations": [
+    "all retained specimens are exposed development data",
+    "four starts are nested per specimen",
+    "post hoc exclusion, not new independent validation",
+    "frozen submitted measurements remain unchanged"
+  ]
+}

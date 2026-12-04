@@ -1,0 +1,51 @@
+{
+  "protocol": "DFVR-REMAINING-VALIDATION-1",
+  "seed": 20261202,
+  "initializations_canonical_sha256": "6e4aa6c9df5e76527d7a9e3a571fee300ef8e70ddbe1b6190be9f0cc2d474f69",
+  "source_native500_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+  "role": "subject01 adapter development in DeepFluoro and Femur",
+  "fd_steps_rotation_rad_translation_mm": [
+    [
+      0.00025,
+      0.025
+    ],
+    [
+      0.0005,
+      0.05
+    ],
+    [
+      0.001,
+      0.1
+    ],
+    [
+      0.002,
+      0.2
+    ],
+    [
+      0.004,
+      0.4
+    ]
+  ],
+  "fd_renderers": [
+    "spatial500",
+    "pou-2-triton",
+    "pou-2-torch",
+    "pou-4-triton",
+    "pou-4-torch"
+  ],
+  "target": "500-sample spatial rendering at first original sampled base pose, held constant across perturbation ranges",
+  "registration_attempts": 32,
+  "pilot_attempts": 4,
+  "initializers": [
+    "native_ncc_geo",
+    "native_full_mask"
+  ],
+  "modes": [
+    "native",
+    "fixed-pyramid"
+  ],
+  "fixed_control": "repeat native finest scale at all three stages; identical remaining recipe",
+  "inference_cost": "reused saved predictions, excluded explicitly",
+  "original_qualification_unchanged": true,
+  "continuation_policy": "Require matching complete four-attempt pilot and hashed continuation record; prioritize both NCC/geodesic models complete four-view rosters, then masks if predicted remaining runtime fits 10800 seconds."
+}

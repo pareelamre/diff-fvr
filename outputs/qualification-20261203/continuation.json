@@ -1,0 +1,50 @@
+{
+  "schema": "DFVR-CONTINUATION-1",
+  "identity": {
+    "source_commit": "3294ad5ae4231d9a829cf23368d3cc6cbd179036",
+    "source_archive_sha256": "c3eb2ae6b89648d6c66eaf00dde466d474ab0bc3148a1002ebaef809f4cf3662",
+    "freeze_canonical_sha256": "9733b9e48785591b7c9e2ab16566f141913b2d1ccdd1dc871be7a3ac59d09b13"
+  },
+  "pilot_terminal_sha256": "0c31683be1dda39d3af5dcc7f09d0fef52099200929aa5d758c6df520461618d",
+  "approved_attempts": [
+    "deepfluoro-native_ncc_geo-001-fixed-pyramid",
+    "deepfluoro-native_ncc_geo-001-native",
+    "deepfluoro-native_ncc_geo-002-fixed-pyramid",
+    "deepfluoro-native_ncc_geo-002-native",
+    "deepfluoro-native_ncc_geo-004-fixed-pyramid",
+    "deepfluoro-native_ncc_geo-004-native",
+    "femur-native_ncc_geo-08-fixed-pyramid",
+    "femur-native_ncc_geo-08-native",
+    "femur-native_ncc_geo-09-fixed-pyramid",
+    "femur-native_ncc_geo-09-native",
+    "femur-native_ncc_geo-11-fixed-pyramid",
+    "femur-native_ncc_geo-11-native",
+    "deepfluoro-native_full_mask-000-fixed-pyramid",
+    "deepfluoro-native_full_mask-000-native",
+    "deepfluoro-native_full_mask-001-fixed-pyramid",
+    "deepfluoro-native_full_mask-001-native",
+    "deepfluoro-native_full_mask-002-fixed-pyramid",
+    "deepfluoro-native_full_mask-002-native",
+    "deepfluoro-native_full_mask-004-fixed-pyramid",
+    "deepfluoro-native_full_mask-004-native",
+    "femur-native_full_mask-04-fixed-pyramid",
+    "femur-native_full_mask-04-native",
+    "femur-native_full_mask-08-fixed-pyramid",
+    "femur-native_full_mask-08-native",
+    "femur-native_full_mask-09-fixed-pyramid",
+    "femur-native_full_mask-09-native",
+    "femur-native_full_mask-11-fixed-pyramid",
+    "femur-native_full_mask-11-native"
+  ],
+  "deferred": {},
+  "budget_s": 10800,
+  "pilot_wall_s": 208.25086973700002,
+  "estimated_remaining_budget_s": 8769.561499056745,
+  "estimated_costs": {
+    "('deepfluoro', 'native')": 37.32694127499997,
+    "('deepfluoro', 'fixed-pyramid')": 39.60261875250012,
+    "('femur', 'native')": 86.64220657749993,
+    "('femur', 'fixed-pyramid')": 96.74075213875
+  },
+  "rule": "NCC/geodesic remaining views first, then mask models; measured wall x1.25; no accuracy selection"
+}

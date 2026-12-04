@@ -1,0 +1,1 @@
+{"reason": "Source archive omitted gitignore; only interpreter caches were untracked", "exclude_before_sha256": "6671fe83b7a07c8932ee89164d1f2793b2318058eb8b98dc5c06ee0a5a3b0ec1", "added_patterns": ["__pycache__/", "*.pyc"], "source_commit_unchanged": "3294ad5ae4231d9a829cf23368d3cc6cbd179036"}

@@ -1,0 +1,584 @@
+{
+  "schema": "DFVR-DERIVATIVE-CONTROLS-1",
+  "complete": true,
+  "planned_probes": 90,
+  "completed_probes": 90,
+  "finite_difference_records": 450,
+  "independent_subjects": 2,
+  "roles": "DeepFluoro01 and Femur01 development only; same base pose at every perturbation range",
+  "archive": {
+    "path": "outputs/qualification-20261203/qualified-gpu-validationfdrepair-derivatives.zip",
+    "bytes": 587302,
+    "sha256": "e0419d9faa7d4c320a837f55f80cc008217ae8bb4d87e34e84ea150e23e6d2eb"
+  },
+  "source_origin_commit": "0fe0d0e4bb965445724daf0127aff4c315aa1b59",
+  "controller": {
+    "phase": "derivatives",
+    "source_commit": "c27a9575f942ba48bd3d2a21cd2b79fa53ffc1b9",
+    "source_archive_sha256": "c13efea95e3c22877434ce38c982c5cfb2286143b40affdc72bd28a3e4634a6d",
+    "freeze_canonical_sha256": "9733b9e48785591b7c9e2ab16566f141913b2d1ccdd1dc871be7a3ac59d09b13",
+    "freeze": {
+      "protocol": "DFVR-REMAINING-VALIDATION-1",
+      "seed": 20261202,
+      "initializations_canonical_sha256": "6e4aa6c9df5e76527d7a9e3a571fee300ef8e70ddbe1b6190be9f0cc2d474f69",
+      "source_native500_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "role": "subject01 adapter development in DeepFluoro and Femur",
+      "fd_steps_rotation_rad_translation_mm": [
+        [
+          0.00025,
+          0.025
+        ],
+        [
+          0.0005,
+          0.05
+        ],
+        [
+          0.001,
+          0.1
+        ],
+        [
+          0.002,
+          0.2
+        ],
+        [
+          0.004,
+          0.4
+        ]
+      ],
+      "fd_renderers": [
+        "spatial500",
+        "pou-2-triton",
+        "pou-2-torch",
+        "pou-4-triton",
+        "pou-4-torch"
+      ],
+      "target": "500-sample spatial rendering at first original sampled base pose, held constant across perturbation ranges",
+      "registration_attempts": 32,
+      "pilot_attempts": 4,
+      "initializers": [
+        "native_ncc_geo",
+        "native_full_mask"
+      ],
+      "modes": [
+        "native",
+        "fixed-pyramid"
+      ],
+      "fixed_control": "repeat native finest scale at all three stages; identical remaining recipe",
+      "inference_cost": "reused saved predictions, excluded explicitly",
+      "original_qualification_unchanged": true,
+      "continuation_policy": "Require matching complete four-attempt pilot and hashed continuation record; prioritize both NCC/geodesic models complete four-view rosters, then masks if predicted remaining runtime fits 10800 seconds."
+    },
+    "prepared_sha256": "1a291c419fa7f95514cd4b6ed5f6a8b939af3fd77981fa4545e6f42daaf74836",
+    "planned_attempts": [
+      "derivatives-deepfluoro",
+      "derivatives-femur"
+    ],
+    "approved_attempts": [
+      "derivatives-deepfluoro",
+      "derivatives-femur"
+    ],
+    "started_unix": 1796303985.1228483
+  },
+  "worker_wall_s": 224.32387036,
+  "summaries": [
+    {
+      "dataset": "deepfluoro",
+      "renderer": "pou-2-torch",
+      "n": 9,
+      "median_rotation_cosine": 0.9666333339865322,
+      "median_translation_cosine": 0.5013668787061808,
+      "fd": [
+        {
+          "eps_rotation_rad": 0.00025,
+          "eps_translation_mm": 0.025,
+          "passed": 7,
+          "median_cosine": 0.9999447349687263,
+          "median_max_relative_error": 0.09270550271739131,
+          "median_adjacent_fd_change": null
+        },
+        {
+          "eps_rotation_rad": 0.0005,
+          "eps_translation_mm": 0.05,
+          "passed": 5,
+          "median_cosine": 0.9996941580002248,
+          "median_max_relative_error": 0.231083984375,
+          "median_adjacent_fd_change": 0.034328283150237796
+        },
+        {
+          "eps_rotation_rad": 0.001,
+          "eps_translation_mm": 0.1,
+          "passed": 2,
+          "median_cosine": 0.9977142831522463,
+          "median_max_relative_error": 0.34651367419738405,
+          "median_adjacent_fd_change": 0.101661409576228
+        },
+        {
+          "eps_rotation_rad": 0.002,
+          "eps_translation_mm": 0.2,
+          "passed": 1,
+          "median_cosine": 0.9941367427726834,
+          "median_max_relative_error": 0.6641147331997814,
+          "median_adjacent_fd_change": 0.09811736889276874
+        },
+        {
+          "eps_rotation_rad": 0.004,
+          "eps_translation_mm": 0.4,
+          "passed": 1,
+          "median_cosine": 0.9933665613706791,
+          "median_max_relative_error": 1.5686878064727034,
+          "median_adjacent_fd_change": 0.062114852042471455
+        }
+      ]
+    },
+    {
+      "dataset": "deepfluoro",
+      "renderer": "pou-2-triton",
+      "n": 9,
+      "median_rotation_cosine": 0.9666346226588572,
+      "median_translation_cosine": 0.5013774776832178,
+      "fd": [
+        {
+          "eps_rotation_rad": 0.00025,
+          "eps_translation_mm": 0.025,
+          "passed": 7,
+          "median_cosine": 0.9999380155254918,
+          "median_max_relative_error": 0.09704667348710318,
+          "median_adjacent_fd_change": null
+        },
+        {
+          "eps_rotation_rad": 0.0005,
+          "eps_translation_mm": 0.05,
+          "passed": 5,
+          "median_cosine": 0.9996953486055714,
+          "median_max_relative_error": 0.23266318924650697,
+          "median_adjacent_fd_change": 0.034464500073489196
+        },
+        {
+          "eps_rotation_rad": 0.001,
+          "eps_translation_mm": 0.1,
+          "passed": 2,
+          "median_cosine": 0.9977241033226755,
+          "median_max_relative_error": 0.3481166666666667,
+          "median_adjacent_fd_change": 0.10153198960427867
+        },
+        {
+          "eps_rotation_rad": 0.002,
+          "eps_translation_mm": 0.2,
+          "passed": 1,
+          "median_cosine": 0.9941367296286405,
+          "median_max_relative_error": 0.6633108218804041,
+          "median_adjacent_fd_change": 0.09831226246236156
+        },
+        {
+          "eps_rotation_rad": 0.004,
+          "eps_translation_mm": 0.4,
+          "passed": 1,
+          "median_cosine": 0.9933663714094384,
+          "median_max_relative_error": 1.5688783518639633,
+          "median_adjacent_fd_change": 0.06215516011283137
+        }
+      ]
+    },
+    {
+      "dataset": "deepfluoro",
+      "renderer": "pou-4-torch",
+      "n": 9,
+      "median_rotation_cosine": 0.6342633829228829,
+      "median_translation_cosine": 0.7305314865365244,
+      "fd": [
+        {
+          "eps_rotation_rad": 0.00025,
+          "eps_translation_mm": 0.025,
+          "passed": 3,
+          "median_cosine": 0.9959952753643656,
+          "median_max_relative_error": 0.45500104821802934,
+          "median_adjacent_fd_change": null
+        },
+        {
+          "eps_rotation_rad": 0.0005,
+          "eps_translation_mm": 0.05,
+          "passed": 1,
+          "median_cosine": 0.9955789445705037,
+          "median_max_relative_error": 0.5451224846894138,
+          "median_adjacent_fd_change": 0.033085526983528596
+        },
+        {
+          "eps_rotation_rad": 0.001,
+          "eps_translation_mm": 0.1,
+          "passed": 2,
+          "median_cosine": 0.9961647816142893,
+          "median_max_relative_error": 0.5363967213114754,
+          "median_adjacent_fd_change": 0.05636618184054455
+        },
+        {
+          "eps_rotation_rad": 0.002,
+          "eps_translation_mm": 0.2,
+          "passed": 2,
+          "median_cosine": 0.9938551436830295,
+          "median_max_relative_error": 0.7127019465126373,
+          "median_adjacent_fd_change": 0.14138421987810895
+        },
+        {
+          "eps_rotation_rad": 0.004,
+          "eps_translation_mm": 0.4,
+          "passed": 1,
+          "median_cosine": 0.9657139420297293,
+          "median_max_relative_error": 0.5497346010748243,
+          "median_adjacent_fd_change": 0.14029397532015236
+        }
+      ]
+    },
+    {
+      "dataset": "deepfluoro",
+      "renderer": "pou-4-triton",
+      "n": 9,
+      "median_rotation_cosine": 0.6342469026754503,
+      "median_translation_cosine": 0.7305366302074613,
+      "fd": [
+        {
+          "eps_rotation_rad": 0.00025,
+          "eps_translation_mm": 0.025,
+          "passed": 3,
+          "median_cosine": 0.9960781993246721,
+          "median_max_relative_error": 0.4617396480331263,
+          "median_adjacent_fd_change": null
+        },
+        {
+          "eps_rotation_rad": 0.0005,
+          "eps_translation_mm": 0.05,
+          "passed": 1,
+          "median_cosine": 0.995572313199842,
+          "median_max_relative_error": 0.5446974605954465,
+          "median_adjacent_fd_change": 0.03243153109602835
+        },
+        {
+          "eps_rotation_rad": 0.001,
+          "eps_translation_mm": 0.1,
+          "passed": 2,
+          "median_cosine": 0.9961840575742373,
+          "median_max_relative_error": 0.5351482391482392,
+          "median_adjacent_fd_change": 0.05585416344518929
+        },
+        {
+          "eps_rotation_rad": 0.002,
+          "eps_translation_mm": 0.2,
+          "passed": 2,
+          "median_cosine": 0.9938163729232983,
+          "median_max_relative_error": 0.7127654914529915,
+          "median_adjacent_fd_change": 0.14144959181489122
+        },
+        {
+          "eps_rotation_rad": 0.004,
+          "eps_translation_mm": 0.4,
+          "passed": 1,
+          "median_cosine": 0.9657188147857535,
+          "median_max_relative_error": 0.549424261210994,
+          "median_adjacent_fd_change": 0.13997169654871747
+        }
+      ]
+    },
+    {
+      "dataset": "deepfluoro",
+      "renderer": "spatial500",
+      "n": 9,
+      "median_rotation_cosine": 0.9999999999884224,
+      "median_translation_cosine": 0.9999999310893576,
+      "fd": [
+        {
+          "eps_rotation_rad": 0.00025,
+          "eps_translation_mm": 0.025,
+          "passed": 3,
+          "median_cosine": 0.9996143358587966,
+          "median_max_relative_error": 0.36670629771332763,
+          "median_adjacent_fd_change": null
+        },
+        {
+          "eps_rotation_rad": 0.0005,
+          "eps_translation_mm": 0.05,
+          "passed": 2,
+          "median_cosine": 0.9989539116570778,
+          "median_max_relative_error": 0.6509033139111435,
+          "median_adjacent_fd_change": 0.02838568475078938
+        },
+        {
+          "eps_rotation_rad": 0.001,
+          "eps_translation_mm": 0.1,
+          "passed": 1,
+          "median_cosine": 0.9975137214351458,
+          "median_max_relative_error": 0.7913317370483239,
+          "median_adjacent_fd_change": 0.061618418875498654
+        },
+        {
+          "eps_rotation_rad": 0.002,
+          "eps_translation_mm": 0.2,
+          "passed": 1,
+          "median_cosine": 0.9957058624494826,
+          "median_max_relative_error": 0.8431184845757304,
+          "median_adjacent_fd_change": 0.0594064719211738
+        },
+        {
+          "eps_rotation_rad": 0.004,
+          "eps_translation_mm": 0.4,
+          "passed": 0,
+          "median_cosine": 0.9876708666979646,
+          "median_max_relative_error": 0.8680049671158534,
+          "median_adjacent_fd_change": 0.13666139678626552
+        }
+      ]
+    },
+    {
+      "dataset": "femur",
+      "renderer": "pou-2-torch",
+      "n": 9,
+      "median_rotation_cosine": -0.24741893677897805,
+      "median_translation_cosine": 0.08610800156224353,
+      "fd": [
+        {
+          "eps_rotation_rad": 0.00025,
+          "eps_translation_mm": 0.025,
+          "passed": 5,
+          "median_cosine": 0.9990302932482774,
+          "median_max_relative_error": 0.18227389705882352,
+          "median_adjacent_fd_change": null
+        },
+        {
+          "eps_rotation_rad": 0.0005,
+          "eps_translation_mm": 0.05,
+          "passed": 4,
+          "median_cosine": 0.9975406989947451,
+          "median_max_relative_error": 0.42765066592674805,
+          "median_adjacent_fd_change": 0.037285672938869384
+        },
+        {
+          "eps_rotation_rad": 0.001,
+          "eps_translation_mm": 0.1,
+          "passed": 2,
+          "median_cosine": 0.9930137470514269,
+          "median_max_relative_error": 0.5994291254605391,
+          "median_adjacent_fd_change": 0.07114373928239416
+        },
+        {
+          "eps_rotation_rad": 0.002,
+          "eps_translation_mm": 0.2,
+          "passed": 2,
+          "median_cosine": 0.9661757745956321,
+          "median_max_relative_error": 0.7848660998937301,
+          "median_adjacent_fd_change": 0.15692635270413233
+        },
+        {
+          "eps_rotation_rad": 0.004,
+          "eps_translation_mm": 0.4,
+          "passed": 2,
+          "median_cosine": 0.9257561676545624,
+          "median_max_relative_error": 1.190560728447643,
+          "median_adjacent_fd_change": 0.13644865021994507
+        }
+      ]
+    },
+    {
+      "dataset": "femur",
+      "renderer": "pou-2-triton",
+      "n": 9,
+      "median_rotation_cosine": -0.2474148697846839,
+      "median_translation_cosine": 0.086102494695603,
+      "fd": [
+        {
+          "eps_rotation_rad": 0.00025,
+          "eps_translation_mm": 0.025,
+          "passed": 5,
+          "median_cosine": 0.9990216393976116,
+          "median_max_relative_error": 0.18439410681399632,
+          "median_adjacent_fd_change": null
+        },
+        {
+          "eps_rotation_rad": 0.0005,
+          "eps_translation_mm": 0.05,
+          "passed": 4,
+          "median_cosine": 0.9975250208886727,
+          "median_max_relative_error": 0.4307575083426029,
+          "median_adjacent_fd_change": 0.03767134172684508
+        },
+        {
+          "eps_rotation_rad": 0.001,
+          "eps_translation_mm": 0.1,
+          "passed": 2,
+          "median_cosine": 0.9929963319889101,
+          "median_max_relative_error": 0.5991166310886862,
+          "median_adjacent_fd_change": 0.07053431539049212
+        },
+        {
+          "eps_rotation_rad": 0.002,
+          "eps_translation_mm": 0.2,
+          "passed": 2,
+          "median_cosine": 0.9661960315654796,
+          "median_max_relative_error": 0.7845907823084075,
+          "median_adjacent_fd_change": 0.15689185459780858
+        },
+        {
+          "eps_rotation_rad": 0.004,
+          "eps_translation_mm": 0.4,
+          "passed": 2,
+          "median_cosine": 0.925760642180445,
+          "median_max_relative_error": 1.190553147726438,
+          "median_adjacent_fd_change": 0.13650889386943008
+        }
+      ]
+    },
+    {
+      "dataset": "femur",
+      "renderer": "pou-4-torch",
+      "n": 9,
+      "median_rotation_cosine": 0.5086491545528854,
+      "median_translation_cosine": 0.7172755754838224,
+      "fd": [
+        {
+          "eps_rotation_rad": 0.00025,
+          "eps_translation_mm": 0.025,
+          "passed": 7,
+          "median_cosine": 0.9997696847257524,
+          "median_max_relative_error": 0.07149752168525403,
+          "median_adjacent_fd_change": null
+        },
+        {
+          "eps_rotation_rad": 0.0005,
+          "eps_translation_mm": 0.05,
+          "passed": 7,
+          "median_cosine": 0.9990229872205518,
+          "median_max_relative_error": 0.11935145631067962,
+          "median_adjacent_fd_change": 0.03223146411681525
+        },
+        {
+          "eps_rotation_rad": 0.001,
+          "eps_translation_mm": 0.1,
+          "passed": 4,
+          "median_cosine": 0.9974080654306055,
+          "median_max_relative_error": 0.2528006787810224,
+          "median_adjacent_fd_change": 0.06139203665617939
+        },
+        {
+          "eps_rotation_rad": 0.002,
+          "eps_translation_mm": 0.2,
+          "passed": 3,
+          "median_cosine": 0.9960913540364028,
+          "median_max_relative_error": 0.3973980865760007,
+          "median_adjacent_fd_change": 0.045192944845811406
+        },
+        {
+          "eps_rotation_rad": 0.004,
+          "eps_translation_mm": 0.4,
+          "passed": 1,
+          "median_cosine": 0.9961344693622832,
+          "median_max_relative_error": 0.5598385703296053,
+          "median_adjacent_fd_change": 0.0424897849454789
+        }
+      ]
+    },
+    {
+      "dataset": "femur",
+      "renderer": "pou-4-triton",
+      "n": 9,
+      "median_rotation_cosine": 0.5086486347400543,
+      "median_translation_cosine": 0.7172735279141748,
+      "fd": [
+        {
+          "eps_rotation_rad": 0.00025,
+          "eps_translation_mm": 0.025,
+          "passed": 7,
+          "median_cosine": 0.9997663213414696,
+          "median_max_relative_error": 0.08486823482789856,
+          "median_adjacent_fd_change": null
+        },
+        {
+          "eps_rotation_rad": 0.0005,
+          "eps_translation_mm": 0.05,
+          "passed": 7,
+          "median_cosine": 0.9990154762275854,
+          "median_max_relative_error": 0.11971447070249272,
+          "median_adjacent_fd_change": 0.03279932857448701
+        },
+        {
+          "eps_rotation_rad": 0.001,
+          "eps_translation_mm": 0.1,
+          "passed": 4,
+          "median_cosine": 0.9974129126769827,
+          "median_max_relative_error": 0.2526855243617849,
+          "median_adjacent_fd_change": 0.06086748664087651
+        },
+        {
+          "eps_rotation_rad": 0.002,
+          "eps_translation_mm": 0.2,
+          "passed": 3,
+          "median_cosine": 0.9960881267499153,
+          "median_max_relative_error": 0.3974504891024541,
+          "median_adjacent_fd_change": 0.04513076945866114
+        },
+        {
+          "eps_rotation_rad": 0.004,
+          "eps_translation_mm": 0.4,
+          "passed": 1,
+          "median_cosine": 0.9961356095041596,
+          "median_max_relative_error": 0.5601965078425569,
+          "median_adjacent_fd_change": 0.04248053732986528
+        }
+      ]
+    },
+    {
+      "dataset": "femur",
+      "renderer": "spatial500",
+      "n": 9,
+      "median_rotation_cosine": 0.9999999999982768,
+      "median_translation_cosine": 0.9999999685778497,
+      "fd": [
+        {
+          "eps_rotation_rad": 0.00025,
+          "eps_translation_mm": 0.025,
+          "passed": 0,
+          "median_cosine": 0.9921117326684019,
+          "median_max_relative_error": 1.2638665540540541,
+          "median_adjacent_fd_change": null
+        },
+        {
+          "eps_rotation_rad": 0.0005,
+          "eps_translation_mm": 0.05,
+          "passed": 0,
+          "median_cosine": 0.9859795527434863,
+          "median_max_relative_error": 1.5655,
+          "median_adjacent_fd_change": 0.0750388358322648
+        },
+        {
+          "eps_rotation_rad": 0.001,
+          "eps_translation_mm": 0.1,
+          "passed": 0,
+          "median_cosine": 0.9822728328550187,
+          "median_max_relative_error": 1.5496960132890365,
+          "median_adjacent_fd_change": 0.11690458894397168
+        },
+        {
+          "eps_rotation_rad": 0.002,
+          "eps_translation_mm": 0.2,
+          "passed": 0,
+          "median_cosine": 0.968502543238106,
+          "median_max_relative_error": 1.4700575284090909,
+          "median_adjacent_fd_change": 0.1219175041208713
+        },
+        {
+          "eps_rotation_rad": 0.004,
+          "eps_translation_mm": 0.4,
+          "passed": 0,
+          "median_cosine": 0.8994700435263018,
+          "median_max_relative_error": 4.287343758573388,
+          "median_adjacent_fd_change": 0.36388626849105077
+        }
+      ]
+    }
+  ],
+  "original_attempt": {
+    "archive_sha256": "e45abc697e6f06bd2c9d2c9c4565ab40267e9ebea3d608c0990b3bbc805e6d54",
+    "terminal_probes": 90,
+    "completed": 20,
+    "failed": 70,
+    "reason": "Dispatch observer MagicMock retained spectrum arguments, exhausting GPU memory. Integer-only counters fixed this; numerical protocol unchanged.",
+    "max_abs_gradient_change_on_completed_original_probes": 2.6226043701171875e-06
+  },
+  "original_qualification_unchanged": true
+}

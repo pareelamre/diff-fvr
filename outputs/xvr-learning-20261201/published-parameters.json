@@ -1,0 +1,185 @@
+{
+  "schema": "XVR-PUBLISHED-PARAMETERS-1",
+  "source_revision": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+  "scope": "published shell arguments only, not a fully resolved configuration or executed training result",
+  "pose_convention": "ZXY Euler angles, degrees, from model/sampler.py",
+  "training_profiles": {
+    "deepfluoro": {
+      "de_novo": {
+        "source": "https://raw.githubusercontent.com/eigenvivek/xvr/e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c/experiments/scripts/deepfluoro/train/de_novo.sh",
+        "source_sha256": "3276adcbffaccbe1d885d06322c83427f6047b112bc396248f7caab6b0392b92",
+        "explicit_flags": {
+          "-v": "experiments/data/deepfluoro/$SUBJECT/volume.nii.gz",
+          "-m": "experiments/data/deepfluoro/$SUBJECT/mask.nii.gz",
+          "-o": "experiments/models/deepfluoro/de_novo/$SUBJECT",
+          "--r1": "135.0 225.0",
+          "--r2": "-45.0 45.0",
+          "--r3": "-15.0 15.0",
+          "--tx": "-150.0 150.0",
+          "--ty": "450.0 1000.0",
+          "--tz": "-150.0 150.0",
+          "--sdd": "1020.0",
+          "--height": "128",
+          "--delx": "2.1764375",
+          "--model-name": "resnet34",
+          "--batch-size": "116",
+          "--lr": "0.001",
+          "--weight-haus": "0.0",
+          "--n-total-itrs": "30000",
+          "--n-save-every-itrs": "250",
+          "--project": "xvr",
+          "--name": "deepfluoro-$SUBJECT-de-novo"
+        }
+      },
+      "finetuned": {
+        "source": "https://raw.githubusercontent.com/eigenvivek/xvr/e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c/experiments/scripts/deepfluoro/train/finetuned.sh",
+        "source_sha256": "c8ab856f55671b42fc27b36cf3c352448eba086dbdda9256f86d9b9fd4b7f29e",
+        "explicit_flags": {
+          "-v": "experiments/data/deepfluoro/$SUBJECT/volume.nii.gz",
+          "-m": "experiments/data/deepfluoro/$SUBJECT/mask.nii.gz",
+          "--ckptpath": "experiments/models/wbct/model.pth",
+          "--warp": "experiments/data/deepfluoro/$SUBJECT/warp.txt",
+          "-o": "experiments/models/deepfluoro/finetuned/$SUBJECT",
+          "--r1": "135.0 225.0",
+          "--r2": "-45.0 45.0",
+          "--r3": "-15.0 15.0",
+          "--tx": "-150.0 150.0",
+          "--ty": "450.0 1000.0",
+          "--tz": "-150.0 150.0",
+          "--sdd": "1020.0",
+          "--height": "128",
+          "--delx": "2.1764375",
+          "--model-name": "resnet34",
+          "--batch-size": "116",
+          "--lr": "0.001",
+          "--p-augmentation": "0.333",
+          "--weight-haus": "0.0",
+          "--n-warmup-itrs": "10",
+          "--n-total-itrs": "500",
+          "--n-grad-accum-itrs": "1",
+          "--project": "xvr",
+          "--name": "deepfluoro-$SUBJECT-finetuned"
+        }
+      }
+    },
+    "femur": {
+      "de_novo": {
+        "source": "https://raw.githubusercontent.com/eigenvivek/xvr/e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c/experiments/scripts/femur/train/de_novo.sh",
+        "source_sha256": "7e189b0e4dd57e94ba5ec181586043ab7e3e45a42111a00985654c753ee876eb",
+        "explicit_flags": {
+          "-v": "experiments/data/femur/$SUBJECT/volume.nii.gz",
+          "-m": "experiments/data/femur/$SUBJECT/mask.nii.gz",
+          "-o": "experiments/models/femur/de_novo/$SUBJECT",
+          "--r1": "75.0 270.0",
+          "--r2": "-20.0 20.0",
+          "--r3": "-20.0 20.0",
+          "--tx": "-75.0 75.0",
+          "--ty": "650.0 950.0",
+          "--tz": "0.0 100.0",
+          "--sdd": "1150.0",
+          "--height": "128",
+          "--delx": "2.31796875",
+          "--model-name": "resnet34",
+          "--batch-size": "116",
+          "--lr": "0.001",
+          "--weight-haus": "0.0",
+          "--n-total-itrs": "30000",
+          "--n-save-every-itrs": "250",
+          "--project": "xvr",
+          "--name": "femur-$SUBJECT-de-novo"
+        }
+      },
+      "finetuned": {
+        "source": "https://raw.githubusercontent.com/eigenvivek/xvr/e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c/experiments/scripts/femur/train/finetuned.sh",
+        "source_sha256": "735c68ec85682c38f3cc34f5cda2e097338e6dde58cb9c84626b02b1769ed1ca",
+        "explicit_flags": {
+          "-v": "experiments/data/femur/$SUBJECT/volume.nii.gz",
+          "-m": "experiments/data/femur/$SUBJECT/mask.nii.gz",
+          "--ckptpath": "experiments/models/wbct/model.pth",
+          "--warp": "experiments/data/femur/$SUBJECT/warp.txt",
+          "-o": "experiments/models/femur/finetuned/$SUBJECT",
+          "--r1": "75.0 270.0",
+          "--r2": "-20.0 20.0",
+          "--r3": "-20.0 20.0",
+          "--tx": "-75.0 75.0",
+          "--ty": "650.0 950.0",
+          "--tz": "0.0 100.0",
+          "--sdd": "1150.0",
+          "--height": "128",
+          "--delx": "2.31796875",
+          "--model-name": "resnet34",
+          "--batch-size": "116",
+          "--lr": "0.001",
+          "--p-augmentation": "0.333",
+          "--weight-haus": "0.0",
+          "--n-warmup-itrs": "10",
+          "--n-total-itrs": "500",
+          "--n-grad-accum-itrs": "1",
+          "--project": "xvr",
+          "--name": "femur-$SUBJECT-finetuned"
+        }
+      }
+    },
+    "ljubljana": {
+      "de_novo": {
+        "source": "https://raw.githubusercontent.com/eigenvivek/xvr/e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c/experiments/scripts/ljubljana/train/de_novo.sh",
+        "source_sha256": "d92990c879ebf450686e805cc101e62a197e06f65d6006b9b70d202bb546fda4",
+        "explicit_flags": {
+          "-v": "experiments/data/ljubljana/$SUBJECT/volume.nii.gz",
+          "-o": "experiments/models/ljubljana/de_novo/$SUBJECT",
+          "--r1": "-45.0 105.0",
+          "--r2": "-5.0 5.0",
+          "--r3": "-5.0 5.0",
+          "--tx": "-25.0 25.0",
+          "--ty": "700.0 800.0",
+          "--tz": "-25.0 25.0",
+          "--sdd": "1250.0",
+          "--height": "128",
+          "--delx": "2.31",
+          "--model-name": "resnet34",
+          "--batch-size": "116",
+          "--lr": "0.001",
+          "--weight-haus": "0.0",
+          "--n-total-itrs": "30000",
+          "--n-save-every-itrs": "250",
+          "--project": "xvr",
+          "--name": "ljubljana-$SUBJECT-de-novo"
+        }
+      },
+      "finetuned": {
+        "source": "https://raw.githubusercontent.com/eigenvivek/xvr/e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c/experiments/scripts/ljubljana/train/finetuned.sh",
+        "source_sha256": "6efd1dbad790bc1c4990db622cd48104af179b91368c0723afca2ee0f9c9fe57",
+        "explicit_flags": {
+          "-v": "experiments/data/ljubljana/$SUBJECT/volume.nii.gz",
+          "--ckptpath": "experiments/models/wbct/model.pth",
+          "--warp": "experiments/data/ljubljana/$SUBJECT/warp.txt",
+          "-o": "experiments/models/ljubljana/finetuned/$SUBJECT",
+          "--r1": "-45.0 105.0",
+          "--r2": "-5.0 5.0",
+          "--r3": "-5.0 5.0",
+          "--tx": "-25.0 25.0",
+          "--ty": "700.0 800.0",
+          "--tz": "-25.0 25.0",
+          "--sdd": "1250.0",
+          "--height": "128",
+          "--delx": "2.31",
+          "--model-name": "resnet34",
+          "--batch-size": "116",
+          "--lr": "0.001",
+          "--p-augmentation": "0.333",
+          "--weight-haus": "0.0",
+          "--n-warmup-itrs": "10",
+          "--n-total-itrs": "500",
+          "--n-grad-accum-itrs": "1",
+          "--project": "xvr",
+          "--name": "ljubljana-$SUBJECT-finetuned"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "femur_subject04": "upstream registration script says already linearized; legacy negative-raw adapter blocked pending qualification",
+    "ljubljana": "no CT mask argument; exclude *_max.dcm from registration; rectangular acquired cameras need qualification"
+  },
+  "warning": "Nominal training camera parameters must not overwrite per-view acquired camera calibrations. De novo 30000 and finetuned 500 iterations are different protocols."
+}

@@ -2,53 +2,46 @@
 
 **Differentiable Fourier volume rendering for rigid CT-to-X-ray registration.**
 
+[![CI](https://github.com/pareelamre/diff-fvr/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pareelamre/diff-fvr/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/diff-fvr.svg)](https://pypi.org/project/diff-fvr/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Diff-FVR reuses precomputed volume spectra to evaluate projections and optimize rigid poses. It combines direct spectral matching for parallel projections with **PoU-FVR**, a partition-of-unity approximation for perspective projection. Fourier candidate screening can precede spatial refinement with DiffDRR or nanodrr.
+Diff-FVR reuses a volume's Fourier representation to evaluate projections and optimize rigid poses. It provides direct spectral matching for parallel geometry and **PoU-FVR**, a partition-of-unity approximation for perspective projection. Fourier candidate screening can be followed by spatial refinement with DiffDRR or NanoDRR.
 
-> **Research software.** Clinical accuracy and suitability for surgical navigation have not been established. The evidence below includes cadaveric development experiments and controlled simulations.
+This is research software. Clinical accuracy and suitability for surgical navigation have not been established. Current experiments distinguish simulations, exposed development anatomies and acquired-image evaluation; repeated starts are not independent patients.
 
-## Method
+## Methods
 
-| Component | Geometry | Role |
-| --- | --- | --- |
-| **Diff-FVR-Spectral** | Parallel | Compare phase-sensitive Fourier slices with target spectra without reconstructing each candidate image. |
-| **PoU-FVR** | Approximate perspective | Combine projections from overlapping weighted volume blocks on a pinhole detector. |
-| **PoU-FVR + spatial refinement** | Perspective | Screen candidate poses with PoU-FVR, then refine selected candidates with a spatial projector. |
+| Component | Geometry | Purpose |
+|---|---|---|
+| Diff-FVR-Spectral | Parallel | Compare phase-sensitive Fourier slices and target spectra without reconstructing each candidate image. |
+| PoU-FVR | Approximate perspective | Combine overlapping weighted volume blocks on a pinhole detector. |
+| PoU-FVR with spatial refinement | Perspective | Screen candidate poses, then refine selected candidates using a spatial projector. |
 
-The workflow is **CT preparation → spectral representation → candidate projection and matching → pose optimization → aligned projections**. Hybrid results describe the complete screening-and-refinement pipeline.
-
-See the [method identifiers](https://github.com/pareelamre/diff-fvr/blob/6968f16/docs/METHOD_NAMING.md) and [parallel geometry specification](https://github.com/pareelamre/diff-fvr/blob/6968f16/docs/PARALLEL_GEOMETRY.md) for definitions and conventions.
+See [method naming](docs/METHOD_NAMING.md), [parallel geometry](docs/PARALLEL_GEOMETRY.md) and [physical-coordinate conventions](#geometry-and-inputs). Hybrid results include both screening and spatial refinement.
 
 ## Installation
 
-Requires **Python 3.10 or later**. The CPU implementation uses NumPy and SciPy. PyTorch enables tensor implementations; Triton kernels require a supported Linux NVIDIA GPU environment.
-
-For the geometry corrections and evaluation documented here, install the pinned research snapshot:
+Requires Python 3.10 or later. NumPy/SciPy support the CPU implementation; PyTorch provides tensor implementations. Triton kernels require a compatible Linux NVIDIA GPU environment.
 
 ```bash
-git clone https://github.com/pareelamre/diff-fvr.git
+git clone --branch main https://github.com/pareelamre/diff-fvr.git
 cd diff-fvr
-git checkout 6968f16
 python -m pip install -e .
+
+# Optional backends
+python -m pip install -e ".[torch]"
+python -m pip install -e ".[gpu]"   # Triton on Linux
 ```
 
-Install the backend you need:
-
-```bash
-python -m pip install -e ".[torch]"   # PyTorch
-python -m pip install -e ".[gpu]"     # PyTorch and Triton on Linux
-```
-
-Packaged releases are available on [PyPI](https://pypi.org/project/diff-fvr/). The pinned source snapshot above identifies the implementation and evidence used by this documentation; a packaged release can contain an earlier implementation.
+Use a virtual environment. Packaged releases are available on [PyPI](https://pypi.org/project/diff-fvr/); source `main` can contain research changes beyond a released package. Pin the exact commit when reproducing a result. Branch consolidation does not create a new package release.
 
 ## Quick start
 
-The command-line tools use **parallel-beam geometry**. Supply a regular CT DICOM series directory in place of `path/to/ct-dicom`.
+The CLI uses parallel-beam geometry. Replace `path/to/ct-dicom` with a single regular CT DICOM series, or supply a CT array in `.npy` format.
 
 ```bash
-# Generate two synthetic targets at a shared pose.
+# Generate synthetic targets at a shared pose.
 fvr-render --ct path/to/ct-dicom --res 96 --view ap --tx 4 --ty 2 --tz 3 --out outputs/example_ap.png
 fvr-render --ct path/to/ct-dicom --res 96 --view lateral --tx 4 --ty 2 --tz 3 --out outputs/example_lat.png
 
@@ -56,71 +49,61 @@ fvr-render --ct path/to/ct-dicom --res 96 --view lateral --tx 4 --ty 2 --tz 3 --
 fvr-register --ct path/to/ct-dicom --res 96 --ap outputs/example_ap.png --lat outputs/example_lat.png --out outputs/example_pose.json
 ```
 
-CT arrays in `.npy` format are also supported. Set `--spacing-mm Z Y X` to the actual voxel spacing; NumPy input otherwise defaults to 1 mm per voxel. Rotations are in degrees and CLI translations are in millimetres.
+### Geometry and inputs
 
-DICOM input must be a single regular series with valid geometry and supported pixel encoding. The CLI does not register acquired cone-beam images directly. Perspective experiments use the separate PoU-FVR implementation and calibrated experiment protocols.
+Rotations are in degrees and CLI translations are in millimetres. For NumPy input, pass the measured spacing with `--spacing-mm Z Y X`; the default is 1 mm per voxel. DICOM input must have valid, regular geometry and supported pixel encoding. Low-level NumPy engines retain their documented voxel-coordinate conventions.
 
-For the source test suite:
+The parallel-beam CLI does not directly register acquired cone-beam images. Perspective studies use PoU-FVR with calibrated camera geometry and their own frozen protocols. Dataset-specific preprocessing matters: pelvic fluoroscopy, femur radiographs and vessel angiograms are evaluated separately.
+
+## Evidence and limitations
+
+| Study | Scope and finding | Reproducible record |
+|---|---|---|
+| Frozen journal replication | Six methods, six cadaveric pelvic development specimens, four shared starts: 144 registrations. Accuracy and resource comparisons have separate cohort/timing boundaries. | [Device-stratified analysis](docs/JOURNAL_SESSION_ANALYSIS.md), [protocol](docs/JOURNAL_REPLICATION.md), [results](outputs/journal_j34/) |
+| EMBC registration studies | Additional acquired-view pelvic pairs, femur transfer and repaired vessel evaluation. Screening reduces execution cost with a capture-range tradeoff; new views do not add pelvic anatomies. | [Registration tradeoffs](docs/evidence/2026-12-03-tradeoff-summary.json), [vessel cohort](docs/evidence/2026-12-02-ljubljana-repaired.json) |
+| Fourier learning qualification | Tested image agreement did not ensure faithful pose gradients. The derivative criteria prevented a Fourier replacement training loss. Fourier-input augmentation did not improve acquired-view initialization in its pilot. | [Derivative controls](docs/evidence/2026-12-03-derivative-controls.json), [input-augmentation results](docs/reviews/2026-12-03-learning-input-results.md) |
+| Native contrast caching | Ten 500-update jobs on two development CTs: 3.8–11.0% lower setup-inclusive complete-loop time, but prediction-preservation criteria and native-repeat stability failed. A quality-preserving learning gain remains unproven. | [Complete results and graph](docs/reviews/2026-12-04-native-cache-results.md), [evidence](docs/evidence/2026-12-04-native-cache.json) |
+
+The J34 PoU-FVR–NanoDRR hybrid showed lower timing costs within matched physical-GPU cohorts, without a general memory reduction. Complete job time includes startup, preparation, warm-up and multiple registrations; it is not single-image latency. See the linked analysis for all methods, failures, memory peaks and descriptive comparisons.
+
+The retired [synthetic endoscopy pilot](docs/endoscopy/ARCHIVE_STATUS.md) is archived with known numerical/provenance defects. Its historical no-go decision is retained, but its quantitative comparisons are not validated. Source and tests are preserved as non-executable text outside the supported package. Earlier benchmark tables remain in [historical results](benchmarks/historical-results.md), with their original limitations; they do not supersede corrected measurements.
+
+The active EMBC manuscript is maintained in the separate [manuscript repository](https://github.com/pareelamre/diff-fvr-embc2027-paper), which requires collaborator access. The local [paper directory](paper/README.md) contains historical drafts and export material, not the authoritative Overleaf source.
+
+## Development and reproduction
+
+`main` is the integration branch. Existing topic branches remain as provenance; [the consolidation record](docs/reviews/2026-12-04-branch-consolidation.md) identifies their frozen tips and resolution choices. Uncommitted work in other checkouts is not part of a branch merge.
+
+Install the optional test dependencies before running the complete suite:
 
 ```bash
-python -m unittest discover -s tests -v
+python -m pip install -e ".[torch,test]"
+python -m unittest discover -s tests -p "test_*.py" -v
+python tests/test_core_engine.py
 ```
 
-## Evaluation
+GPU-specific tests can skip on CPU-only machines. Research training needs additional pinned upstream code, data permissions and dependencies described in its protocol; the `test` extra is not a complete XVR training environment. GPU experiments should use an explicitly configured environment and report actual device identity, setup, timing and memory boundaries.
 
-The complete acquired-image comparison contains **six methods, six cadaveric pelvic specimens and four shared initializations per specimen**: 144 registrations across 36 isolated measurement jobs. All six anatomies were used during development; repeated starts are not independent subjects.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) for change preparation, checks and experimental evidence requirements. Use [issues](https://github.com/pareelamre/diff-fvr/issues) for reproducible bugs and questions, and [SECURITY.md](SECURITY.md) for sensitive reports. Do not put credentials, private scans or model checkpoints in issues or pull requests.
 
-| Method | Median mTRE (mm) | Trials below 2 mm |
-| --- | ---: | ---: |
-| DiffDRR, single start | 5.053 | 8/24 |
-| DiffDRR, 64 candidates | 0.866 | 23/24 |
-| nanodrr, 64 candidates | 1.095 | 22/24 |
-| PoU-FVR | 1.450 | 20/24 |
-| PoU-FVR + nanodrr refinement | 0.969 | 24/24 |
-| PoU-FVR + DiffDRR refinement | 0.856 | 24/24 |
+## Repository map
 
-The PoU-FVR–nanodrr hybrid achieved **3.6–4.1× lower warm registration latency** among jointly successful pairs and **2.2–2.4× lower complete measurement-job time** than the 64-candidate nanodrr search. These descriptive comparisons use separate physical L4 cohorts containing three and two matched specimens. Complete job time includes startup, preparation, warm-up and four timed registrations; it is not single-acquisition latency.
+| Path | Contents |
+|---|---|
+| `src/fvr/` | Fourier renderers, rigid registration, physical-coordinate handling and CLI. |
+| `tests/` | Geometry, gradients, registration, numerical parity and measurement checks. |
+| `experiments/` | Frozen study drivers, resource accounting and figure generation. |
+| `docs/plans/`, `docs/evidence/`, `docs/reviews/` | Protocols, numerical summaries and interpretation/provenance records. |
+| `outputs/` | Derived measurements, figures and small numerical/source archives. |
+| `benchmarks/`, `paper/` | Historical benchmark reports and manuscript drafts. |
+| `research/archive/` | Retired, unvalidated research snapshots and their known limitations. |
 
-There was **no general memory reduction**: the hybrid's maximum sampled GPU footprint was 4.77 GiB versus 4.66 GiB for nanodrr. Standalone PoU-FVR used more host memory and had fewer successful registrations.
+The [browser demonstration](https://pareelamre.github.io/diff-fvr/) uses synthetic images and a scripted convergence animation; it does not execute the Python registration engine.
 
-A separate numerical study used six previously unused VerSe spine CTs and 24 registrations to independently integrated, noiseless parallel targets. Median mTRE was 0.086 mm. This tests unseen anatomy with matched CT attenuation and modest pose perturbations; it does not establish acquired-image generalization or clinical performance.
+## Citation, license and data
 
-Research records and reproduction details:
+Use [CITATION.cff](CITATION.cff) and identify the exact source revision used. Cite the original datasets and spatial comparison methods separately; no conference acceptance or publication DOI is implied.
 
-- [Derived measurements, configurations and provenance](https://github.com/pareelamre/diff-fvr/tree/6968f16/outputs/journal_j34)
-- [Device-stratified analysis and validation](https://github.com/pareelamre/diff-fvr/blob/6968f16/docs/JOURNAL_SESSION_ANALYSIS.md)
-- [Measurement protocol and reproduction commands](https://github.com/pareelamre/diff-fvr/blob/6968f16/docs/JOURNAL_REPLICATION.md)
-- [Historical development tables](benchmarks/historical-results.md)
+The software is [MIT licensed](LICENSE). Medical datasets, third-party images and template material retain their own terms. Obtain data from the original sources: [DeepFluoro](https://github.com/rg2/DeepFluoroLabeling-IPCAI2020), [Femur](https://huggingface.co/datasets/eigenvivek/xvr-data/tree/main/femur), [Ljubljana](https://lit.fe.uni-lj.si/en/research/resources/3D-2D-GS-CA/) and [VerSe](https://github.com/anjany/verse). The software license does not grant dataset redistribution or figure-publication permission.
 
-## Repository
-
-| Directory | Contents |
-| --- | --- |
-| `src/fvr/` | Fourier renderers, registration engines, physical-coordinate handling and command-line tools. |
-| `experiments/` | Simulation and acquired-image evaluation scripts. |
-| `tests/` | Geometry, gradient, registration and resource-accounting checks; available tests depend on the checked-out revision. |
-| `outputs/` | Derived measurements and figures. |
-| `benchmarks/` | Archived development reports with their original limitations. |
-| `docs/` | Method documentation and browser demonstrations. |
-
-The [browser demonstration](https://pareelamre.github.io/diff-fvr/) uses synthetic images and a scripted convergence animation. It does not execute the Python registration engine.
-
-## Citation
-
-If you use Diff-FVR, cite the software and identify the source revision used in your experiments. Cite the original datasets and comparison methods separately.
-
-```bibtex
-@software{amre2026difffvr,
-  author  = {Amre, Pareel},
-  title   = {Diff-FVR: Differentiable Fourier Volume Rendering for 3D-2D Registration},
-  year    = {2026},
-  version = {1.2.0},
-  url     = {https://github.com/pareelamre/diff-fvr}
-}
-```
-
-Author: **Pareel Amre** · TU Dresden (alumnus) · [ORCID](https://orcid.org/0000-0002-9657-8725)
-
-## License and data
-
-The software is distributed under the [MIT license](LICENSE). Original medical datasets retain their own terms: [DeepFluoro](https://github.com/rg2/DeepFluoroLabeling-IPCAI2020) uses CC BY-NC 4.0 and [VerSe](https://github.com/anjany/verse) uses CC BY-SA 4.0. The software license does not replace dataset or third-party image permissions.
+Maintainer: [Pareel Amre](https://github.com/pareelamre), TU Dresden alumnus.

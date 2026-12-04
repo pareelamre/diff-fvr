@@ -44,6 +44,9 @@ dependencies = [
 
 [project.optional-dependencies]
 torch = ["torch>=2.0.0"]
+
+# Optional research tests exercise the pinned native HU transfer.
+test = ["diffdrr==0.6.1", "psutil>=5.9.5"]
 gpu = ["torch>=2.0.0", "triton>=2.1.0; sys_platform == 'linux'"]
 
 [project.scripts]

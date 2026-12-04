@@ -1,0 +1,4875 @@
+{
+  "schema": "DFVR-NATIVE-CONTROLS-1",
+  "complete": true,
+  "attempts": 32,
+  "failed_execution": 0,
+  "independent_subjects": 2,
+  "roles": "One exposed subject01 per dataset; two trained models and four views each, paired native/fixed-pyramid controls. These are development controls, not clinical rates or independent model replicates.",
+  "gpu_uuid": "GPU-c7fb30e7-1c01-f1f6-a263-ae63da639110",
+  "source_origin_commit": "155b0c946a7e6eecec4512fd0076aae092ed34aa",
+  "executed_snapshot_commit": "3294ad5ae4231d9a829cf23368d3cc6cbd179036",
+  "source_tar_sha256": "c3eb2ae6b89648d6c66eaf00dde466d474ab0bc3148a1002ebaef809f4cf3662",
+  "freeze_canonical_sha256": "9733b9e48785591b7c9e2ab16566f141913b2d1ccdd1dc871be7a3ac59d09b13",
+  "archives": {
+    "pilot": {
+      "path": "outputs/qualification-20261203/qualified-gpu-validationfinal-pilot.zip",
+      "sha256": "6cfc850bcad1d1da7aac072247171b7f4865c69f44d6f9f4caebe324c57e887a"
+    },
+    "remainder": {
+      "path": "outputs/qualification-20261203/qualified-gpu-validationfinal-remainder.zip",
+      "sha256": "3bded8eb1e0d6bcab9736dd8e3eac05bf3fb286698810ddea8585eb6fc622a89"
+    }
+  },
+  "summaries": [
+    {
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "mode": "native",
+      "attempts": 8,
+      "below_2mm": 8,
+      "median_mtre_mm": 0.44611768424510956,
+      "mtre_range_mm": [
+        0.2889177203178406,
+        0.8787895441055298
+      ],
+      "median_registration_s": 14.24954473449992,
+      "median_worker_s": 24.258925121999994,
+      "peak_gpu_bytes_range": [
+        1962934272,
+        1965031424
+      ],
+      "peak_tree_rss_bytes_range": [
+        2671087616,
+        2711855104
+      ],
+      "max_sample_gap_s": 0.058842254999945
+    },
+    {
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "mode": "fixed-pyramid",
+      "attempts": 8,
+      "below_2mm": 8,
+      "median_mtre_mm": 0.39274710416793823,
+      "mtre_range_mm": [
+        0.2754901647567749,
+        0.6684175133705139
+      ],
+      "median_registration_s": 22.018989928999986,
+      "median_worker_s": 32.18413961700003,
+      "peak_gpu_bytes_range": [
+        1616904192,
+        1616904192
+      ],
+      "peak_tree_rss_bytes_range": [
+        2665132032,
+        2671427584
+      ],
+      "max_sample_gap_s": 0.06523147300003984
+    },
+    {
+      "dataset": "femur",
+      "subject": "subject01",
+      "mode": "native",
+      "attempts": 8,
+      "below_2mm": 6,
+      "median_mtre_mm": 1.744471788406372,
+      "mtre_range_mm": [
+        1.4349644184112549,
+        2.1509876251220703
+      ],
+      "median_registration_s": 59.6485535674999,
+      "median_worker_s": 69.0393266719999,
+      "peak_gpu_bytes_range": [
+        2336227328,
+        2336227328
+      ],
+      "peak_tree_rss_bytes_range": [
+        6973145088,
+        6977630208
+      ],
+      "max_sample_gap_s": 0.059162431999993714
+    },
+    {
+      "dataset": "femur",
+      "subject": "subject01",
+      "mode": "fixed-pyramid",
+      "attempts": 8,
+      "below_2mm": 5,
+      "median_mtre_mm": 1.8540042638778687,
+      "mtre_range_mm": [
+        1.6286476850509644,
+        39.65290832519531
+      ],
+      "median_registration_s": 68.35689944849997,
+      "median_worker_s": 78.30448148500005,
+      "peak_gpu_bytes_range": [
+        2222981120,
+        2222981120
+      ],
+      "peak_tree_rss_bytes_range": [
+        6981550080,
+        6984175616
+      ],
+      "max_sample_gap_s": 0.05693295199989734
+    }
+  ],
+  "interpretation": "Native XVR refinement is a necessary reference for learned starts. Native and matched fixed-pyramid both recover all pelvic starts; native recovers one additional femur start. This is not a Fourier improvement over XVR. Accuracy comparison with old custom search is descriptive; do not make cross-run timing claims.",
+  "inference_reused": true,
+  "inference_timing_excluded": true,
+  "measurements": "Process-isolated worker time; registration includes constructor/metrics; NVML/RSS sampled every 20ms, peaks are sampled lower bounds; same physical T4 for all32.",
+  "rows": [
+    {
+      "id": "deepfluoro-native_ncc_geo-000-native",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "initializer_arm": "native_ncc_geo",
+      "view": "000",
+      "mode": "native",
+      "recipe": {
+        "scales": [
+          24,
+          12,
+          6
+        ],
+        "n_itrs": [
+          500,
+          500,
+          500
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "crop": 100,
+        "linearize": true,
+        "equalize": false,
+        "subtract_background": false
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.9974174499511719,
+            0.019450780004262924,
+            -0.0691346824169159,
+            18.222145080566406
+          ],
+          [
+            -0.01675056293606758,
+            -0.9990821480751038,
+            -0.03942522406578064,
+            -747.9895629882812
+          ],
+          [
+            -0.06983806937932968,
+            -0.03816533088684082,
+            0.9968280792236328,
+            -48.30376434326172
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 4.002492558000085,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "7f3083959b7a11ad0180bcc5e0be634702a433e418f0710b46628bfc864bffbd",
+      "original_entry_sha256": "7f93af18d75e92a007d465bbcfc3c659735f3432ab5bbceee76e62a4a9d88fa9",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.997364342212677,
+            -0.00031650159507989883,
+            -0.0725555568933487,
+            7.165702819824219
+          ],
+          [
+            -0.00229919352568686,
+            -0.9993504285812378,
+            0.035964567214250565,
+            -744.0436401367188
+          ],
+          [
+            -0.07251981645822525,
+            0.036036599427461624,
+            0.996715784072876,
+            14.023324012756348
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 14.318327350999084,
+      "iterations": 209,
+      "blank_start": false,
+      "final_detector_shape": [
+        1436,
+        1436
+      ],
+      "final_mtre_mm": 0.2889177203178406,
+      "initial_mtre_mm": 8.054914474487305,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.997417688369751,
+            0.019450664520263672,
+            -0.0691346824169159,
+            18.222030639648438
+          ],
+          [
+            -0.01675041764974594,
+            -0.999082088470459,
+            -0.03942517563700676,
+            -747.9895629882812
+          ],
+          [
+            -0.06983806937932968,
+            -0.03816533088684082,
+            0.996828019618988,
+            -48.303733825683594
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 19.410239099000023,
+      "iterations_per_stage": [
+        104,
+        50,
+        55
+      ],
+      "observed_steps": 209
+    },
+    {
+      "id": "deepfluoro-native_ncc_geo-000-fixed-pyramid",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "initializer_arm": "native_ncc_geo",
+      "view": "000",
+      "mode": "fixed-pyramid",
+      "recipe": {
+        "scales": [
+          6,
+          6,
+          6
+        ],
+        "n_itrs": [
+          500,
+          500,
+          500
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "crop": 100,
+        "linearize": true,
+        "equalize": false,
+        "subtract_background": false
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.9974174499511719,
+            0.019450780004262924,
+            -0.0691346824169159,
+            18.222145080566406
+          ],
+          [
+            -0.01675056293606758,
+            -0.9990821480751038,
+            -0.03942522406578064,
+            -747.9895629882812
+          ],
+          [
+            -0.06983806937932968,
+            -0.03816533088684082,
+            0.9968280792236328,
+            -48.30376434326172
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 3.6542918970000073,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "7f3083959b7a11ad0180bcc5e0be634702a433e418f0710b46628bfc864bffbd",
+      "original_entry_sha256": "7f93af18d75e92a007d465bbcfc3c659735f3432ab5bbceee76e62a4a9d88fa9",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.9973587989807129,
+            -0.0003555784933269024,
+            -0.07263199985027313,
+            7.13202428817749
+          ],
+          [
+            -0.002253744751214981,
+            -0.9993550181388855,
+            0.03584014251828194,
+            -744.0691528320312
+          ],
+          [
+            -0.07259789854288101,
+            0.035909175872802734,
+            0.99671471118927,
+            13.929883003234863
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 17.075827235000588,
+      "iterations": 156,
+      "blank_start": false,
+      "final_detector_shape": [
+        1436,
+        1436
+      ],
+      "final_mtre_mm": 0.2754901647567749,
+      "initial_mtre_mm": 8.054914474487305,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.997417688369751,
+            0.019450664520263672,
+            -0.0691346824169159,
+            18.222030639648438
+          ],
+          [
+            -0.01675041764974594,
+            -0.999082088470459,
+            -0.03942517563700676,
+            -747.9895629882812
+          ],
+          [
+            -0.06983806937932968,
+            -0.03816533088684082,
+            0.996828019618988,
+            -48.303733825683594
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 21.535561031000043,
+      "iterations_per_stage": [
+        99,
+        23,
+        34
+      ],
+      "observed_steps": 156
+    },
+    {
+      "id": "femur-native_ncc_geo-04-native",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "femur",
+      "subject": "subject01",
+      "initializer_arm": "native_ncc_geo",
+      "view": "04",
+      "mode": "native",
+      "recipe": {
+        "scales": [
+          16,
+          8,
+          4
+        ],
+        "n_itrs": [
+          500,
+          250,
+          100
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "crop": 20,
+        "linearize": true,
+        "equalize": true,
+        "subtract_background": true
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.9984622001647949,
+            0.0552615225315094,
+            -0.004429563879966736,
+            86.31169128417969
+          ],
+          [
+            -0.05539105087518692,
+            -0.9910933971405029,
+            0.12110218405723572,
+            -756.860107421875
+          ],
+          [
+            0.002302199602127075,
+            0.1211613118648529,
+            0.9926301836967468,
+            106.62301635742188
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 10.947009578000007,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "f564e0f38286bd4c0d90d23131e7a9c81e55d640dce10247410d747ca538a83f",
+      "original_entry_sha256": "c5724d1bed6b9076bc0ab38852011da98b33f090e5addd1ca4a9b79961c9d3a7",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.9993742108345032,
+            -0.019221477210521698,
+            0.029691219329833984,
+            20.005342483520508
+          ],
+          [
+            0.018623555079102516,
+            -0.999620795249939,
+            -0.0202849842607975,
+            -713.880126953125
+          ],
+          [
+            0.0300698671489954,
+            -0.019719338044524193,
+            0.9993532299995422,
+            0.8874998092651367
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 14.90883943000074,
+      "iterations": 252,
+      "blank_start": false,
+      "final_detector_shape": [
+        956,
+        956
+      ],
+      "final_mtre_mm": 1.6677265167236328,
+      "initial_mtre_mm": 51.7142448425293,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.9984620809555054,
+            0.0552615150809288,
+            -0.004429543856531382,
+            86.31161499023438
+          ],
+          [
+            -0.055390939116477966,
+            -0.9910933971405029,
+            0.12110220640897751,
+            -756.8601684570312
+          ],
+          [
+            0.0023021993692964315,
+            0.1211613193154335,
+            0.992630124092102,
+            106.62303924560547
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 60.63946982599998,
+      "iterations_per_stage": [
+        127,
+        52,
+        73
+      ],
+      "observed_steps": 252
+    },
+    {
+      "id": "femur-native_ncc_geo-04-fixed-pyramid",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "femur",
+      "subject": "subject01",
+      "initializer_arm": "native_ncc_geo",
+      "view": "04",
+      "mode": "fixed-pyramid",
+      "recipe": {
+        "scales": [
+          4,
+          4,
+          4
+        ],
+        "n_itrs": [
+          500,
+          250,
+          100
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "crop": 20,
+        "linearize": true,
+        "equalize": true,
+        "subtract_background": true
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.9984622001647949,
+            0.0552615225315094,
+            -0.004429563879966736,
+            86.31169128417969
+          ],
+          [
+            -0.05539105087518692,
+            -0.9910933971405029,
+            0.12110218405723572,
+            -756.860107421875
+          ],
+          [
+            0.002302199602127075,
+            0.1211613118648529,
+            0.9926301836967468,
+            106.62301635742188
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 9.80780216300002,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "f564e0f38286bd4c0d90d23131e7a9c81e55d640dce10247410d747ca538a83f",
+      "original_entry_sha256": "c5724d1bed6b9076bc0ab38852011da98b33f090e5addd1ca4a9b79961c9d3a7",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.9993753433227539,
+            -0.01931784301996231,
+            0.029590263962745667,
+            19.937538146972656
+          ],
+          [
+            0.018728381022810936,
+            -0.99962317943573,
+            -0.020070035010576248,
+            -713.9200439453125
+          ],
+          [
+            0.029966821894049644,
+            -0.01950332336127758,
+            0.9993605613708496,
+            1.0420894622802734
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 22.998134343000515,
+      "iterations": 177,
+      "blank_start": false,
+      "final_detector_shape": [
+        956,
+        956
+      ],
+      "final_mtre_mm": 1.66463303565979,
+      "initial_mtre_mm": 51.7142448425293,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.9984620809555054,
+            0.0552615150809288,
+            -0.004429543856531382,
+            86.31161499023438
+          ],
+          [
+            -0.055390939116477966,
+            -0.9910933971405029,
+            0.12110220640897751,
+            -756.8601684570312
+          ],
+          [
+            0.0023021993692964315,
+            0.1211613193154335,
+            0.992630124092102,
+            106.62303924560547
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 67.33340557700001,
+      "iterations_per_stage": [
+        89,
+        30,
+        58
+      ],
+      "observed_steps": 177
+    },
+    {
+      "id": "deepfluoro-native_ncc_geo-001-native",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "initializer_arm": "native_ncc_geo",
+      "view": "001",
+      "mode": "native",
+      "recipe": {
+        "scales": [
+          24,
+          12,
+          6
+        ],
+        "n_itrs": [
+          500,
+          500,
+          500
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "crop": 100,
+        "linearize": true,
+        "equalize": false,
+        "subtract_background": false
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.9967736005783081,
+            0.009594714269042015,
+            -0.07968762516975403,
+            12.728291511535645
+          ],
+          [
+            -0.005053229629993439,
+            -0.9983615279197693,
+            -0.056998759508132935,
+            -799.55712890625
+          ],
+          [
+            -0.08010393381118774,
+            -0.05641213059425354,
+            0.9951890110969543,
+            -62.340126037597656
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 4.102109113999973,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "7f3083959b7a11ad0180bcc5e0be634702a433e418f0710b46628bfc864bffbd",
+      "original_entry_sha256": "7f93af18d75e92a007d465bbcfc3c659735f3432ab5bbceee76e62a4a9d88fa9",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.997359037399292,
+            -0.0007689459016546607,
+            -0.07262422889471054,
+            6.602968215942383
+          ],
+          [
+            -0.0018984790658578277,
+            -0.999326229095459,
+            0.03665295988321304,
+            -792.1259765625
+          ],
+          [
+            -0.0726034864783287,
+            0.03669403865933418,
+            0.9966856241226196,
+            15.586353302001953
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 8.909639805000097,
+      "iterations": 174,
+      "blank_start": false,
+      "final_detector_shape": [
+        1436,
+        1436
+      ],
+      "final_mtre_mm": 0.39093679189682007,
+      "initial_mtre_mm": 5.943610191345215,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.9967736601829529,
+            0.009594636969268322,
+            -0.07968761771917343,
+            12.728205680847168
+          ],
+          [
+            -0.005053128581494093,
+            -0.9983614087104797,
+            -0.05699869617819786,
+            -799.55712890625
+          ],
+          [
+            -0.08010392636060715,
+            -0.05641213059425354,
+            0.9951888918876648,
+            -62.340087890625
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 13.798833746000014,
+      "iterations_per_stage": [
+        77,
+        58,
+        39
+      ],
+      "observed_steps": 174
+    },
+    {
+      "id": "deepfluoro-native_ncc_geo-001-fixed-pyramid",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "initializer_arm": "native_ncc_geo",
+      "view": "001",
+      "mode": "fixed-pyramid",
+      "recipe": {
+        "scales": [
+          6,
+          6,
+          6
+        ],
+        "n_itrs": [
+          500,
+          500,
+          500
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "crop": 100,
+        "linearize": true,
+        "equalize": false,
+        "subtract_background": false
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.9967736005783081,
+            0.009594714269042015,
+            -0.07968762516975403,
+            12.728291511535645
+          ],
+          [
+            -0.005053229629993439,
+            -0.9983615279197693,
+            -0.056998759508132935,
+            -799.55712890625
+          ],
+          [
+            -0.08010393381118774,
+            -0.05641213059425354,
+            0.9951890110969543,
+            -62.340126037597656
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 4.950023723999948,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "7f3083959b7a11ad0180bcc5e0be634702a433e418f0710b46628bfc864bffbd",
+      "original_entry_sha256": "7f93af18d75e92a007d465bbcfc3c659735f3432ab5bbceee76e62a4a9d88fa9",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.9973663091659546,
+            -0.0006121788755990565,
+            -0.0725264698266983,
+            6.7442522048950195
+          ],
+          [
+            -0.0020293097477406263,
+            -0.999337375164032,
+            0.036341745406389236,
+            -792.1351318359375
+          ],
+          [
+            -0.07250066101551056,
+            0.03639321029186249,
+            0.9967041611671448,
+            15.332980155944824
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 16.14487276599982,
+      "iterations": 144,
+      "blank_start": false,
+      "final_detector_shape": [
+        1436,
+        1436
+      ],
+      "final_mtre_mm": 0.3817688524723053,
+      "initial_mtre_mm": 5.943610191345215,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.9967736601829529,
+            0.009594636969268322,
+            -0.07968761771917343,
+            12.728205680847168
+          ],
+          [
+            -0.005053128581494093,
+            -0.9983614087104797,
+            -0.05699869617819786,
+            -799.55712890625
+          ],
+          [
+            -0.08010392636060715,
+            -0.05641213059425354,
+            0.9951888918876648,
+            -62.340087890625
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 21.904722027999924,
+      "iterations_per_stage": [
+        82,
+        23,
+        39
+      ],
+      "observed_steps": 144
+    },
+    {
+      "id": "deepfluoro-native_ncc_geo-002-native",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "initializer_arm": "native_ncc_geo",
+      "view": "002",
+      "mode": "native",
+      "recipe": {
+        "scales": [
+          24,
+          12,
+          6
+        ],
+        "n_itrs": [
+          500,
+          500,
+          500
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "crop": 100,
+        "linearize": true,
+        "equalize": false,
+        "subtract_background": false
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.8603115677833557,
+            -0.5042091608047485,
+            -0.07508043944835663,
+            -271.22808837890625
+          ],
+          [
+            0.5048893094062805,
+            -0.8631138205528259,
+            0.011024445295333862,
+            -596.0524291992188
+          ],
+          [
+            -0.07036159932613373,
+            -0.028422802686691284,
+            0.9971166253089905,
+            -32.353302001953125
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 3.7886300569999776,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "7f3083959b7a11ad0180bcc5e0be634702a433e418f0710b46628bfc864bffbd",
+      "original_entry_sha256": "7f93af18d75e92a007d465bbcfc3c659735f3432ab5bbceee76e62a4a9d88fa9",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.861312747001648,
+            -0.5029243230819702,
+            -0.07216322422027588,
+            -286.73297119140625
+          ],
+          [
+            0.5014740824699402,
+            -0.8643245697021484,
+            0.03830023482441902,
+            -628.9212646484375
+          ],
+          [
+            -0.08163456618785858,
+            -0.003199504455551505,
+            0.9966571927070618,
+            -11.701364517211914
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 8.3656076110002,
+      "iterations": 138,
+      "blank_start": false,
+      "final_detector_shape": [
+        1436,
+        1436
+      ],
+      "final_mtre_mm": 0.49212580919265747,
+      "initial_mtre_mm": 37.141448974609375,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.8603116273880005,
+            -0.5042091608047485,
+            -0.07508043199777603,
+            -271.2281188964844
+          ],
+          [
+            0.5048893094062805,
+            -0.8631137013435364,
+            0.011024493724107742,
+            -596.052490234375
+          ],
+          [
+            -0.07036159932613373,
+            -0.028422802686691284,
+            0.9971165657043457,
+            -32.353271484375
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 12.923936682999965,
+      "iterations_per_stage": [
+        61,
+        38,
+        39
+      ],
+      "observed_steps": 138
+    },
+    {
+      "id": "deepfluoro-native_ncc_geo-002-fixed-pyramid",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "initializer_arm": "native_ncc_geo",
+      "view": "002",
+      "mode": "fixed-pyramid",
+      "recipe": {
+        "scales": [
+          6,
+          6,
+          6
+        ],
+        "n_itrs": [
+          500,
+          500,
+          500
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "crop": 100,
+        "linearize": true,
+        "equalize": false,
+        "subtract_background": false
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.8603115677833557,
+            -0.5042091608047485,
+            -0.07508043944835663,
+            -271.22808837890625
+          ],
+          [
+            0.5048893094062805,
+            -0.8631138205528259,
+            0.011024445295333862,
+            -596.0524291992188
+          ],
+          [
+            -0.07036159932613373,
+            -0.028422802686691284,
+            0.9971166253089905,
+            -32.353302001953125
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 3.8998397310000428,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "7f3083959b7a11ad0180bcc5e0be634702a433e418f0710b46628bfc864bffbd",
+      "original_entry_sha256": "7f93af18d75e92a007d465bbcfc3c659735f3432ab5bbceee76e62a4a9d88fa9",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.8612790107727051,
+            -0.5030031800270081,
+            -0.0720151960849762,
+            -286.7431335449219
+          ],
+          [
+            0.501537561416626,
+            -0.8642794489860535,
+            0.038484737277030945,
+            -628.8115844726562
+          ],
+          [
+            -0.08159919828176498,
+            -0.0029722272884100676,
+            0.9966607689857483,
+            -11.553017616271973
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 18.087957415999995,
+      "iterations": 163,
+      "blank_start": false,
+      "final_detector_shape": [
+        1436,
+        1436
+      ],
+      "final_mtre_mm": 0.41024503111839294,
+      "initial_mtre_mm": 37.141448974609375,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.8603116273880005,
+            -0.5042091608047485,
+            -0.07508043199777603,
+            -271.2281188964844
+          ],
+          [
+            0.5048893094062805,
+            -0.8631137013435364,
+            0.011024493724107742,
+            -596.052490234375
+          ],
+          [
+            -0.07036159932613373,
+            -0.028422802686691284,
+            0.9971165657043457,
+            -32.353271484375
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 22.780501484999945,
+      "iterations_per_stage": [
+        99,
+        23,
+        41
+      ],
+      "observed_steps": 163
+    },
+    {
+      "id": "deepfluoro-native_ncc_geo-004-native",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "initializer_arm": "native_ncc_geo",
+      "view": "004",
+      "mode": "native",
+      "recipe": {
+        "scales": [
+          24,
+          12,
+          6
+        ],
+        "n_itrs": [
+          500,
+          500,
+          500
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "crop": 100,
+        "linearize": true,
+        "equalize": false,
+        "subtract_background": false
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.8256626129150391,
+            -0.5593480467796326,
+            -0.07355897128582001,
+            -275.2615051269531
+          ],
+          [
+            0.561569094657898,
+            -0.8273404240608215,
+            -0.012171179056167603,
+            -529.4886474609375
+          ],
+          [
+            -0.05405041575431824,
+            -0.0513576865196228,
+            0.9972167015075684,
+            -79.66413116455078
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 4.399913778000041,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "7f3083959b7a11ad0180bcc5e0be634702a433e418f0710b46628bfc864bffbd",
+      "original_entry_sha256": "7f93af18d75e92a007d465bbcfc3c659735f3432ab5bbceee76e62a4a9d88fa9",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.86116623878479,
+            -0.5031695365905762,
+            -0.07220305502414703,
+            -284.1364440917969
+          ],
+          [
+            0.5018210411071777,
+            -0.8641769886016846,
+            0.03706519678235054,
+            -630.504638671875
+          ],
+          [
+            -0.08104629814624786,
+            -0.004313717130571604,
+            0.9967010617256165,
+            -45.05125427246094
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 11.161090110998998,
+      "iterations": 240,
+      "blank_start": false,
+      "final_detector_shape": [
+        1436,
+        1436
+      ],
+      "final_mtre_mm": 0.7041418552398682,
+      "initial_mtre_mm": 95.16033172607422,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.8256627321243286,
+            -0.5593479871749878,
+            -0.07355897128582001,
+            -275.2614440917969
+          ],
+          [
+            0.5615689158439636,
+            -0.8273404836654663,
+            -0.012171139940619469,
+            -529.48876953125
+          ],
+          [
+            -0.05405040830373764,
+            -0.0513576865196228,
+            0.997216522693634,
+            -79.66410827636719
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 16.566992899999946,
+      "iterations_per_stage": [
+        84,
+        115,
+        41
+      ],
+      "observed_steps": 240
+    },
+    {
+      "id": "deepfluoro-native_ncc_geo-004-fixed-pyramid",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "initializer_arm": "native_ncc_geo",
+      "view": "004",
+      "mode": "fixed-pyramid",
+      "recipe": {
+        "scales": [
+          6,
+          6,
+          6
+        ],
+        "n_itrs": [
+          500,
+          500,
+          500
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "crop": 100,
+        "linearize": true,
+        "equalize": false,
+        "subtract_background": false
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.8256626129150391,
+            -0.5593480467796326,
+            -0.07355897128582001,
+            -275.2615051269531
+          ],
+          [
+            0.561569094657898,
+            -0.8273404240608215,
+            -0.012171179056167603,
+            -529.4886474609375
+          ],
+          [
+            -0.05405041575431824,
+            -0.0513576865196228,
+            0.9972167015075684,
+            -79.66413116455078
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 4.870659032999924,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "7f3083959b7a11ad0180bcc5e0be634702a433e418f0710b46628bfc864bffbd",
+      "original_entry_sha256": "7f93af18d75e92a007d465bbcfc3c659735f3432ab5bbceee76e62a4a9d88fa9",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.8610837459564209,
+            -0.5032941699028015,
+            -0.0723164901137352,
+            -284.2013244628906
+          ],
+          [
+            0.5019369125366211,
+            -0.8641045093536377,
+            0.03718467429280281,
+            -630.4364013671875
+          ],
+          [
+            -0.08120383322238922,
+            -0.004279193468391895,
+            0.9966883063316345,
+            -45.03144454956055
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 21.547223525999584,
+      "iterations": 200,
+      "blank_start": false,
+      "final_detector_shape": [
+        1436,
+        1436
+      ],
+      "final_mtre_mm": 0.6684175133705139,
+      "initial_mtre_mm": 95.16033172607422,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.8256627321243286,
+            -0.5593479871749878,
+            -0.07355897128582001,
+            -275.2614440917969
+          ],
+          [
+            0.5615689158439636,
+            -0.8273404836654663,
+            -0.012171139940619469,
+            -529.48876953125
+          ],
+          [
+            -0.05405040830373764,
+            -0.0513576865196228,
+            0.997216522693634,
+            -79.66410827636719
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 27.298561752999944,
+      "iterations_per_stage": [
+        139,
+        23,
+        38
+      ],
+      "observed_steps": 200
+    },
+    {
+      "id": "deepfluoro-native_full_mask-000-native",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "initializer_arm": "native_full_mask",
+      "view": "000",
+      "mode": "native",
+      "recipe": {
+        "scales": [
+          24,
+          12,
+          6
+        ],
+        "n_itrs": [
+          500,
+          500,
+          500
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "crop": 100,
+        "linearize": true,
+        "equalize": false,
+        "subtract_background": false
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.99666827917099,
+            0.004147812724113464,
+            -0.0814565122127533,
+            9.081788063049316
+          ],
+          [
+            -0.002264123409986496,
+            -0.9997283816337585,
+            -0.023204177618026733,
+            -742.7402954101562
+          ],
+          [
+            -0.0815306231379509,
+            -0.022942334413528442,
+            0.9964068531990051,
+            -35.08403778076172
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 3.8906424030000153,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "b526c255e9e0f368ccc9affa40e6fc8f0bfc2a148d66ee8058b32dfb4a4c568a",
+      "original_entry_sha256": "5ccd5117a70ae1dd1bac4c5aed07c084f564bdbc4c517bd2c5d5b6bf7e15d0ba",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.9973559379577637,
+            -0.00029910856392234564,
+            -0.07267031818628311,
+            7.180642127990723
+          ],
+          [
+            -0.0023192272055894136,
+            -0.9993511438369751,
+            0.035943277180194855,
+            -744.0418701171875
+          ],
+          [
+            -0.07263392210006714,
+            0.036016784608364105,
+            0.9967081546783447,
+            14.002080917358398
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 9.947710520000442,
+      "iterations": 183,
+      "blank_start": false,
+      "final_detector_shape": [
+        1436,
+        1436
+      ],
+      "final_mtre_mm": 0.29446426033973694,
+      "initial_mtre_mm": 6.977818965911865,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.9966682195663452,
+            0.00414776848629117,
+            -0.0814565122127533,
+            9.08173656463623
+          ],
+          [
+            -0.0022640619426965714,
+            -0.9997282028198242,
+            -0.02320406585931778,
+            -742.740478515625
+          ],
+          [
+            -0.0815306156873703,
+            -0.022942334413528442,
+            0.9964067339897156,
+            -35.08396530151367
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 14.834645497999986,
+      "iterations_per_stage": [
+        83,
+        57,
+        43
+      ],
+      "observed_steps": 183
+    },
+    {
+      "id": "deepfluoro-native_full_mask-000-fixed-pyramid",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "initializer_arm": "native_full_mask",
+      "view": "000",
+      "mode": "fixed-pyramid",
+      "recipe": {
+        "scales": [
+          6,
+          6,
+          6
+        ],
+        "n_itrs": [
+          500,
+          500,
+          500
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "crop": 100,
+        "linearize": true,
+        "equalize": false,
+        "subtract_background": false
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.99666827917099,
+            0.004147812724113464,
+            -0.0814565122127533,
+            9.081788063049316
+          ],
+          [
+            -0.002264123409986496,
+            -0.9997283816337585,
+            -0.023204177618026733,
+            -742.7402954101562
+          ],
+          [
+            -0.0815306231379509,
+            -0.022942334413528442,
+            0.9964068531990051,
+            -35.08403778076172
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 3.7768297310000207,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "b526c255e9e0f368ccc9affa40e6fc8f0bfc2a148d66ee8058b32dfb4a4c568a",
+      "original_entry_sha256": "5ccd5117a70ae1dd1bac4c5aed07c084f564bdbc4c517bd2c5d5b6bf7e15d0ba",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.9973627924919128,
+            -0.0004199097165837884,
+            -0.0725763738155365,
+            7.082541465759277
+          ],
+          [
+            -0.0021887386683374643,
+            -0.9993544220924377,
+            0.035860225558280945,
+            -744.01953125
+          ],
+          [
+            -0.07254458218812943,
+            0.03592450171709061,
+            0.9967179894447327,
+            13.944223403930664
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 17.05331305599975,
+      "iterations": 146,
+      "blank_start": false,
+      "final_detector_shape": [
+        1436,
+        1436
+      ],
+      "final_mtre_mm": 0.3218509256839752,
+      "initial_mtre_mm": 6.977818965911865,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.9966682195663452,
+            0.00414776848629117,
+            -0.0814565122127533,
+            9.08173656463623
+          ],
+          [
+            -0.0022640619426965714,
+            -0.9997282028198242,
+            -0.02320406585931778,
+            -742.740478515625
+          ],
+          [
+            -0.0815306156873703,
+            -0.022942334413528442,
+            0.9964067339897156,
+            -35.08396530151367
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 21.839464237000016,
+      "iterations_per_stage": [
+        89,
+        23,
+        34
+      ],
+      "observed_steps": 146
+    },
+    {
+      "id": "deepfluoro-native_full_mask-001-native",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "initializer_arm": "native_full_mask",
+      "view": "001",
+      "mode": "native",
+      "recipe": {
+        "scales": [
+          24,
+          12,
+          6
+        ],
+        "n_itrs": [
+          500,
+          500,
+          500
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "crop": 100,
+        "linearize": true,
+        "equalize": false,
+        "subtract_background": false
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.9956628084182739,
+            -0.00469568558037281,
+            -0.09291595220565796,
+            5.101661205291748
+          ],
+          [
+            0.004724723286926746,
+            -0.9999889135360718,
+            -9.271502494812012e-05,
+            -788.7906494140625
+          ],
+          [
+            -0.09291448444128036,
+            -0.0005312561988830566,
+            0.9956739544868469,
+            -16.87104034423828
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 3.861195219000024,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "b526c255e9e0f368ccc9affa40e6fc8f0bfc2a148d66ee8058b32dfb4a4c568a",
+      "original_entry_sha256": "5ccd5117a70ae1dd1bac4c5aed07c084f564bdbc4c517bd2c5d5b6bf7e15d0ba",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.9973570704460144,
+            -0.000791163882240653,
+            -0.07265197485685349,
+            6.585522174835205
+          ],
+          [
+            -0.0018862781580537558,
+            -0.9993217587471008,
+            0.03677697479724884,
+            -792.128173828125
+          ],
+          [
+            -0.07263179868459702,
+            0.03681681677699089,
+            0.9966790676116943,
+            15.683012962341309
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 8.666128332999733,
+      "iterations": 155,
+      "blank_start": false,
+      "final_detector_shape": [
+        1436,
+        1436
+      ],
+      "final_mtre_mm": 0.40010955929756165,
+      "initial_mtre_mm": 6.970803737640381,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.9956628680229187,
+            -0.0046957870945334435,
+            -0.09291595220565796,
+            5.10156774520874
+          ],
+          [
+            0.0047248350456357,
+            -0.999988853931427,
+            -9.264540858566761e-05,
+            -788.7907104492188
+          ],
+          [
+            -0.09291449189186096,
+            -0.0005312561988830566,
+            0.9956739544868469,
+            -16.87099266052246
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 13.330533016000004,
+      "iterations_per_stage": [
+        59,
+        56,
+        40
+      ],
+      "observed_steps": 155
+    },
+    {
+      "id": "deepfluoro-native_full_mask-001-fixed-pyramid",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "initializer_arm": "native_full_mask",
+      "view": "001",
+      "mode": "fixed-pyramid",
+      "recipe": {
+        "scales": [
+          6,
+          6,
+          6
+        ],
+        "n_itrs": [
+          500,
+          500,
+          500
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "crop": 100,
+        "linearize": true,
+        "equalize": false,
+        "subtract_background": false
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.9956628084182739,
+            -0.00469568558037281,
+            -0.09291595220565796,
+            5.101661205291748
+          ],
+          [
+            0.004724723286926746,
+            -0.9999889135360718,
+            -9.271502494812012e-05,
+            -788.7906494140625
+          ],
+          [
+            -0.09291448444128036,
+            -0.0005312561988830566,
+            0.9956739544868469,
+            -16.87104034423828
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 5.135176817999991,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "b526c255e9e0f368ccc9affa40e6fc8f0bfc2a148d66ee8058b32dfb4a4c568a",
+      "original_entry_sha256": "5ccd5117a70ae1dd1bac4c5aed07c084f564bdbc4c517bd2c5d5b6bf7e15d0ba",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.9973573088645935,
+            -0.0006901464657858014,
+            -0.07264925539493561,
+            6.662528991699219
+          ],
+          [
+            -0.0019767973572015762,
+            -0.9993268847465515,
+            0.03663155809044838,
+            -792.151611328125
+          ],
+          [
+            -0.07262563705444336,
+            0.036678362637758255,
+            0.9966846108436584,
+            15.57307243347168
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 14.83280575200115,
+      "iterations": 130,
+      "blank_start": false,
+      "final_detector_shape": [
+        1436,
+        1436
+      ],
+      "final_mtre_mm": 0.40372535586357117,
+      "initial_mtre_mm": 6.970803737640381,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.9956628680229187,
+            -0.0046957870945334435,
+            -0.09291595220565796,
+            5.10156774520874
+          ],
+          [
+            0.0047248350456357,
+            -0.999988853931427,
+            -9.264540858566761e-05,
+            -788.7907104492188
+          ],
+          [
+            -0.09291449189186096,
+            -0.0005312561988830566,
+            0.9956739544868469,
+            -16.87099266052246
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 20.756124175999958,
+      "iterations_per_stage": [
+        71,
+        23,
+        36
+      ],
+      "observed_steps": 130
+    },
+    {
+      "id": "deepfluoro-native_full_mask-002-native",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "initializer_arm": "native_full_mask",
+      "view": "002",
+      "mode": "native",
+      "recipe": {
+        "scales": [
+          24,
+          12,
+          6
+        ],
+        "n_itrs": [
+          500,
+          500,
+          500
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "crop": 100,
+        "linearize": true,
+        "equalize": false,
+        "subtract_background": false
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.8400140404701233,
+            -0.5375918745994568,
+            -0.07329066097736359,
+            -302.2243957519531
+          ],
+          [
+            0.5369184613227844,
+            -0.8430906534194946,
+            0.03028520941734314,
+            -594.695068359375
+          ],
+          [
+            -0.07807173579931259,
+            -0.013911038637161255,
+            0.9968507885932922,
+            -18.232513427734375
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 3.7587423130000843,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "b526c255e9e0f368ccc9affa40e6fc8f0bfc2a148d66ee8058b32dfb4a4c568a",
+      "original_entry_sha256": "5ccd5117a70ae1dd1bac4c5aed07c084f564bdbc4c517bd2c5d5b6bf7e15d0ba",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.8613842129707336,
+            -0.5028053522109985,
+            -0.07213855534791946,
+            -286.6779479980469
+          ],
+          [
+            0.5013489723205566,
+            -0.8643940687179565,
+            0.038368575274944305,
+            -629.00830078125
+          ],
+          [
+            -0.08164806663990021,
+            -0.003116506151854992,
+            0.9966563582420349,
+            -11.645029067993164
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 8.186041503000297,
+      "iterations": 138,
+      "blank_start": false,
+      "final_detector_shape": [
+        1436,
+        1436
+      ],
+      "final_mtre_mm": 0.5521419644355774,
+      "initial_mtre_mm": 24.576866149902344,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.8400140404701233,
+            -0.537591814994812,
+            -0.0732906311750412,
+            -302.22442626953125
+          ],
+          [
+            0.5369183421134949,
+            -0.8430905342102051,
+            0.03028525784611702,
+            -594.6952514648438
+          ],
+          [
+            -0.07807173579931259,
+            -0.013911038637161255,
+            0.9968507289886475,
+            -18.232471466064453
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 12.71108191899998,
+      "iterations_per_stage": [
+        53,
+        48,
+        37
+      ],
+      "observed_steps": 138
+    },
+    {
+      "id": "deepfluoro-native_full_mask-002-fixed-pyramid",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "initializer_arm": "native_full_mask",
+      "view": "002",
+      "mode": "fixed-pyramid",
+      "recipe": {
+        "scales": [
+          6,
+          6,
+          6
+        ],
+        "n_itrs": [
+          500,
+          500,
+          500
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "crop": 100,
+        "linearize": true,
+        "equalize": false,
+        "subtract_background": false
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.8400140404701233,
+            -0.5375918745994568,
+            -0.07329066097736359,
+            -302.2243957519531
+          ],
+          [
+            0.5369184613227844,
+            -0.8430906534194946,
+            0.03028520941734314,
+            -594.695068359375
+          ],
+          [
+            -0.07807173579931259,
+            -0.013911038637161255,
+            0.9968507885932922,
+            -18.232513427734375
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 4.1616711159999795,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "b526c255e9e0f368ccc9affa40e6fc8f0bfc2a148d66ee8058b32dfb4a4c568a",
+      "original_entry_sha256": "5ccd5117a70ae1dd1bac4c5aed07c084f564bdbc4c517bd2c5d5b6bf7e15d0ba",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.8613254427909851,
+            -0.5029247999191284,
+            -0.07200868427753448,
+            -286.68048095703125
+          ],
+          [
+            0.5014647245407104,
+            -0.8643248677253723,
+            0.03841375559568405,
+            -628.8001098632812
+          ],
+          [
+            -0.08155812323093414,
+            -0.003023074474185705,
+            0.9966639876365662,
+            -11.581120491027832
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 17.61286697799983,
+      "iterations": 159,
+      "blank_start": false,
+      "final_detector_shape": [
+        1436,
+        1436
+      ],
+      "final_mtre_mm": 0.37026944756507874,
+      "initial_mtre_mm": 24.576866149902344,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.8400140404701233,
+            -0.537591814994812,
+            -0.0732906311750412,
+            -302.22442626953125
+          ],
+          [
+            0.5369183421134949,
+            -0.8430905342102051,
+            0.03028525784611702,
+            -594.6952514648438
+          ],
+          [
+            -0.07807173579931259,
+            -0.013911038637161255,
+            0.9968507289886475,
+            -18.232471466064453
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 22.580021363000014,
+      "iterations_per_stage": [
+        99,
+        23,
+        37
+      ],
+      "observed_steps": 159
+    },
+    {
+      "id": "deepfluoro-native_full_mask-004-native",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "initializer_arm": "native_full_mask",
+      "view": "004",
+      "mode": "native",
+      "recipe": {
+        "scales": [
+          24,
+          12,
+          6
+        ],
+        "n_itrs": [
+          500,
+          500,
+          500
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "crop": 100,
+        "linearize": true,
+        "equalize": false,
+        "subtract_background": false
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.819771945476532,
+            -0.5700767040252686,
+            -0.054649487137794495,
+            -320.0906982421875
+          ],
+          [
+            0.5717822313308716,
+            -0.8201087713241577,
+            -0.022071242332458496,
+            -576.691162109375
+          ],
+          [
+            -0.032236263155937195,
+            -0.049340903759002686,
+            0.9982617497444153,
+            -77.93091583251953
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 3.7414698479999515,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "b526c255e9e0f368ccc9affa40e6fc8f0bfc2a148d66ee8058b32dfb4a4c568a",
+      "original_entry_sha256": "5ccd5117a70ae1dd1bac4c5aed07c084f564bdbc4c517bd2c5d5b6bf7e15d0ba",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.8612590432167053,
+            -0.5030033588409424,
+            -0.07225268334150314,
+            -284.0991516113281
+          ],
+          [
+            0.5016566514968872,
+            -0.8642735481262207,
+            0.037038300186395645,
+            -630.7120361328125
+          ],
+          [
+            -0.081076480448246,
+            -0.004346469882875681,
+            0.9966984391212463,
+            -45.073856353759766
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 10.1689842220012,
+      "iterations": 173,
+      "blank_start": false,
+      "final_detector_shape": [
+        1436,
+        1436
+      ],
+      "final_mtre_mm": 0.8787895441055298,
+      "initial_mtre_mm": 32.578182220458984,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.8197720646858215,
+            -0.5700765252113342,
+            -0.0546494796872139,
+            -320.09063720703125
+          ],
+          [
+            0.5717819929122925,
+            -0.8201087117195129,
+            -0.02207115665078163,
+            -576.69140625
+          ],
+          [
+            -0.032236259430646896,
+            -0.049340903759002686,
+            0.9982616305351257,
+            -77.93087768554688
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 14.700255722999827,
+      "iterations_per_stage": [
+        75,
+        56,
+        42
+      ],
+      "observed_steps": 173
+    },
+    {
+      "id": "deepfluoro-native_full_mask-004-fixed-pyramid",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "deepfluoro",
+      "subject": "subject01",
+      "initializer_arm": "native_full_mask",
+      "view": "004",
+      "mode": "fixed-pyramid",
+      "recipe": {
+        "scales": [
+          6,
+          6,
+          6
+        ],
+        "n_itrs": [
+          500,
+          500,
+          500
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "crop": 100,
+        "linearize": true,
+        "equalize": false,
+        "subtract_background": false
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.819771945476532,
+            -0.5700767040252686,
+            -0.054649487137794495,
+            -320.0906982421875
+          ],
+          [
+            0.5717822313308716,
+            -0.8201087713241577,
+            -0.022071242332458496,
+            -576.691162109375
+          ],
+          [
+            -0.032236263155937195,
+            -0.049340903759002686,
+            0.9982617497444153,
+            -77.93091583251953
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 3.8244851009999365,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "b526c255e9e0f368ccc9affa40e6fc8f0bfc2a148d66ee8058b32dfb4a4c568a",
+      "original_entry_sha256": "5ccd5117a70ae1dd1bac4c5aed07c084f564bdbc4c517bd2c5d5b6bf7e15d0ba",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.8611475825309753,
+            -0.5031956434249878,
+            -0.0722423866391182,
+            -284.1026306152344
+          ],
+          [
+            0.5018599033355713,
+            -0.86416095495224,
+            0.036912426352500916,
+            -630.3651733398438
+          ],
+          [
+            -0.08100321888923645,
+            -0.004468509461730719,
+            0.9967038035392761,
+            -45.17634582519531
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 17.507026760998997,
+      "iterations": 146,
+      "blank_start": false,
+      "final_detector_shape": [
+        1436,
+        1436
+      ],
+      "final_mtre_mm": 0.5599600672721863,
+      "initial_mtre_mm": 32.578182220458984,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.8197720646858215,
+            -0.5700765252113342,
+            -0.0546494796872139,
+            -320.09063720703125
+          ],
+          [
+            0.5717819929122925,
+            -0.8201087117195129,
+            -0.02207115665078163,
+            -576.69140625
+          ],
+          [
+            -0.032236259430646896,
+            -0.049340903759002686,
+            0.9982616305351257,
+            -77.93087768554688
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 22.133257830000048,
+      "iterations_per_stage": [
+        54,
+        69,
+        23
+      ],
+      "observed_steps": 146
+    },
+    {
+      "id": "femur-native_ncc_geo-08-native",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "femur",
+      "subject": "subject01",
+      "initializer_arm": "native_ncc_geo",
+      "view": "08",
+      "mode": "native",
+      "recipe": {
+        "scales": [
+          16,
+          8,
+          4
+        ],
+        "n_itrs": [
+          500,
+          250,
+          100
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "crop": 20,
+        "linearize": true,
+        "equalize": true,
+        "subtract_background": true
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.9722551703453064,
+            -0.20961758494377136,
+            0.10382771492004395,
+            -126.56741333007812
+          ],
+          [
+            0.22193828225135803,
+            -0.9668474197387695,
+            0.12629041075706482,
+            -723.7869873046875
+          ],
+          [
+            0.07391290366649628,
+            0.14582985639572144,
+            0.9865447878837585,
+            117.6175537109375
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 10.699387013999967,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "f564e0f38286bd4c0d90d23131e7a9c81e55d640dce10247410d747ca538a83f",
+      "original_entry_sha256": "c5724d1bed6b9076bc0ab38852011da98b33f090e5addd1ca4a9b79961c9d3a7",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.9468534588813782,
+            -0.32078784704208374,
+            0.02374042198061943,
+            -202.36473083496094
+          ],
+          [
+            0.32000651955604553,
+            -0.9468874931335449,
+            -0.03162126988172531,
+            -670.181396484375
+          ],
+          [
+            0.032623227685689926,
+            -0.022343620657920837,
+            0.9992179274559021,
+            -0.6120920181274414
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 11.10778783500109,
+      "iterations": 164,
+      "blank_start": false,
+      "final_detector_shape": [
+        956,
+        956
+      ],
+      "final_mtre_mm": 2.1509876251220703,
+      "initial_mtre_mm": 40.20097351074219,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.972255289554596,
+            -0.2096174955368042,
+            0.10382772982120514,
+            -126.56733703613281
+          ],
+          [
+            0.22193822264671326,
+            -0.9668474793434143,
+            0.126290425658226,
+            -723.786865234375
+          ],
+          [
+            0.07391289621591568,
+            0.14582987129688263,
+            0.9865447282791138,
+            117.6175537109375
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 55.20746287599991,
+      "iterations_per_stage": [
+        76,
+        42,
+        46
+      ],
+      "observed_steps": 164
+    },
+    {
+      "id": "femur-native_ncc_geo-08-fixed-pyramid",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "femur",
+      "subject": "subject01",
+      "initializer_arm": "native_ncc_geo",
+      "view": "08",
+      "mode": "fixed-pyramid",
+      "recipe": {
+        "scales": [
+          4,
+          4,
+          4
+        ],
+        "n_itrs": [
+          500,
+          250,
+          100
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "crop": 20,
+        "linearize": true,
+        "equalize": true,
+        "subtract_background": true
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.9722551703453064,
+            -0.20961758494377136,
+            0.10382771492004395,
+            -126.56741333007812
+          ],
+          [
+            0.22193828225135803,
+            -0.9668474197387695,
+            0.12629041075706482,
+            -723.7869873046875
+          ],
+          [
+            0.07391290366649628,
+            0.14582985639572144,
+            0.9865447878837585,
+            117.6175537109375
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 10.837644577999981,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "f564e0f38286bd4c0d90d23131e7a9c81e55d640dce10247410d747ca538a83f",
+      "original_entry_sha256": "c5724d1bed6b9076bc0ab38852011da98b33f090e5addd1ca4a9b79961c9d3a7",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.9856280088424683,
+            -0.1594325751066208,
+            0.055844925343990326,
+            -84.70516967773438
+          ],
+          [
+            0.16286644339561462,
+            -0.9846000075340271,
+            0.06354042887687683,
+            -709.729736328125
+          ],
+          [
+            0.04485449939966202,
+            0.07172249257564545,
+            0.9964155554771423,
+            64.37942504882812
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 17.151316496000163,
+      "iterations": 128,
+      "blank_start": false,
+      "final_detector_shape": [
+        956,
+        956
+      ],
+      "final_mtre_mm": 18.416854858398438,
+      "initial_mtre_mm": 40.20097351074219,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.972255289554596,
+            -0.2096174955368042,
+            0.10382772982120514,
+            -126.56733703613281
+          ],
+          [
+            0.22193822264671326,
+            -0.9668474793434143,
+            0.126290425658226,
+            -723.786865234375
+          ],
+          [
+            0.07391289621591568,
+            0.14582987129688263,
+            0.9865447282791138,
+            117.6175537109375
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 63.224461336000104,
+      "iterations_per_stage": [
+        54,
+        51,
+        23
+      ],
+      "observed_steps": 128
+    },
+    {
+      "id": "femur-native_ncc_geo-09-native",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "femur",
+      "subject": "subject01",
+      "initializer_arm": "native_ncc_geo",
+      "view": "09",
+      "mode": "native",
+      "recipe": {
+        "scales": [
+          16,
+          8,
+          4
+        ],
+        "n_itrs": [
+          500,
+          250,
+          100
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "crop": 20,
+        "linearize": true,
+        "equalize": true,
+        "subtract_background": true
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.922736644744873,
+            -0.3670889139175415,
+            0.11748548597097397,
+            -253.8289031982422
+          ],
+          [
+            0.3761666715145111,
+            -0.9241304993629456,
+            0.06694309413433075,
+            -716.6270751953125
+          ],
+          [
+            0.08399784564971924,
+            0.10596500337123871,
+            0.9908156991004944,
+            89.53909301757812
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 11.116971950999869,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "f564e0f38286bd4c0d90d23131e7a9c81e55d640dce10247410d747ca538a83f",
+      "original_entry_sha256": "c5724d1bed6b9076bc0ab38852011da98b33f090e5addd1ca4a9b79961c9d3a7",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.8915656208992004,
+            -0.45188212394714355,
+            0.03021974489092827,
+            -300.7406311035156
+          ],
+          [
+            0.451565682888031,
+            -0.8920763731002808,
+            -0.016973676159977913,
+            -648.61572265625
+          ],
+          [
+            0.03462842106819153,
+            -0.001486946945078671,
+            0.9993991255760193,
+            13.14074993133545
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 12.664316996000025,
+      "iterations": 234,
+      "blank_start": false,
+      "final_detector_shape": [
+        956,
+        956
+      ],
+      "final_mtre_mm": 1.9430593252182007,
+      "initial_mtre_mm": 45.532779693603516,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.9227367043495178,
+            -0.3670888841152191,
+            0.11748549342155457,
+            -253.8289794921875
+          ],
+          [
+            0.37616679072380066,
+            -0.9241304993629456,
+            0.06694310903549194,
+            -716.6270141601562
+          ],
+          [
+            0.08399785310029984,
+            0.10596500337123871,
+            0.9908157587051392,
+            89.53910827636719
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 59.5472969089999,
+      "iterations_per_stage": [
+        109,
+        84,
+        41
+      ],
+      "observed_steps": 234
+    },
+    {
+      "id": "femur-native_ncc_geo-09-fixed-pyramid",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "femur",
+      "subject": "subject01",
+      "initializer_arm": "native_ncc_geo",
+      "view": "09",
+      "mode": "fixed-pyramid",
+      "recipe": {
+        "scales": [
+          4,
+          4,
+          4
+        ],
+        "n_itrs": [
+          500,
+          250,
+          100
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "crop": 20,
+        "linearize": true,
+        "equalize": true,
+        "subtract_background": true
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.922736644744873,
+            -0.3670889139175415,
+            0.11748548597097397,
+            -253.8289031982422
+          ],
+          [
+            0.3761666715145111,
+            -0.9241304993629456,
+            0.06694309413433075,
+            -716.6270751953125
+          ],
+          [
+            0.08399784564971924,
+            0.10596500337123871,
+            0.9908156991004944,
+            89.53909301757812
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 10.82042156600005,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "f564e0f38286bd4c0d90d23131e7a9c81e55d640dce10247410d747ca538a83f",
+      "original_entry_sha256": "c5724d1bed6b9076bc0ab38852011da98b33f090e5addd1ca4a9b79961c9d3a7",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.8910204172134399,
+            -0.45298823714256287,
+            0.029735548421740532,
+            -301.57818603515625
+          ],
+          [
+            0.45262449979782104,
+            -0.8915116786956787,
+            -0.018382541835308075,
+            -648.4053344726562
+          ],
+          [
+            0.03483666479587555,
+            -0.0029201828874647617,
+            0.9993886947631836,
+            12.151023864746094
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 23.25325318599903,
+      "iterations": 175,
+      "blank_start": false,
+      "final_detector_shape": [
+        956,
+        956
+      ],
+      "final_mtre_mm": 1.8399897813796997,
+      "initial_mtre_mm": 45.532779693603516,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.9227367043495178,
+            -0.3670888841152191,
+            0.11748549342155457,
+            -253.8289794921875
+          ],
+          [
+            0.37616679072380066,
+            -0.9241304993629456,
+            0.06694310903549194,
+            -716.6270141601562
+          ],
+          [
+            0.08399785310029984,
+            0.10596500337123871,
+            0.9908157587051392,
+            89.53910827636719
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 69.38039331999994,
+      "iterations_per_stage": [
+        117,
+        23,
+        35
+      ],
+      "observed_steps": 175
+    },
+    {
+      "id": "femur-native_ncc_geo-11-native",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "femur",
+      "subject": "subject01",
+      "initializer_arm": "native_ncc_geo",
+      "view": "11",
+      "mode": "native",
+      "recipe": {
+        "scales": [
+          16,
+          8,
+          4
+        ],
+        "n_itrs": [
+          500,
+          250,
+          100
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "crop": 20,
+        "linearize": true,
+        "equalize": true,
+        "subtract_background": true
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.8097873330116272,
+            -0.576737105846405,
+            0.10779040306806564,
+            -411.3203125
+          ],
+          [
+            0.5806159973144531,
+            -0.8141570687294006,
+            0.005760997533798218,
+            -629.1046142578125
+          ],
+          [
+            0.08443576097488403,
+            0.06724999845027924,
+            0.9941569566726685,
+            67.98846435546875
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 10.917326771000035,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "f564e0f38286bd4c0d90d23131e7a9c81e55d640dce10247410d747ca538a83f",
+      "original_entry_sha256": "c5724d1bed6b9076bc0ab38852011da98b33f090e5addd1ca4a9b79961c9d3a7",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.8055692315101624,
+            -0.5917484164237976,
+            0.029867729172110558,
+            -406.8372497558594
+          ],
+          [
+            0.591559648513794,
+            -0.8061073422431946,
+            -0.01575215719640255,
+            -592.3777465820312
+          ],
+          [
+            0.03339790925383568,
+            0.004979091230779886,
+            0.9994297027587891,
+            17.880582809448242
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 14.01915140400024,
+      "iterations": 232,
+      "blank_start": false,
+      "final_detector_shape": [
+        956,
+        956
+      ],
+      "final_mtre_mm": 1.5401935577392578,
+      "initial_mtre_mm": 35.48556137084961,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.809787392616272,
+            -0.5767371654510498,
+            0.10779041051864624,
+            -411.32037353515625
+          ],
+          [
+            0.5806161761283875,
+            -0.8141570687294006,
+            0.00576096773147583,
+            -629.1044921875
+          ],
+          [
+            0.08443575352430344,
+            0.06725000590085983,
+            0.9941569566726685,
+            67.98844909667969
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 59.74981022599991,
+      "iterations_per_stage": [
+        108,
+        69,
+        55
+      ],
+      "observed_steps": 232
+    },
+    {
+      "id": "femur-native_ncc_geo-11-fixed-pyramid",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "femur",
+      "subject": "subject01",
+      "initializer_arm": "native_ncc_geo",
+      "view": "11",
+      "mode": "fixed-pyramid",
+      "recipe": {
+        "scales": [
+          4,
+          4,
+          4
+        ],
+        "n_itrs": [
+          500,
+          250,
+          100
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "crop": 20,
+        "linearize": true,
+        "equalize": true,
+        "subtract_background": true
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.8097873330116272,
+            -0.576737105846405,
+            0.10779040306806564,
+            -411.3203125
+          ],
+          [
+            0.5806159973144531,
+            -0.8141570687294006,
+            0.005760997533798218,
+            -629.1046142578125
+          ],
+          [
+            0.08443576097488403,
+            0.06724999845027924,
+            0.9941569566726685,
+            67.98846435546875
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 10.713806341000009,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "f564e0f38286bd4c0d90d23131e7a9c81e55d640dce10247410d747ca538a83f",
+      "original_entry_sha256": "c5724d1bed6b9076bc0ab38852011da98b33f090e5addd1ca4a9b79961c9d3a7",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.8008575439453125,
+            -0.5980481505393982,
+            0.031074095517396927,
+            -411.35247802734375
+          ],
+          [
+            0.5980165004730225,
+            -0.8014037609100342,
+            -0.01133024226874113,
+            -589.3587646484375
+          ],
+          [
+            0.031678926199674606,
+            0.009508909657597542,
+            0.9994528293609619,
+            21.01627540588379
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 22.1254956999976,
+      "iterations": 154,
+      "blank_start": false,
+      "final_detector_shape": [
+        956,
+        956
+      ],
+      "final_mtre_mm": 1.6286476850509644,
+      "initial_mtre_mm": 35.48556137084961,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.809787392616272,
+            -0.5767371654510498,
+            0.10779041051864624,
+            -411.32037353515625
+          ],
+          [
+            0.5806161761283875,
+            -0.8141570687294006,
+            0.00576096773147583,
+            -629.1044921875
+          ],
+          [
+            0.08443575352430344,
+            0.06725000590085983,
+            0.9941569566726685,
+            67.98844909667969
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 72.50576987199997,
+      "iterations_per_stage": [
+        105,
+        23,
+        26
+      ],
+      "observed_steps": 154
+    },
+    {
+      "id": "femur-native_full_mask-04-native",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "femur",
+      "subject": "subject01",
+      "initializer_arm": "native_full_mask",
+      "view": "04",
+      "mode": "native",
+      "recipe": {
+        "scales": [
+          16,
+          8,
+          4
+        ],
+        "n_itrs": [
+          500,
+          250,
+          100
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "crop": 20,
+        "linearize": true,
+        "equalize": true,
+        "subtract_background": true
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.9980356693267822,
+            -0.037159476429224014,
+            0.050438448786735535,
+            9.57379150390625
+          ],
+          [
+            0.04021276906132698,
+            -0.9973312616348267,
+            0.06093691289424896,
+            -777.825439453125
+          ],
+          [
+            0.048039510846138,
+            0.06284546852111816,
+            0.9968664646148682,
+            62.7581787109375
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 10.788848413000096,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "37fc59fcfd9293113b838a9717d311c54168b0c04d9345c88ec74b7ae5ad4840",
+      "original_entry_sha256": "dce9e1e33771c757399607aa0929944109786ce6205718308d05a43d5eaab6e8",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.99937504529953,
+            -0.01923273503780365,
+            0.029657751321792603,
+            19.9940128326416
+          ],
+          [
+            0.018634982407093048,
+            -0.999620258808136,
+            -0.020301388576626778,
+            -713.8096313476562
+          ],
+          [
+            0.030036937445402145,
+            -0.01973602920770645,
+            0.9993538856506348,
+            0.8760862350463867
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 15.27982080000038,
+      "iterations": 277,
+      "blank_start": false,
+      "final_detector_shape": [
+        956,
+        956
+      ],
+      "final_mtre_mm": 1.6798927783966064,
+      "initial_mtre_mm": 63.688880920410156,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.9980356097221375,
+            -0.037159401923418045,
+            0.050438497215509415,
+            9.573770523071289
+          ],
+          [
+            0.04021279141306877,
+            -0.9973312616348267,
+            0.06093690171837807,
+            -777.825439453125
+          ],
+          [
+            0.048039510846138,
+            0.06284546852111816,
+            0.9968664050102234,
+            62.75817108154297
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 59.814259643000014,
+      "iterations_per_stage": [
+        134,
+        81,
+        62
+      ],
+      "observed_steps": 277
+    },
+    {
+      "id": "femur-native_full_mask-04-fixed-pyramid",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "femur",
+      "subject": "subject01",
+      "initializer_arm": "native_full_mask",
+      "view": "04",
+      "mode": "fixed-pyramid",
+      "recipe": {
+        "scales": [
+          4,
+          4,
+          4
+        ],
+        "n_itrs": [
+          500,
+          250,
+          100
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "crop": 20,
+        "linearize": true,
+        "equalize": true,
+        "subtract_background": true
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.9980356693267822,
+            -0.037159476429224014,
+            0.050438448786735535,
+            9.57379150390625
+          ],
+          [
+            0.04021276906132698,
+            -0.9973312616348267,
+            0.06093691289424896,
+            -777.825439453125
+          ],
+          [
+            0.048039510846138,
+            0.06284546852111816,
+            0.9968664646148682,
+            62.7581787109375
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 10.896177358000159,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "37fc59fcfd9293113b838a9717d311c54168b0c04d9345c88ec74b7ae5ad4840",
+      "original_entry_sha256": "dce9e1e33771c757399607aa0929944109786ce6205718308d05a43d5eaab6e8",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.9993709921836853,
+            -0.019157858565449715,
+            0.029842065647244453,
+            20.036643981933594
+          ],
+          [
+            0.01844835840165615,
+            -0.9995447993278503,
+            -0.02387174591422081,
+            -713.4035034179688
+          ],
+          [
+            0.03028581291437149,
+            -0.023306194692850113,
+            0.9992695450782776,
+            -1.5713272094726562
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 21.36312829000076,
+      "iterations": 166,
+      "blank_start": false,
+      "final_detector_shape": [
+        956,
+        956
+      ],
+      "final_mtre_mm": 1.8680187463760376,
+      "initial_mtre_mm": 63.688880920410156,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.9980356097221375,
+            -0.037159401923418045,
+            0.050438497215509415,
+            9.573770523071289
+          ],
+          [
+            0.04021279141306877,
+            -0.9973312616348267,
+            0.06093690171837807,
+            -777.825439453125
+          ],
+          [
+            0.048039510846138,
+            0.06284546852111816,
+            0.9968664050102234,
+            62.75817108154297
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 67.08027402900007,
+      "iterations_per_stage": [
+        94,
+        34,
+        38
+      ],
+      "observed_steps": 166
+    },
+    {
+      "id": "femur-native_full_mask-08-native",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "femur",
+      "subject": "subject01",
+      "initializer_arm": "native_full_mask",
+      "view": "08",
+      "mode": "native",
+      "recipe": {
+        "scales": [
+          16,
+          8,
+          4
+        ],
+        "n_itrs": [
+          500,
+          250,
+          100
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "crop": 20,
+        "linearize": true,
+        "equalize": true,
+        "subtract_background": true
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.9315893650054932,
+            -0.3510875403881073,
+            0.09422769397497177,
+            -212.66342163085938
+          ],
+          [
+            0.35316038131713867,
+            -0.9355450868606567,
+            0.005755484104156494,
+            -642.7410888671875
+          ],
+          [
+            0.08613361418247223,
+            0.038639187812805176,
+            0.9955340623855591,
+            41.617889404296875
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 11.170591528000159,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "37fc59fcfd9293113b838a9717d311c54168b0c04d9345c88ec74b7ae5ad4840",
+      "original_entry_sha256": "dce9e1e33771c757399607aa0929944109786ce6205718308d05a43d5eaab6e8",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.947015643119812,
+            -0.32026562094688416,
+            0.024316638708114624,
+            -202.10174560546875
+          ],
+          [
+            0.31953802704811096,
+            -0.9471111297607422,
+            -0.029595162719488144,
+            -670.592041015625
+          ],
+          [
+            0.03250887244939804,
+            -0.02025698870420456,
+            0.9992661476135254,
+            0.7775745391845703
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 10.650946603998364,
+      "iterations": 184,
+      "blank_start": false,
+      "final_detector_shape": [
+        956,
+        956
+      ],
+      "final_mtre_mm": 2.033194065093994,
+      "initial_mtre_mm": 24.061689376831055,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.9315893650054932,
+            -0.3510875105857849,
+            0.09422771632671356,
+            -212.66346740722656
+          ],
+          [
+            0.35316047072410583,
+            -0.9355450868606567,
+            0.00575542077422142,
+            -642.7411499023438
+          ],
+          [
+            0.08613361418247223,
+            0.038639187812805176,
+            0.9955340623855591,
+            41.61785888671875
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 56.90553144900014,
+      "iterations_per_stage": [
+        88,
+        58,
+        38
+      ],
+      "observed_steps": 184
+    },
+    {
+      "id": "femur-native_full_mask-08-fixed-pyramid",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "femur",
+      "subject": "subject01",
+      "initializer_arm": "native_full_mask",
+      "view": "08",
+      "mode": "fixed-pyramid",
+      "recipe": {
+        "scales": [
+          4,
+          4,
+          4
+        ],
+        "n_itrs": [
+          500,
+          250,
+          100
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "crop": 20,
+        "linearize": true,
+        "equalize": true,
+        "subtract_background": true
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.9315893650054932,
+            -0.3510875403881073,
+            0.09422769397497177,
+            -212.66342163085938
+          ],
+          [
+            0.35316038131713867,
+            -0.9355450868606567,
+            0.005755484104156494,
+            -642.7410888671875
+          ],
+          [
+            0.08613361418247223,
+            0.038639187812805176,
+            0.9955340623855591,
+            41.617889404296875
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 11.271412130000044,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "37fc59fcfd9293113b838a9717d311c54168b0c04d9345c88ec74b7ae5ad4840",
+      "original_entry_sha256": "dce9e1e33771c757399607aa0929944109786ce6205718308d05a43d5eaab6e8",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.947495698928833,
+            -0.3189009726047516,
+            0.02354038879275322,
+            -201.08221435546875
+          ],
+          [
+            0.31806516647338867,
+            -0.9474795460700989,
+            -0.033422134816646576,
+            -670.5256958007812
+          ],
+          [
+            0.032962385565042496,
+            -0.02417994849383831,
+            0.9991641044616699,
+            -1.85235595703125
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 19.677785823000704,
+      "iterations": 147,
+      "blank_start": false,
+      "final_detector_shape": [
+        956,
+        956
+      ],
+      "final_mtre_mm": 2.2254371643066406,
+      "initial_mtre_mm": 24.061689376831055,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.9315893650054932,
+            -0.3510875105857849,
+            0.09422771632671356,
+            -212.66346740722656
+          ],
+          [
+            0.35316047072410583,
+            -0.9355450868606567,
+            0.00575542077422142,
+            -642.7411499023438
+          ],
+          [
+            0.08613361418247223,
+            0.038639187812805176,
+            0.9955340623855591,
+            41.61785888671875
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 64.33505964200003,
+      "iterations_per_stage": [
+        75,
+        23,
+        49
+      ],
+      "observed_steps": 147
+    },
+    {
+      "id": "femur-native_full_mask-09-native",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "femur",
+      "subject": "subject01",
+      "initializer_arm": "native_full_mask",
+      "view": "09",
+      "mode": "native",
+      "recipe": {
+        "scales": [
+          16,
+          8,
+          4
+        ],
+        "n_itrs": [
+          500,
+          250,
+          100
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "crop": 20,
+        "linearize": true,
+        "equalize": true,
+        "subtract_background": true
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.8836487531661987,
+            -0.45397594571113586,
+            0.11432740092277527,
+            -311.32659912109375
+          ],
+          [
+            0.4563335180282593,
+            -0.889787495136261,
+            -0.006153613328933716,
+            -672.9156494140625
+          ],
+          [
+            0.10452073812484741,
+            0.04673381149768829,
+            0.9934240579605103,
+            53.425323486328125
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 10.719621510000025,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "37fc59fcfd9293113b838a9717d311c54168b0c04d9345c88ec74b7ae5ad4840",
+      "original_entry_sha256": "dce9e1e33771c757399607aa0929944109786ce6205718308d05a43d5eaab6e8",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.8911561369895935,
+            -0.45269036293029785,
+            0.030204076319932938,
+            -301.37762451171875
+          ],
+          [
+            0.4523612856864929,
+            -0.8916659951210022,
+            -0.017351703718304634,
+            -648.5296630859375
+          ],
+          [
+            0.0347868949174881,
+            -0.0017999218543991446,
+            0.9993931651115417,
+            12.921463966369629
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 12.81994866300056,
+      "iterations": 174,
+      "blank_start": false,
+      "final_detector_shape": [
+        956,
+        956
+      ],
+      "final_mtre_mm": 1.8090507984161377,
+      "initial_mtre_mm": 27.488454818725586,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.8836487531661987,
+            -0.45397597551345825,
+            0.11432744562625885,
+            -311.32666015625
+          ],
+          [
+            0.45633363723754883,
+            -0.889787495136261,
+            -0.00615362823009491,
+            -672.9156494140625
+          ],
+          [
+            0.10452073067426682,
+            0.04673381149768829,
+            0.993424117565155,
+            53.42533493041992
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 56.798495314999855,
+      "iterations_per_stage": [
+        78,
+        42,
+        54
+      ],
+      "observed_steps": 174
+    },
+    {
+      "id": "femur-native_full_mask-09-fixed-pyramid",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "femur",
+      "subject": "subject01",
+      "initializer_arm": "native_full_mask",
+      "view": "09",
+      "mode": "fixed-pyramid",
+      "recipe": {
+        "scales": [
+          4,
+          4,
+          4
+        ],
+        "n_itrs": [
+          500,
+          250,
+          100
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "crop": 20,
+        "linearize": true,
+        "equalize": true,
+        "subtract_background": true
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.8836487531661987,
+            -0.45397594571113586,
+            0.11432740092277527,
+            -311.32659912109375
+          ],
+          [
+            0.4563335180282593,
+            -0.889787495136261,
+            -0.006153613328933716,
+            -672.9156494140625
+          ],
+          [
+            0.10452073812484741,
+            0.04673381149768829,
+            0.9934240579605103,
+            53.425323486328125
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 10.996053399999937,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "37fc59fcfd9293113b838a9717d311c54168b0c04d9345c88ec74b7ae5ad4840",
+      "original_entry_sha256": "dce9e1e33771c757399607aa0929944109786ce6205718308d05a43d5eaab6e8",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.8911387920379639,
+            -0.4527164697647095,
+            0.030323650687932968,
+            -301.4421691894531
+          ],
+          [
+            0.4524092674255371,
+            -0.8916537165641785,
+            -0.01671656407415867,
+            -648.6259155273438
+          ],
+          [
+            0.03460605815052986,
+            -0.0011780784698203206,
+            0.9994003176689148,
+            13.358061790466309
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 24.84974566599908,
+      "iterations": 188,
+      "blank_start": false,
+      "final_detector_shape": [
+        956,
+        956
+      ],
+      "final_mtre_mm": 1.740593671798706,
+      "initial_mtre_mm": 27.488454818725586,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.8836487531661987,
+            -0.45397597551345825,
+            0.11432744562625885,
+            -311.32666015625
+          ],
+          [
+            0.45633363723754883,
+            -0.889787495136261,
+            -0.00615362823009491,
+            -672.9156494140625
+          ],
+          [
+            0.10452073067426682,
+            0.04673381149768829,
+            0.993424117565155,
+            53.42533493041992
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 70.82624841400002,
+      "iterations_per_stage": [
+        123,
+        23,
+        42
+      ],
+      "observed_steps": 188
+    },
+    {
+      "id": "femur-native_full_mask-11-native",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "femur",
+      "subject": "subject01",
+      "initializer_arm": "native_full_mask",
+      "view": "11",
+      "mode": "native",
+      "recipe": {
+        "scales": [
+          16,
+          8,
+          4
+        ],
+        "n_itrs": [
+          500,
+          250,
+          100
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "crop": 20,
+        "linearize": true,
+        "equalize": true,
+        "subtract_background": true
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.8092635273933411,
+            -0.5784029960632324,
+            0.10267838835716248,
+            -432.059814453125
+          ],
+          [
+            0.5789664387702942,
+            -0.8148949146270752,
+            -0.02728155255317688,
+            -656.34765625
+          ],
+          [
+            0.09945181012153625,
+            0.03736945241689682,
+            0.9943404197692871,
+            57.602813720703125
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 11.230867739999894,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "37fc59fcfd9293113b838a9717d311c54168b0c04d9345c88ec74b7ae5ad4840",
+      "original_entry_sha256": "dce9e1e33771c757399607aa0929944109786ce6205718308d05a43d5eaab6e8",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.8045080304145813,
+            -0.5931608080863953,
+            0.030449483543634415,
+            -407.7059020996094
+          ],
+          [
+            0.5930352210998535,
+            -0.8050552606582642,
+            -0.013978313654661179,
+            -591.566650390625
+          ],
+          [
+            0.03280490264296532,
+            0.006811949424445629,
+            0.9994385838508606,
+            19.12722396850586
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 13.472505777008337,
+      "iterations": 258,
+      "blank_start": false,
+      "final_detector_shape": [
+        956,
+        956
+      ],
+      "final_mtre_mm": 1.4349644184112549,
+      "initial_mtre_mm": 70.29015350341797,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.8092633485794067,
+            -0.5784028768539429,
+            0.10267841815948486,
+            -432.0598449707031
+          ],
+          [
+            0.5789663791656494,
+            -0.8148948550224304,
+            -0.027281485497951508,
+            -656.3477172851562
+          ],
+          [
+            0.09945181012153625,
+            0.03736945241689682,
+            0.9943403601646423,
+            57.602874755859375
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 60.53398927400008,
+      "iterations_per_stage": [
+        157,
+        52,
+        49
+      ],
+      "observed_steps": 258
+    },
+    {
+      "id": "femur-native_full_mask-11-fixed-pyramid",
+      "schema": "DFVR-NATIVE-REGISTRATION-1",
+      "status": "complete",
+      "dataset": "femur",
+      "subject": "subject01",
+      "initializer_arm": "native_full_mask",
+      "view": "11",
+      "mode": "fixed-pyramid",
+      "recipe": {
+        "scales": [
+          4,
+          4,
+          4
+        ],
+        "n_itrs": [
+          500,
+          250,
+          100
+        ],
+        "patience": [
+          10,
+          10,
+          10
+        ],
+        "labels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "crop": 20,
+        "linearize": true,
+        "equalize": true,
+        "subtract_background": true
+      },
+      "upstream_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+      "initial_matrix": [
+        [
+          [
+            -0.8092635273933411,
+            -0.5784029960632324,
+            0.10267838835716248,
+            -432.059814453125
+          ],
+          [
+            0.5789664387702942,
+            -0.8148949146270752,
+            -0.02728155255317688,
+            -656.34765625
+          ],
+          [
+            0.09945181012153625,
+            0.03736945241689682,
+            0.9943404197692871,
+            57.602813720703125
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "camera": {
+        "orientation": "AP",
+        "reverse_x_axis": false
+      },
+      "constructor_s": 10.766969829000118,
+      "inference_reused": true,
+      "source_archive_sha256": "5f72f1bb5569f56923c200a69b884a5db7db83ce9d073aa50612127942f81446",
+      "checkpoint_sha256": "37fc59fcfd9293113b838a9717d311c54168b0c04d9345c88ec74b7ae5ad4840",
+      "original_entry_sha256": "dce9e1e33771c757399607aa0929944109786ce6205718308d05a43d5eaab6e8",
+      "note": "Saved learned start; no retraining. Native blank starts retain zero iterations.",
+      "final_matrix": [
+        [
+          [
+            -0.835666298866272,
+            -0.5423749685287476,
+            0.08655168116092682,
+            -352.0583801269531
+          ],
+          [
+            0.5486088991165161,
+            -0.8318179249763489,
+            0.08430436998605728,
+            -578.59326171875
+          ],
+          [
+            0.026270654052495956,
+            0.11793334037065506,
+            0.992673933506012,
+            101.43519592285156
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optimization_s": 39.59995241600154,
+      "iterations": 309,
+      "blank_start": false,
+      "final_detector_shape": [
+        956,
+        956
+      ],
+      "final_mtre_mm": 39.65290832519531,
+      "initial_mtre_mm": 70.29015350341797,
+      "effective_initial_matrix": [
+        [
+          [
+            -0.8092633485794067,
+            -0.5784028768539429,
+            0.10267841815948486,
+            -432.0598449707031
+          ],
+          [
+            0.5789663791656494,
+            -0.8148948550224304,
+            -0.027281485497951508,
+            -656.3477172851562
+          ],
+          [
+            0.09945181012153625,
+            0.03736945241689682,
+            0.9943403601646423,
+            57.602874755859375
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "total_registration_s": 85.95286229299973,
+      "iterations_per_stage": [
+        171,
+        115,
+        23
+      ],
+      "observed_steps": 309
+    }
+  ]
+}

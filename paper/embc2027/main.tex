@@ -1,0 +1,119 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{amsmath,amssymb,graphicx,booktabs,cite,url}
+\usepackage{pifont}
+\usepackage[hidelinks]{hyperref}
+% Numbers that depend on the repaired Ljubljana cohort (DFVR-LJ-REPAIRED-COHORT-1) are kept in macros.
+\input{ljubljana_numbers}
+\input{ablation_numbers}
+
+\title{Contrast-Decomposed Fourier Volume Rendering for 2D/3D X-Ray Registration: Cross-Anatomy Screening Transfer and Training-Loss Qualification}
+\author{\IEEEauthorblockN{Pareel Amre$^{1}$, Jinhao Wang$^{2*}$, and [Supervisor Co-Authors TBD]$^{2}$}
+\IEEEauthorblockA{$^{1}$Independent Researcher / [Affiliation TBD], Germany\\
+$^{2}$[Laboratory / Department TBD], ETH Z\"urich, Switzerland\\
+$^{*}$Corresponding author}}
+
+\begin{document}
+\maketitle\thispagestyle{empty}\pagestyle{empty}
+
+\begin{abstract}
+CT-to-X-ray registration repeatedly renders digitally reconstructed radiographs. Partition-of-unity Fourier volume rendering (PoU-FVR) caches volume spectra so that many candidate poses can be screened cheaply before spatial refinement, and it might also replace the spatial renderer inside learned pose regressors. We derive an exact two-basis decomposition that reproduces the stochastic bone-contrast augmentation of the XVR training pipeline from two cached spectra, evaluate screening-plus-refinement transfer on cadaveric femur radiographs (5 specimens), additional pelvic fluoroscopy pairs (6 specimens) and cerebral 3D-RA/2D-DSA (10 subjects), and test, before any training, whether Fourier pose gradients align with those of the native spatial loss. Hybrid screening reached $<2$\,mm on 11/20 femur starts versus 14/20 for 64-candidate spatial search, and on 24/24 versus 24/24 pelvic starts, with 3.1--6.5$\times$ lower complete worker time; \LjAbstract{} No tested slab or precision configuration passed the pre-specified gradient-alignment gate (median rotation cosine 0.44--0.76; required 0.8), so Fourier training was not run. \AblAbstract{} PoU-FVR is therefore a portable cost-reduction stage for multi-start registration, but not yet a drop-in training renderer.
+
+\textit{Clinical relevance}--- Cheaper candidate screening can shorten CT-to-fluoroscopy registration for orthopedic and neurovascular guidance; qualifying renderer gradients before training guards against silently degraded learned initializers.
+\end{abstract}
+
+\section{Introduction}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_method_overview.pdf}
+\caption{Method overview. (a) A CT is split once into soft-tissue and bone bases whose cached PoU slab spectra render any bone-contrast draw $c$ exactly in density (renders from a synthetic phantom; no patient data). (b) Hybrid search: Fourier screening of 64 candidates, then spatial polish of the best four. (c) Pre-registered gate that the Fourier renderer must pass before it may replace the spatial renderer in XVR training.}
+\label{fig:method}
+\end{figure*}
+
+Rigid 2D/3D registration aligns a preoperative CT with intraoperative X-ray images for navigation and verification~\cite{markelj2012review,unberath2021ml}. Intensity-based methods compare acquired images with digitally reconstructed radiographs (DRRs) rendered by ray casting~\cite{siddon1985}; differentiable renderers such as DiffDRR make gradient-based pose optimization practical~\cite{gopalakrishnan2022diffdrr,gao2020projective}. Because image similarity is non-convex, robust pipelines either optimize many candidate poses or learn an initial pose from simulated DRRs, as in DiffPose and XVR~\cite{gopalakrishnan2023diffpose,gopalakrishnan2025xvr}. Both routes multiply the number of renders.
+
+Fourier volume rendering trades a one-time 3D transform for cheap projections via the projection-slice theorem~\cite{levoy1992fourier,malzbender1993}, and Fourier-domain matching has long been used to initialize registration~\cite{vanderbom2010}. A divergent X-ray beam is not a single central slice; PoU-FVR, studied in our concurrent work under review~\cite{amre2026array}, approximates it by summing pinhole-warped parallel projections of overlapping, smoothly weighted volume slabs and uses the result to screen candidates before spatial polishing.
+
+This paper asks two questions that~\cite{amre2026array} does not: does screening transfer beyond the pelvic development cohort to other bones and to vessels, and can the same projector serve as the training renderer of a learned initializer? For the second, we show that XVR's random bone-contrast augmentation is exactly representable with two cached spectra, and we pre-register a gradient qualification gate that the projector must pass before any training. We report the transfer results, the gate failure, \AblIntro and learned-start refinement on development specimens.
+
+\section{Methods}
+\subsection{Two-Basis Contrast Decomposition}
+XVR draws a bone-attenuation multiplier $c\geq1$ per training sample and maps Hounsfield units $H$ to density before rendering~\cite{gopalakrishnan2025xvr}. Let $\mathcal S=\{-800<H\le350\}$ be the non-empty soft-tissue set with minimum $m$, air $H\le-800$, and bone $\mathcal B=\{H>350\}$. The native transfer sets air to $m$, keeps $\mathcal S$, scales $\mathcal B$ by $c$, and normalizes by the range $V(c)>0$. With
+\begin{align}
+ B_0&=(H-m)\mathbf 1_{\mathcal S}-m\,\mathbf 1_{\mathcal B},\qquad B_1=H\,\mathbf 1_{\mathcal B},\\
+ V(c)&=\max\{\max_{\mathcal S}(H-m),\;c\max_{\mathcal B}H-m\}
+\end{align}
+(the second term is omitted when $\mathcal B=\emptyset$), the density is exactly $\rho(H;c)=(B_0+cB_1)/V(c)$ in real arithmetic (Fig.~\ref{fig:method}a). PoU slab weighting, 3D FFTs, slice interpolation and pinhole warping are linear in density at fixed pose $\theta$, so two cached slab-spectrum sets give
+\begin{equation}
+ \mathcal P_\theta(\rho)=\{\mathcal P_\theta(B_0)+c\,\mathcal P_\theta(B_1)\}/V(c)
+\end{equation}
+for any $c$ without a new 3D FFT. On a synthetic phantom at $c\in\{1,5,10\}$, combined renders matched direct single-volume PoU-FVR to a maximum relative error of $1.15$--$2.38\times10^{-7}$ (FP32) and $2.79$--$4.65\times10^{-4}$ (BF16). The identity is exact for density, not for cone-beam projection: $\mathcal P_\theta$ remains the PoU-FVR approximation.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_transfer.pdf}
+\caption{Acquired-pair transfer. (a--c) Final mTRE of every start (filled: bounded, open: wide) for full spatial search, Fourier screening plus spatial top-4 polish, and raw-random top-4 polish; counts give starts below 2\,mm (dashed). (d) Per-case full/hybrid ratio of warm search time and of complete worker time including setup. \LjFigCaption}
+\label{fig:transfer}
+\end{figure*}
+
+\subsection{Data and Evidence Roles}
+All inputs are public and pinned (\texttt{eigenvivek/xvr-data@7a46053}): DeepFluoro pelvic fluoroscopy~\cite{grupp2020deepfluoro}, cadaveric femur radiographs~\cite{flepp2025femur} and Ljubljana cerebral 3D-RA/2D-DSA~\cite{mitrovic2013cerebral}. Cohorts are analyzed separately. Femur01 served adapter development, Femur02/03/05 formed the cohort frozen before execution, and Femur04 entered after a documented amendment because its radiographs were already linearized. The six DeepFluoro specimens were used to develop PoU-FVR in~\cite{amre2026array}; here they contribute six new intermediate-baseline view pairs (9.6--40.9$^\circ$) selected from camera metadata only, none identical to the earlier pairs, so they broaden acquisition geometry but not anatomy. \LjData
+
+\subsection{Registration Protocol}
+Each specimen contributes one biplanar pair with known relative geometry and four reference-centered starts: two bounded (0.10\,rad, 8\,mm; candidate clouds $10^\circ$/12\,mm) and two wide (0.20\,rad, 18\,mm; $16^\circ$/22\,mm), with SHA-derived seeds. This measures capture range, not automatic initialization. \emph{Full} search optimizes 64 candidates for 50 spatial steps; \emph{hybrid} optimizes the same 64 with PoU-FVR ($2^3$ slabs for bone, $4^3$ for vessels, $64^3$ samples per slab, BF16 spectra) for 35 steps and polishes the four lowest-loss candidates spatially for 20 steps (Fig.~\ref{fig:method}b); \emph{raw random} polishes four unscreened candidates for 20 steps and controls for the polish budget, not for ranking. \LjRenderer{} Every arm runs as a separate worker with exclusive GPU binding on a Tesla T4. We report warm search time and complete worker wall time (process start to exit, including setup), and the world-frame fiducial error $\mathrm{mTRE}=L^{-1}\sum_\ell\|T_{\rm est}^{-1}p_\ell-T_{\rm ref}^{-1}p_\ell\|$. Below 2\,mm is a study criterion, not a clinical threshold; with nested starts on few specimens we report counts and ranges, not significance tests.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_qualification.pdf}
+\caption{Training-loss qualification on development specimens. (a,b) Rotation versus translation cosine between pose gradients of the native XVR loss through PoU-FVR and through the spatial renderer, 36 probes per dataset; shading marks both cosines positive, dashed lines the median thresholds, crosses configuration medians. (c) Final mTRE of refinement attempts initialized by the two trained spatial XVR models (NCC and mask; two models on one specimen, not replicates); \ding{55}: attempts rejected by the per-attempt derivative gate or its dependency, kept in the denominator.}
+\label{fig:qual}
+\end{figure*}
+
+\subsection{Training-Loss Qualification Gate}
+Replacing XVR's spatial renderer is only meaningful if pose gradients through PoU-FVR point where the native loss points. Using the pinned XVR implementation (\texttt{e5d135c}) on one development specimen per dataset (DeepFluoro01, Femur01), we compared $\nabla_\theta\mathcal L$ of the native multiscale gradient-NCC training loss through PoU-FVR and through the spatial renderer at 36 probes per dataset: three perturbed poses (about $5^\circ$/20\,mm, $24^\circ$/67\,mm and $70^\circ$/197\,mm), $c\in\{1,5,10\}$, $\{2^3,4^3\}$ slabs at $64^3$ per slab, and FP32/BF16 spectra (Fig.~\ref{fig:method}c). A configuration qualifies only if $\geq80\%$ of probes have positive rotation and translation cosines, the median cosines reach 0.8 (rotation) and 0.5 (translation), and autograd agrees with central finite differences ($\varepsilon=0.002$\,rad, 0.2\,mm; cosine $\geq0.99$, componentwise relative error $\leq0.25$). These engineering thresholds were fixed before any probe was computed. \AblMethods
+
+Independently of the gate, both spatial XVR arms (NCC/geodesic and full-mask reference) were trained for 500 updates (batch 16; upstream uses 116), and their predictions on four acquired single views per specimen initialized four refinement arms without reference-centered starts or known relative geometry: full 64-candidate spatial search; 15-step Fourier screening plus top-4 spatial polish, admitted only if a per-attempt derivative gate at the predicted pose passed; four random candidates from the same screened pool; and four raw random candidates. Rejected attempts stay in the denominators. This fixed-resolution search is ours; XVR's own model-initialized multiscale registration was not evaluated.
+
+\section{Results}
+\subsection{Screening Transfer}
+Table~\ref{tab:transfer} and Fig.~\ref{fig:transfer} summarize all \AllRegs{} acquired-pair registrations. On femur, bounded starts were almost always recovered by both searches (full 10/10, hybrid 9/10), whereas wide starts separated the arms (4/10 versus 2/10); within the frozen cohort the totals were 8/12 and 7/12. Raw random polishing never reached 2\,mm on bone (0/20, 0/24), so the short polish alone does not explain the hybrid's accuracy. On the extra DeepFluoro pairs both searches reached the 24/24 ceiling (per-pair median mTRE 0.71--1.42\,mm full, 0.71--1.40\,mm hybrid); this shows absence of failures on exposed anatomies rather than equivalence. Hybrid search was 9.1--11.6$\times$ (femur) and 6.0--8.6$\times$ (DeepFluoro) faster in warm search and 3.1--6.5$\times$ and 4.0--5.0$\times$ faster in complete worker time, which includes the Fourier setup. \LjResults
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Acquired-pair starts below 2\,mm (bounded\,/\,wide). Nested starts on few specimens; not independent-patient rates. Ratio: full/hybrid complete worker time, range over cases.}
+\label{tab:transfer}
+\begin{tabular}{lcccc}
+\toprule
+Cohort (specimens) & Full & Hybrid & Raw rnd. & Ratio\\\midrule
+Femur, frozen (3) & 6/6\,/\,2/6 & 6/6\,/\,1/6 & 0/6\,/\,0/6 & 5.3--6.5$\times$\\
+Femur, all (5) & 10/10\,/\,4/10 & 9/10\,/\,2/10 & 0/10\,/\,0/10 & 3.1--6.5$\times$\\
+DeepFluoro extra (6) & 12/12\,/\,12/12 & 12/12\,/\,12/12 & 0/12\,/\,0/12 & 4.0--5.0$\times$\\
+\LjTableRow
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Gradient Qualification}
+All 36 probes per dataset produced finite derivatives, but no configuration qualified (Fig.~\ref{fig:qual}a,b). Median rotation/translation cosines were 0.757/0.808 (FP32) and 0.761/0.808 (BF16) for $2^3$ slabs and 0.527/0.909 and 0.528/0.908 for $4^3$ slabs on DeepFluoro01, and 0.446/$-0.490$, 0.442/$-0.499$, 0.509/0.800 and 0.508/0.800 on Femur01. Negative rotation cosines occurred even at the smallest perturbation (about $5^\circ$/20\,mm), so the failure is not confined to distant poses. BF16 and FP32 cosines were nearly identical, ruling out spectral precision as the cause. Median self finite-difference cosines were 0.976--0.998, yet only 0--2/9 (DeepFluoro) and 1--4/9 (Femur) probes per configuration met the strict componentwise bound. \AblResults
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{2.2pt}
+\caption{Post hoc gradient ablation on development specimens (FP32, 9 probes per cell). rot/trans: median cosine to the 500-sample spatial gradient; pos/FD: probes with both cosines positive\,/\,passing the self finite-difference check; NCC: median image NCC to the spatial render. $^\dagger$Pre-registered gate configuration. Passing requires $\geq$0.8/$\geq$0.5, pos $\geq$8 and FD $=$9.}
+\label{tab:ablation}
+\input{ablation_table}
+\end{table}
+
+\subsection{Learned Single-View Starts}
+Both spatial XVR arms completed 500 updates. Their acquired-view predictions had median errors of 22.6/15.8\,mm (DeepFluoro01, NCC/mask) and 42.9/45.6\,mm (Femur01). Of 64 planned refinement attempts, 46 produced finite results (Fig.~\ref{fig:qual}c). On DeepFluoro01, full search reached below 2\,mm on 5/8 starts, Fourier screening 4/8 (two gate rejections), screened-random 3/8 and raw random 3/8, with median warm search 90.2--90.9\,s for full search versus 14.0\,s for screening (about 18\,s including per-attempt setup and gate). On Femur01 only full search succeeded (1/8): seven of eight Fourier attempts were rejected by the per-attempt gate. The shortened training did not reproduce published XVR accuracy.
+
+\section{Discussion and Conclusion}
+Fourier screening transferred from pelvis to femur and \LjDiscussion{} at a consistent 3--6$\times$ reduction in complete worker cost, but not uniformly at full-search accuracy: it nearly matched full search on bounded bone starts (21/22 versus 22/22) and lost some wide starts on femur. The raw-random control shows that the 20-step polish alone does not explain this accuracy, although it cannot isolate ranking from screening optimization. As a training renderer the same projector is not ready. The two-basis identity removes the algebraic obstacle to contrast augmentation, yet the gradients of the approximate cone-beam projection disagreed with the native loss in direction at small and large perturbations alike, independent of spectral precision. \AblDiscussion{} A pre-registered derivative gate of this kind needs no training run and kept an unqualified loss out of the training loop.
+
+Limitations: development specimens and small cohorts, reference-centered capture-range starts with known biplanar geometry, a 2\,mm study criterion, a shortened XVR schedule with reduced batch, and a single seed. This work reuses the PoU-FVR projector of~\cite{amre2026array} and reports none of its data pairs, figures or tables; DeepFluoro anatomies are shared and disclosed above. Code, frozen protocols and SHA-256 evidence manifests are archived with the repository.
+
+\section*{Acknowledgment}
+We thank the creators of the public datasets and of DiffDRR, NanoDRR and XVR. [AI-assistance disclosure to be confirmed by the authors: tools, versions and affected sections.]
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

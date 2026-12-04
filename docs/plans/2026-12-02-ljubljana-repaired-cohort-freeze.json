@@ -1,0 +1,105 @@
+{
+  "schema": "DFVR-LJ-REPAIRED-COHORT-1",
+  "frozen_utc": "2026-12-02T16:45:00Z",
+  "frozen_before": "any repaired-adapter (trilinear DiffDRR, exact x0 negation, actual resized spacing, no reference-informed sign search) outcome on subject02..subject10",
+  "purpose": "Replace the adapter-limited, reference-informed exploratory Ljubljana batch with the repaired adapter on the full 10-subject roster for the EMBC 2027 transfer cohort.",
+  "data": {
+    "repo": "eigenvivek/xvr-data",
+    "revision": "7a46053ffba5cd3e10779b27cb0d010d0c06178b",
+    "catalog": "outputs/coverage-20261130/acquisition-v4/catalog.json",
+    "catalog_lf_sha256": "02a489cc8a41c7e59c53b1e9f536be67a2d8c3cb50d34011b8a70bece30a3257",
+    "views": [
+      "frontal",
+      "lateral"
+    ],
+    "excluded_files": "*_max.dcm maximum-intensity projections (upstream XVR convention)"
+  },
+  "subjects": [
+    "subject01",
+    "subject02",
+    "subject03",
+    "subject04",
+    "subject05",
+    "subject06",
+    "subject07",
+    "subject08",
+    "subject09",
+    "subject10"
+  ],
+  "roles": {
+    "subject01": "adapter_development",
+    "subject02": "cohort_evaluation",
+    "subject03": "cohort_evaluation",
+    "subject04": "cohort_evaluation",
+    "subject05": "cohort_evaluation",
+    "subject06": "cohort_evaluation",
+    "subject07": "cohort_evaluation",
+    "subject08": "cohort_evaluation",
+    "subject09": "cohort_evaluation",
+    "subject10": "cohort_evaluation"
+  },
+  "prior_exposure": "subject02..subject10 were previously processed only by the exploratory nanoDRR adapter (BF16 spectra, rounded pitch, reference-informed principal-point sign selection). Their outcomes under that adapter are known; outcomes under this repaired adapter are not. subject01 was used for the n=1 repaired-adapter smoke check and is reported separately.",
+  "settings": {
+    "scale": 10,
+    "micro_batch": 4,
+    "grid_blocks": [
+      4,
+      4,
+      4
+    ],
+    "block_res": 64,
+    "methods": [
+      "DiffDRR-C64-FP32",
+      "PoU-FVR+DiffDRR-K4-FP32",
+      "Random-DiffDRR-K4-FP32"
+    ]
+  },
+  "fixed_by_code": {
+    "spatial_renderer": "DiffDRR 0.6.1 trilinear, 500 samples, reverse_x_axis=False, x0=-intrinsics.x0, voxel_shift=0",
+    "preprocessing": "upstream XVR --linearize --subtract-background (no --equalize), bilinear resize to raw//scale",
+    "fourier_spectra": "bfloat16 on CUDA (method label FP32 refers to spatial refinement)",
+    "search_protocol": "DFVR-J34-r2 constants (protocol_sha256 b75cf9ad192a55c67a62567c78b5e5c56dab411a4c6f87e1dd035eb6b5db8f80): tiers bounded 0.10 rad/8 mm with 10 deg/12 mm clouds and wide 0.20 rad/18 mm with 16 deg/22 mm clouds; 2 starts per tier; 64 candidates; top-4 survivors; spatial 50 steps; screen 35 steps; polish 20 steps; lr 0.015/1.5, polish 0.008/0.8",
+    "seeds": "case_seed('ljubljana', subject, ['frontal','lateral']) + subject_index*100 + tier_index*20 + init_index (candidates +3000, random survivors +9000)",
+    "geometry": "reference-centred starts with known relative biplanar geometry (capture range, not automatic initialization)",
+    "telemetry": "one NVML-gated exclusive worker per subject and method; GPU Tesla T4"
+  },
+  "outcomes": {
+    "primary": "per-arm count of starts with world-frame fiducial mTRE < 2 mm, reported per subject and per tier (bounded / wide), cohort_evaluation subjects (n=9) separately from development subject01",
+    "secondary": [
+      "median final mTRE per arm",
+      "median warm search time ratio full/hybrid per subject",
+      "complete worker wall ratio full/hybrid per subject",
+      "PoU-vs-DiffDRR reference NCC per view"
+    ],
+    "analysis": "descriptive only; all 120 planned attempts reported; no hypothesis test, equivalence, or clinical claim; not pooled with the exploratory nanoDRR batch"
+  },
+  "source_identity": {
+    "base_commit": "d39f0c4",
+    "experiments/exp37_ljubljana_vessels.py": "27abe322801b7d0c94af1ed6f29f76040c0059f0d809f3161ee5b00c1a178d39",
+    "experiments/colab_ljubljana_cohort.py": "71091b37053d58bd9a5e44b878f0da8613fb6797e09002b688f4c3b6aae6b92e",
+    "tests/test_ljubljana_cohort.py": "071bb9bcce2d596df06235999195e20f499244b309f1d7a64a9157b635b40f7a"
+  },
+  "amendments": [
+    {
+      "utc": "2026-12-02T16:59:00Z",
+      "supersedes_freeze_sha256": "56e7fc62d7c4011823866915bd7ca0e274df14422d617a0d63b49631ef7f64f5",
+      "change": "VM launcher self-test now uses unittest discovery by path; Colab site-packages ships a top-level 'tests' package that shadowed the repository tests and stopped the first launch (run lj-a) at its self-test.",
+      "outcomes_observed_before_change": "none: the failed launch stopped before input download, worker launch or any registration",
+      "numerical_protocol_changed": false
+    },
+    {
+      "utc": "2026-12-02T17:06:00Z",
+      "supersedes_freeze_sha256": "c52f930c148ab8597f1f66b3ef97368e8a65cdffabb0f15d2836330bfa69e10f",
+      "change": "Frozen-arm check now admits one frozen method per isolated worker (subset rule); the second launch (run lj-a2) rejected every single-method worker at argument validation.",
+      "outcomes_observed_before_change": "none: all 15 workers exited at argument validation before loading inputs or running any registration",
+      "numerical_protocol_changed": false
+    }
+  ],
+  "limitations": [
+    "reference-centred starts and known relative biplanar geometry",
+    "subject02-10 previously exposed to the exploratory adapter; not untouched data",
+    "fiducials are vessel-derived points supplied upstream; 2 mm is a study criterion, not a clinical threshold",
+    "raw-random control has fewer optimization steps and cannot isolate ranking",
+    "sampled process peaks are lower bounds"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "repo": "eigenvivek/xvr-data",
+  "revision": "7a46053ffba5cd3e10779b27cb0d010d0c06178b",
+  "records": [
+    {
+      "path": "deepfluoro/subject01/mask.nii.gz",
+      "size": 223288,
+      "sha256": "82d6ee1985ae801db7982ea10e9cd2b62c5a806d44b975534a49c1cd8be7dd11",
+      "blob_id": "0fd3f6e2b445dce9825802838897847828d1fc52",
+      "local_sha256": "82d6ee1985ae801db7982ea10e9cd2b62c5a806d44b975534a49c1cd8be7dd11",
+      "volume_sha256": "b6324d7e805a801a8acadc074894e34fcfd0d4ff93ec45ee6b57773fef3e80b0",
+      "mask_shape": [
+        398,
+        197,
+        341
+      ],
+      "ct_shape": [
+        398,
+        197,
+        341
+      ],
+      "affine_matches": true,
+      "role": "development adapter only; no trained model or registration result"
+    },
+    {
+      "path": "femur/subject01/mask.nii.gz",
+      "size": 147592,
+      "sha256": "62d06562fc9a30873d6c34de770996185f9a01a9dd18ed1e28e9089d6c6a310e",
+      "blob_id": "a1af1e3681b814f746e33995445a585f1ba7102a",
+      "local_sha256": "62d06562fc9a30873d6c34de770996185f9a01a9dd18ed1e28e9089d6c6a310e",
+      "volume_sha256": "4922dc9fb785e53adf0756863503be07657595454b5ae10cf59cfac70bec38c9",
+      "mask_shape": [
+        450,
+        450,
+        439
+      ],
+      "ct_shape": [
+        450,
+        450,
+        439
+      ],
+      "affine_matches": true,
+      "role": "development adapter only; no trained model or registration result"
+    }
+  ]
+}

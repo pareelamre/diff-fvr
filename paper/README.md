@@ -1,6 +1,8 @@
-# Diff-FVR Manuscript Sources (`paper/`)
+# Historical manuscript sources (`paper/`)
 
-This directory tracks the LaTeX manuscript sources and submission text for **Diff-FVR / PoU-FVR**:
+The active EMBC manuscript and Overleaf source live in the separate [manuscript repository](https://github.com/pareelamre/diff-fvr-embc2027-paper). This directory preserves earlier drafts, research exports and submission text for provenance. Their measurements and venue labels are historical; they do not describe the current submission or supersede corrected journal/EMBC evidence.
+
+Historical files:
 
 | File | Target Venue | Notes |
 | :--- | :--- | :--- |

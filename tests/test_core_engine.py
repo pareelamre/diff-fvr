@@ -1,6 +1,9 @@
 import sys
 from pathlib import Path
 import numpy as np
+import tempfile
+from pydicom.dataset import FileDataset, FileMetaDataset
+from pydicom.uid import ExplicitVRLittleEndian, CTImageStorage, generate_uid
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -10,25 +13,50 @@ from src.fvr.core_engine import RobustDiffFVREngine
 from src.fvr.registration_3d2d import compute_mtre_6dof
 
 
+def _regular_synthetic_dicom(folder):
+    """Regular, asymmetric CT fixture; no patient files or external downloads."""
+    z,y,x=np.indices((48,64,64),dtype=float)
+    hu=(-1000+1500*np.exp(-((z-23)**2/130+(y-28)**2/170+(x-26)**2/120))
+        +950*np.exp(-((z-32)**2/22+(y-41)**2/35+(x-40)**2/28))
+        +650*np.exp(-((z-13)**2/18+(y-35)**2/22+(x-44)**2/19))).astype(np.int16)
+    study,series,frame=generate_uid(),generate_uid(),generate_uid()
+    for i,pixels in enumerate(hu):
+        meta=FileMetaDataset();meta.TransferSyntaxUID=ExplicitVRLittleEndian
+        meta.MediaStorageSOPClassUID=CTImageStorage;meta.MediaStorageSOPInstanceUID=generate_uid()
+        path=Path(folder)/f'{i:03d}.dcm'
+        d=FileDataset(str(path),{},file_meta=meta,preamble=b'\0'*128)
+        d.SOPClassUID=CTImageStorage;d.SOPInstanceUID=meta.MediaStorageSOPInstanceUID
+        d.StudyInstanceUID=study;d.SeriesInstanceUID=series;d.FrameOfReferenceUID=frame;d.Modality='CT'
+        d.Rows,d.Columns=pixels.shape;d.ImageOrientationPatient=[1,0,0,0,1,0]
+        d.ImagePositionPatient=[0,0,float(i)*1.5];d.PixelSpacing=[1.,1.];d.SliceThickness=1.5
+        d.SamplesPerPixel=1;d.PhotometricInterpretation='MONOCHROME2'
+        d.BitsAllocated=16;d.BitsStored=16;d.HighBit=15;d.PixelRepresentation=1
+        d.RescaleSlope=1;d.RescaleIntercept=0;d.PixelData=pixels.tobytes()
+        d.save_as(path,write_like_original=False)
+
+
 def test_core_production_engine():
     print("=" * 65)
     print("RUNNING CORE PRODUCTION ENGINE INTEGRATION SUITE")
     print("=" * 65)
 
-    dicom_dir = PROJECT_ROOT / "data" / "dicom"
-    vol_hu, spacing = load_dicom_series(dicom_dir)
+    with tempfile.TemporaryDirectory(prefix='diff-fvr-smoke-') as dicom_dir:
+        _regular_synthetic_dicom(dicom_dir)
+        vol_hu, spacing = load_dicom_series(dicom_dir)
+    assert vol_hu.shape == (48,64,64)
+    assert spacing == (1.5,1.0,1.0)
 
     # Center the source CT on a physically consistent isotropic grid.
     target_xy = 96
     vol_cubic, grid_spacing = resample_isotropic_cube(vol_hu, spacing, target_xy)
     vox_size = grid_spacing[0]
     vol_mu = hu_to_attenuation(vol_cubic)
-    print(f"Loaded and resampled clinical DICOM volume: {vol_mu.shape}")
+    print(f"Loaded and resampled synthetic DICOM volume: {vol_mu.shape}")
 
     engine = RobustDiffFVREngine(vol_mu, spacing=(vox_size, vox_size, vox_size), pad_factor=2.0)
     print(f"Parallel-beam engine initialized at {vox_size:.3f} mm per voxel.")
 
-    # 1. Perspective Calibrated DRR Generation
+    # 1. Parallel-beam DRR Generation
     drr_ap = engine.render_calibrated_drr(0, 0, 0, tx=0, ty=0, view='ap')
     drr_lat = engine.render_calibrated_drr(0, 0, 0, tx=0, ty=0, view='lateral')
     assert drr_ap.shape == (96, 96), f"Mismatch AP shape: {drr_ap.shape}"
@@ -51,7 +79,7 @@ def test_core_production_engine():
     res_clean = engine.register_biplanar_robust(drr_ap, drr_lat, initial_pose=init_pose, max_iter=30)
     final_mtre_clean = compute_mtre_6dof(true_pose, tuple(res_clean['final_pose']), vol_mu.shape,
                                       spacing=(vox_size,) * 3, translation_units='mm')
-    print(f"[PASS] Clean Fluoroscopy: Init mTRE={init_mtre:.2f}mm -> Final mTRE={final_mtre_clean:.4f}mm (Time: {res_clean['time_sec']:.2f}s)")
+    print(f"[PASS] Clean synthetic targets: Init mTRE={init_mtre:.2f}mm -> Final mTRE={final_mtre_clean:.4f}mm (Time: {res_clean['time_sec']:.2f}s)")
     assert final_mtre_clean < 1.0, f"Expected sub-millimeter precision, got {final_mtre_clean:.4f}mm"
 
     # 4. Synthetic saturated patch (300 / 9216 pixels, about 3.26% coverage)
@@ -65,7 +93,7 @@ def test_core_production_engine():
                                       spacing=(vox_size,) * 3, translation_units='mm')
     print(f"[PASS] Metal Occlusion: Metal Detected={res_metal['metal_detected']} -> Final mTRE={final_mtre_metal:.4f}mm (Time: {res_metal['time_sec']:.2f}s)")
     assert res_metal['metal_detected'], "Metal was not detected by engine"
-    assert final_mtre_metal < 2.0, f"Expected clinical convergence < 2.0mm, got {final_mtre_metal:.4f}mm"
+    assert final_mtre_metal < 2.0, f"Expected synthetic recovery < 2.0mm, got {final_mtre_metal:.4f}mm"
 
     print("=" * 65)
     print("ALL PRODUCTION ENGINE INTEGRATION TESTS PASSED (100% GREEN)!")

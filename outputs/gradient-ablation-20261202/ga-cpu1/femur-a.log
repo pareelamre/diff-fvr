@@ -1,0 +1,50 @@
+[femur] 4^3@64 pose0 c=1 rot=+0.508 trans=+0.800 ncc=0.9954 fd=False
+[femur] 4^3@64 pose0 c=5 rot=+0.764 trans=+0.833 ncc=0.9799 fd=True
+[femur] 4^3@64 pose0 c=10 rot=+0.933 trans=+0.872 ncc=0.9672 fd=True
+[femur] 4^3@64 pose1 c=1 rot=+0.993 trans=+0.988 ncc=0.9845 fd=False
+[femur] 4^3@64 pose1 c=5 rot=+0.622 trans=+0.814 ncc=0.9404 fd=False
+[femur] 4^3@64 pose1 c=10 rot=+0.383 trans=+0.679 ncc=0.9256 fd=False
+[femur] 4^3@64 pose2 c=1 rot=-0.140 trans=+0.771 ncc=0.9910 fd=False
+[femur] 4^3@64 pose2 c=5 rot=-0.692 trans=+0.557 ncc=0.9433 fd=False
+[femur] 4^3@64 pose2 c=10 rot=-0.712 trans=+0.438 ncc=0.9065 fd=False
+[femur] 8^3@32 pose0 c=1 rot=+0.362 trans=+0.784 ncc=0.9973 fd=False
+[femur] 8^3@32 pose0 c=5 rot=+0.917 trans=+0.826 ncc=0.9873 fd=False
+[femur] 8^3@32 pose0 c=10 rot=+0.997 trans=+0.871 ncc=0.9792 fd=False
+[femur] 8^3@32 pose1 c=1 rot=+0.971 trans=+0.985 ncc=0.9892 fd=False
+[femur] 8^3@32 pose1 c=5 rot=+0.354 trans=+0.895 ncc=0.9598 fd=False
+[femur] 8^3@32 pose1 c=10 rot=+0.323 trans=+0.811 ncc=0.9501 fd=False
+[femur] 8^3@32 pose2 c=1 rot=-0.837 trans=-0.012 ncc=0.9950 fd=False
+[femur] 8^3@32 pose2 c=5 rot=-0.899 trans=+0.221 ncc=0.9723 fd=False
+[femur] 8^3@32 pose2 c=10 rot=-0.918 trans=+0.307 ncc=0.9552 fd=False
+[femur] 4^3@32 pose0 c=1 rot=+0.654 trans=+0.720 ncc=0.9879 fd=True
+[femur] 4^3@32 pose0 c=5 rot=+0.864 trans=+0.702 ncc=0.9298 fd=True
+[femur] 4^3@32 pose0 c=10 rot=+0.969 trans=+0.653 ncc=0.8871 fd=False
+[femur] 4^3@32 pose1 c=1 rot=+0.647 trans=+0.636 ncc=0.9547 fd=False
+[femur] 4^3@32 pose1 c=5 rot=-0.106 trans=-0.854 ncc=0.8340 fd=False
+[femur] 4^3@32 pose1 c=10 rot=+0.222 trans=-0.665 ncc=0.7951 fd=False
+[femur] 4^3@32 pose2 c=1 rot=-0.918 trans=-0.874 ncc=0.9866 fd=False
+[femur] 4^3@32 pose2 c=5 rot=-0.958 trans=-0.804 ncc=0.9183 fd=False
+[femur] 4^3@32 pose2 c=10 rot=-0.941 trans=-0.820 ncc=0.8675 fd=False
+[femur] 2^3@64 pose0 c=1 rot=-0.570 trans=-0.867 ncc=0.9854 fd=True
+[femur] 2^3@64 pose0 c=5 rot=-0.809 trans=-0.691 ncc=0.9140 fd=True
+[femur] 2^3@64 pose0 c=10 rot=-0.920 trans=-0.490 ncc=0.8598 fd=False
+[femur] 2^3@64 pose1 c=1 rot=+0.901 trans=+0.729 ncc=0.9470 fd=True
+[femur] 2^3@64 pose1 c=5 rot=+0.982 trans=+0.247 ncc=0.8161 fd=True
+[femur] 2^3@64 pose1 c=10 rot=+0.908 trans=-0.117 ncc=0.7731 fd=False
+[femur] 2^3@64 pose2 c=1 rot=+0.528 trans=+0.123 ncc=0.9836 fd=False
+[femur] 2^3@64 pose2 c=5 rot=+0.463 trans=-0.857 ncc=0.9064 fd=False
+[femur] 2^3@64 pose2 c=10 rot=+0.330 trans=-0.567 ncc=0.8493 fd=False
+[femur] spatial@250 pose0 c=1 rot=+0.931 trans=+0.932 ncc=0.9988 fd=False
+[femur] spatial@250 pose0 c=5 rot=+0.818 trans=+0.898 ncc=0.9946 fd=False
+[femur] spatial@250 pose0 c=10 rot=+0.582 trans=+0.914 ncc=0.9912 fd=False
+[femur] spatial@250 pose1 c=1 rot=+0.843 trans=+0.993 ncc=0.9950 fd=False
+[femur] spatial@250 pose1 c=5 rot=+0.482 trans=+0.153 ncc=0.9918 fd=False
+[femur] spatial@250 pose1 c=10 rot=-0.605 trans=-0.252 ncc=0.9904 fd=False
+[femur] spatial@250 pose2 c=1 rot=+0.855 trans=+0.593 ncc=0.9979 fd=False
+[femur] spatial@250 pose2 c=5 rot=+0.898 trans=+0.967 ncc=0.9847 fd=False
+[femur] spatial@250 pose2 c=10 rot=+0.850 trans=+0.983 ncc=0.9756 fd=False
+SUMMARY femur 4^3@64 {"qualified": false, "n": 9, "median_rotation_cosine": 0.5080333846022743, "median_translation_cosine": 0.8000786003842225, "both_positive_fraction": 0.6666666666666666, "self_fd_pass": 2, "median_image_ncc": 0.9671620726585388}
+SUMMARY femur 8^3@32 {"qualified": false, "n": 9, "median_rotation_cosine": 0.3544411462515434, "median_translation_cosine": 0.8113836179241674, "both_positive_fraction": 0.6666666666666666, "self_fd_pass": 0, "median_image_ncc": 0.9792299866676331}
+SUMMARY femur 4^3@32 {"qualified": false, "n": 9, "median_rotation_cosine": 0.2222909106304963, "median_translation_cosine": -0.6654334084646102, "both_positive_fraction": 0.4444444444444444, "self_fd_pass": 2, "median_image_ncc": 0.9183011054992676}
+SUMMARY femur 2^3@64 {"qualified": false, "n": 9, "median_rotation_cosine": 0.46265483620020814, "median_translation_cosine": -0.4902135617823329, "both_positive_fraction": 0.3333333333333333, "self_fd_pass": 4, "median_image_ncc": 0.9063866138458252}
+SUMMARY femur spatial_trilinear_250_vs_500 {"qualified": false, "n": 9, "median_rotation_cosine": 0.842913990134495, "median_translation_cosine": 0.9140565814061491, "both_positive_fraction": 0.8888888888888888, "self_fd_pass": 0, "median_image_ncc": 0.9918220639228821}

@@ -1,0 +1,98 @@
+{
+  "Femur": {
+    "full": {
+      "speedup": 1.0,
+      "speedup_range": [
+        1.0,
+        1.0
+      ],
+      "below": 14,
+      "total": 20,
+      "capture_percent": 70.0
+    },
+    "hybrid": {
+      "speedup": 5.562250681523178,
+      "speedup_range": [
+        3.135894229764174,
+        6.458347359265175
+      ],
+      "below": 11,
+      "total": 20,
+      "capture_percent": 55.0
+    },
+    "raw": {
+      "speedup": 9.520668474314077,
+      "speedup_range": [
+        6.659419818432594,
+        10.731934082420558
+      ],
+      "below": 0,
+      "total": 20,
+      "capture_percent": 0.0
+    }
+  },
+  "DeepFluoro\nextra pairs": {
+    "full": {
+      "speedup": 1.0,
+      "speedup_range": [
+        1.0,
+        1.0
+      ],
+      "below": 24,
+      "total": 24,
+      "capture_percent": 100.0
+    },
+    "hybrid": {
+      "speedup": 4.366230409981094,
+      "speedup_range": [
+        3.9739328959241376,
+        4.971094116765097
+      ],
+      "below": 24,
+      "total": 24,
+      "capture_percent": 100.0
+    },
+    "raw": {
+      "speedup": 8.102746164931832,
+      "speedup_range": [
+        7.23383089469284,
+        8.908338849933498
+      ],
+      "below": 0,
+      "total": 24,
+      "capture_percent": 0.0
+    }
+  },
+  "Ljubljana DSA": {
+    "full": {
+      "speedup": 1.0,
+      "speedup_range": [
+        1.0,
+        1.0
+      ],
+      "below": 29,
+      "total": 36,
+      "capture_percent": 80.55555555555556
+    },
+    "hybrid": {
+      "speedup": 16.314438269752003,
+      "speedup_range": [
+        14.507375357478796,
+        17.51970422738028
+      ],
+      "below": 27,
+      "total": 36,
+      "capture_percent": 75.0
+    },
+    "raw": {
+      "speedup": 31.058674669299137,
+      "speedup_range": [
+        30.665874209577204,
+        31.875107507419568
+      ],
+      "below": 2,
+      "total": 36,
+      "capture_percent": 5.555555555555555
+    }
+  }
+}
