@@ -1,0 +1,383 @@
+{
+  "schema": "DFVR-FOURIER-FREQUENCY-SUMMARY-1",
+  "completed_client_date": "2026-12-04",
+  "timezone": "Europe/Berlin",
+  "source_commit": "a739f3677faa41656e7e93c1eaf5d0f8db07776a",
+  "execution_snapshot": "5bb51197bd5ed826fc0898f94015e90c5a230fa5",
+  "execution_files": 131,
+  "source_archive_sha256": "66f8c4b00b2e226d1c2b68e89e819b90aab602192e68044f738d72c24004fe25",
+  "protocol_sha256": "94990293716eadf178150f96ea712cb83a141551c331330f1a5d6df2871a4b87",
+  "gpu": {
+    "name": "Tesla T4",
+    "uuid": "GPU-86d3f7bd-31fe-9921-6b44-3dfb5bd3cf3e",
+    "driver": "580.82.07",
+    "physical_index": 0,
+    "nvml_visible_devices": 1
+  },
+  "packages": {
+    "torch": "2.14.1+cu130",
+    "diffdrr": "0.6.1",
+    "numpy": "2.4.6",
+    "timm": "1.0.31"
+  },
+  "runtime": {
+    "mode": "warn",
+    "algorithms": true,
+    "warn_only": true,
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "matmul_tf32": false,
+    "cudnn_tf32": false,
+    "cublas_workspace": ":4096:8",
+    "threads": 2,
+    "strict_enforcement": false,
+    "strict_guarantee": false,
+    "caveat": "Warn-only permits unsupported algorithms; observed repeatability is not a universal determinism or convergence guarantee"
+  },
+  "complete_probes": 216,
+  "trained_updates": 0,
+  "new_independent_anatomies": 0,
+  "wall_s": 284.25719598,
+  "cases": [
+    {
+      "dataset": "deepfluoro",
+      "bands": [
+        {
+          "sigma": 0,
+          "complete_roster": true,
+          "reference_reliable": false,
+          "candidate": {
+            "qualified": false,
+            "records": 9,
+            "fd_pass": 1,
+            "median_rotation_cosine": 0.6342515385823609,
+            "median_translation_cosine": 0.7305344694117106
+          },
+          "spatial250": {
+            "qualified": false,
+            "records": 9,
+            "fd_pass": 2,
+            "median_rotation_cosine": 0.5475282164690687,
+            "median_translation_cosine": 0.9347962616326101
+          },
+          "absolute_qualified": false,
+          "improves_over_sigma0": false,
+          "native_objective_shift": {
+            "rotation_cosine_to_sigma0": 1.0,
+            "translation_cosine_to_sigma0": 1.0
+          },
+          "paired_rotation_cosine_delta": 0.0,
+          "paired_translation_cosine_delta": 0.0,
+          "qualified": false,
+          "reason": "unreliable_reference",
+          "native_fd_pass": 1,
+          "native_full_pass": 1
+        },
+        {
+          "sigma": 2,
+          "complete_roster": true,
+          "reference_reliable": false,
+          "candidate": {
+            "qualified": false,
+            "records": 9,
+            "fd_pass": 6,
+            "median_rotation_cosine": 0.9201653041857987,
+            "median_translation_cosine": 0.6244751367999043
+          },
+          "spatial250": {
+            "qualified": false,
+            "records": 9,
+            "fd_pass": 4,
+            "median_rotation_cosine": 0.6944002245086203,
+            "median_translation_cosine": 0.8780683721383898
+          },
+          "absolute_qualified": false,
+          "improves_over_sigma0": false,
+          "native_objective_shift": {
+            "rotation_cosine_to_sigma0": 0.4261637302543922,
+            "translation_cosine_to_sigma0": 0.6437053007276407
+          },
+          "paired_rotation_cosine_delta": 0.21286404362374822,
+          "paired_translation_cosine_delta": -0.005213562916671521,
+          "qualified": false,
+          "reason": "unreliable_reference",
+          "native_fd_pass": 1,
+          "native_full_pass": 1
+        },
+        {
+          "sigma": 4,
+          "complete_roster": true,
+          "reference_reliable": true,
+          "candidate": {
+            "qualified": false,
+            "records": 9,
+            "fd_pass": 5,
+            "median_rotation_cosine": 0.8988311211102957,
+            "median_translation_cosine": 0.9917950077503367
+          },
+          "spatial250": {
+            "qualified": false,
+            "records": 9,
+            "fd_pass": 6,
+            "median_rotation_cosine": 0.9628478175165778,
+            "median_translation_cosine": 0.9927380436731505
+          },
+          "absolute_qualified": false,
+          "improves_over_sigma0": true,
+          "native_objective_shift": {
+            "rotation_cosine_to_sigma0": -0.14863878722521998,
+            "translation_cosine_to_sigma0": 0.7622202684037884
+          },
+          "paired_rotation_cosine_delta": 0.21925482862977952,
+          "paired_translation_cosine_delta": 0.2289081418445883,
+          "qualified": false,
+          "reason": "candidate_failed",
+          "native_fd_pass": 9,
+          "native_full_pass": 9
+        },
+        {
+          "sigma": 8,
+          "complete_roster": true,
+          "reference_reliable": false,
+          "candidate": {
+            "qualified": true,
+            "records": 9,
+            "fd_pass": 9,
+            "median_rotation_cosine": 0.9198695099119116,
+            "median_translation_cosine": 0.9959516919324508
+          },
+          "spatial250": {
+            "qualified": false,
+            "records": 9,
+            "fd_pass": 5,
+            "median_rotation_cosine": 0.9812869552104602,
+            "median_translation_cosine": 0.9981321960514274
+          },
+          "absolute_qualified": false,
+          "improves_over_sigma0": true,
+          "native_objective_shift": {
+            "rotation_cosine_to_sigma0": -0.49251495318768596,
+            "translation_cosine_to_sigma0": 0.7850973674808279
+          },
+          "paired_rotation_cosine_delta": 0.21349529474112805,
+          "paired_translation_cosine_delta": 0.2666549507694018,
+          "qualified": false,
+          "reason": "unreliable_reference",
+          "native_fd_pass": 6,
+          "native_full_pass": 6
+        }
+      ],
+      "worker_wall_s": 137.4992787409999,
+      "peak_gpu_bytes": 6509559808,
+      "peak_tree_rss_bytes": 11106164736,
+      "fourier_setup_s": 17.34609474800004,
+      "native_fd_component_only_failures": 19,
+      "native_fd_checks": 72,
+      "warnings": {
+        "PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'": 1,
+        "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'": 6,
+        "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'": 6,
+        "PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'": 1,
+        "UserWarning: grid_sampler_3d_backward_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/Context.cpp:186.)": 324,
+        "DeprecationWarning: AnnAssign.__init__ missing 1 required positional argument: 'simple'. This will become an error in Python 3.15.": 2
+      }
+    },
+    {
+      "dataset": "femur",
+      "bands": [
+        {
+          "sigma": 0,
+          "complete_roster": true,
+          "reference_reliable": false,
+          "candidate": {
+            "qualified": false,
+            "records": 9,
+            "fd_pass": 7,
+            "median_rotation_cosine": 0.5086515079380698,
+            "median_translation_cosine": 0.7172737116498226
+          },
+          "spatial250": {
+            "qualified": false,
+            "records": 9,
+            "fd_pass": 2,
+            "median_rotation_cosine": 0.608167172850247,
+            "median_translation_cosine": 0.7847589352134853
+          },
+          "absolute_qualified": false,
+          "improves_over_sigma0": false,
+          "native_objective_shift": {
+            "rotation_cosine_to_sigma0": 1.0,
+            "translation_cosine_to_sigma0": 1.0
+          },
+          "paired_rotation_cosine_delta": 0.0,
+          "paired_translation_cosine_delta": 0.0,
+          "qualified": false,
+          "reason": "unreliable_reference",
+          "native_fd_pass": 0,
+          "native_full_pass": 0
+        },
+        {
+          "sigma": 2,
+          "complete_roster": true,
+          "reference_reliable": false,
+          "candidate": {
+            "qualified": false,
+            "records": 9,
+            "fd_pass": 4,
+            "median_rotation_cosine": 0.9408247580177936,
+            "median_translation_cosine": 0.9543106677644165
+          },
+          "spatial250": {
+            "qualified": false,
+            "records": 9,
+            "fd_pass": 3,
+            "median_rotation_cosine": 0.8769578112152299,
+            "median_translation_cosine": 0.9237954618593095
+          },
+          "absolute_qualified": false,
+          "improves_over_sigma0": true,
+          "native_objective_shift": {
+            "rotation_cosine_to_sigma0": 0.6893622316321,
+            "translation_cosine_to_sigma0": 0.670114178944073
+          },
+          "paired_rotation_cosine_delta": 0.060313025019687494,
+          "paired_translation_cosine_delta": 0.18794712480151876,
+          "qualified": false,
+          "reason": "unreliable_reference",
+          "native_fd_pass": 0,
+          "native_full_pass": 0
+        },
+        {
+          "sigma": 4,
+          "complete_roster": true,
+          "reference_reliable": false,
+          "candidate": {
+            "qualified": false,
+            "records": 9,
+            "fd_pass": 4,
+            "median_rotation_cosine": 0.3845755781992119,
+            "median_translation_cosine": 0.9003073685330661
+          },
+          "spatial250": {
+            "qualified": false,
+            "records": 9,
+            "fd_pass": 0,
+            "median_rotation_cosine": 0.8889209572569141,
+            "median_translation_cosine": 0.8385412295814972
+          },
+          "absolute_qualified": false,
+          "improves_over_sigma0": false,
+          "native_objective_shift": {
+            "rotation_cosine_to_sigma0": 0.09525683404409002,
+            "translation_cosine_to_sigma0": 0.6702809640781358
+          },
+          "paired_rotation_cosine_delta": -0.059966257265077205,
+          "paired_translation_cosine_delta": 0.25536935512802195,
+          "qualified": false,
+          "reason": "unreliable_reference",
+          "native_fd_pass": 1,
+          "native_full_pass": 1
+        },
+        {
+          "sigma": 8,
+          "complete_roster": true,
+          "reference_reliable": false,
+          "candidate": {
+            "qualified": false,
+            "records": 9,
+            "fd_pass": 5,
+            "median_rotation_cosine": 0.7429925860525824,
+            "median_translation_cosine": 0.9600090631999613
+          },
+          "spatial250": {
+            "qualified": false,
+            "records": 9,
+            "fd_pass": 4,
+            "median_rotation_cosine": 0.9257057974335211,
+            "median_translation_cosine": 0.8053327221747626
+          },
+          "absolute_qualified": false,
+          "improves_over_sigma0": true,
+          "native_objective_shift": {
+            "rotation_cosine_to_sigma0": -0.7635821952783942,
+            "translation_cosine_to_sigma0": 0.4599954103928697
+          },
+          "paired_rotation_cosine_delta": 0.23319690587323272,
+          "paired_translation_cosine_delta": 0.1971247112905885,
+          "qualified": false,
+          "reason": "unreliable_reference",
+          "native_fd_pass": 4,
+          "native_full_pass": 4
+        }
+      ],
+      "worker_wall_s": 142.4682385650001,
+      "peak_gpu_bytes": 6975127552,
+      "peak_tree_rss_bytes": 11691847680,
+      "fourier_setup_s": 17.59399510100002,
+      "native_fd_component_only_failures": 33,
+      "native_fd_checks": 72,
+      "warnings": {
+        "PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'": 1,
+        "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'": 6,
+        "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'": 6,
+        "PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'": 1,
+        "UserWarning: grid_sampler_3d_backward_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/Context.cpp:186.)": 324,
+        "DeprecationWarning: AnnAssign.__init__ missing 1 required positional argument: 'simple'. This will become an error in Python 3.15.": 2
+      }
+    }
+  ],
+  "decision": {
+    "gate_state": "unresolved_reference",
+    "per_sigma_reasons": {
+      "0": {
+        "deepfluoro": "unreliable_reference",
+        "femur": "unreliable_reference"
+      },
+      "2": {
+        "deepfluoro": "unreliable_reference",
+        "femur": "unreliable_reference"
+      },
+      "4": {
+        "deepfluoro": "candidate_failed",
+        "femur": "unreliable_reference"
+      },
+      "8": {
+        "deepfluoro": "unreliable_reference",
+        "femur": "unreliable_reference"
+      }
+    },
+    "qualified_sigmas": [],
+    "selected_sigma": null,
+    "confirmation_panel_status": "not_justified",
+    "learning_improvement_demonstrated": false,
+    "trained_updates": 0,
+    "terminal_sha256": "1192e3f9bc59beeeada8779d7fb52f1b8c8e549bb6256f8037d03a3dec2cf2a0"
+  },
+  "public_archive": {
+    "path": "outputs/fourier-frequency-20261204/final-evidence.zip",
+    "bytes": 984211,
+    "sha256": "00a474e7cb256e99dd9e84782ffb6e1540f0cf905e746d1ad0bd11d006261050"
+  },
+  "source_review": {
+    "audit_id": "aud_8jm9KWUK10",
+    "reviewers_completed": 4,
+    "initial_findings": 28,
+    "adjudication_id": "adj-l3wvqkDpMP60IOtO",
+    "accepted": 23,
+    "rejected": 5
+  },
+  "limitations": [
+    "Two exposed CTs, one fixed base pose per CT, three perturbation ranges and three contrasts; no independent-anatomy evidence",
+    "No neural models trained; no acquired-view or learning improvement result",
+    "Smoothing changes the native objective; directional agreement alone does not establish true-pose descent",
+    "Native FD procedure remains unresolved at many bands; this is not proof of a defective spatial renderer"
+  ],
+  "owned_runtime_stopped_after_verified_collection": true,
+  "startup_attempt": {
+    "source_commit": "8de8c118ea7b59526717127607e00ebce9664677",
+    "scientific_probes": 0,
+    "terminal_probes": 216,
+    "archive": "outputs/fourier-frequency-20261204/startup-evidence.zip",
+    "sha256": "243c6d9c416e1c0097978709d0170cd9ff2124090504bcba4b61ff81a2b6d9a0"
+  }
+}
