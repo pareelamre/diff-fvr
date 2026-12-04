@@ -43,7 +43,7 @@ def worker(args):
             from xvr.register.losses import GradientMultiscaleNormalizedCrossCorrelation2d
             from xvr.utils import XrayTransforms
             verify_upstream_modules(upstream);device=torch.device('cuda')
-            metadata.update(identity=identity,input_identity=input_receipt(args.data_root,args.dataset),upstream_identity=upstream_receipt(upstream),cuda_uuid='GPU-'+str(UUID(str(torch.cuda.get_device_properties(0).uuid).removeprefix('GPU-'))),protocol_sha256=hashlib.sha256((root/PLAN).read_bytes()).hexdigest(),panel_sha256=hashlib.sha256((root/PANEL).read_bytes()).hexdigest())
+            metadata.update(identity=identity,source_archive_sha256=args.archive_sha,input_identity=input_receipt(args.data_root,args.dataset),upstream_identity=upstream_receipt(upstream),cuda_uuid='GPU-'+str(UUID(str(torch.cuda.get_device_properties(0).uuid).removeprefix('GPU-'))),protocol_sha256=hashlib.sha256((root/PLAN).read_bytes()).hexdigest(),panel_sha256=hashlib.sha256((root/PANEL).read_bytes()).hexdigest())
             for name,module in tuple(sys.modules.items()):
                 path=getattr(module,'__file__',None)
                 if path and (name.startswith('experiments.') or name.startswith('src.fvr')):
@@ -85,7 +85,7 @@ def worker(args):
     if not complete:raise SystemExit('Precision worker incomplete')
 
 
-def controller(args):
+def controller(args,*,worker_module='experiments.exp48_native_precision',plan_path=PLAN,schema='DFVR-NATIVE-PRECISION-1',arms=ARMS,row_validator=validate_rows,extra_validator=None,budget_path=None):
     from experiments.learning_protocol import use_upstream
     from experiments.fourier_frequency_inputs import input_receipt,upstream_receipt
     from experiments.validation_protocol import prepared_commands
@@ -93,24 +93,32 @@ def controller(args):
     root=Path(__file__).resolve().parents[1];args.output.mkdir(parents=True,exist_ok=False);started=time.monotonic();attempts=[]
     configure_threads();verify_archive(root,args.archive,args.archive_sha);identity=execution_identity(root,'fourier-resolution');archive_matches_identity(args.archive,identity)
     if identity['snapshot']!=args.snapshot or subprocess.check_output(['git','-C',str(root),'status','--porcelain']).strip() or os.environ.get('CUDA_VISIBLE_DEVICES')!='0':raise ValueError('Clean declared device0 source required')
-    monitor=NvmlMemory(device_index=0);gpu=monitor.identity;monitor.close()
+    monitor=NvmlMemory(device_index=0);gpu=monitor.identity;capacity=monitor.nvml.nvmlDeviceGetMemoryInfo(monitor.handle).total;monitor.close()
     if 'T4' not in gpu['name'] or gpu['nvml_visible_devices'] not in (1,2):raise ValueError('Declared precision diagnostic requires physical T4 GPU0')
-    protocol=hashlib.sha256((root/PLAN).read_bytes()).hexdigest();panel=hashlib.sha256((root/PANEL).read_bytes()).hexdigest();cases=load_cases(root/PANEL)
+    protocol=hashlib.sha256((root/plan_path).read_bytes()).hexdigest();panel=hashlib.sha256((root/PANEL).read_bytes()).hexdigest();cases=load_cases(root/PANEL)
     prepared_raw=args.prepared.read_bytes();paths=prepared_commands([json.loads(l) for l in prepared_raw.splitlines()])
-    write_new(args.output/'controller.json',dict(identity=identity,gpu_identity=gpu,protocol_sha256=protocol,panel_sha256=panel,prepared_sha256=hashlib.sha256(prepared_raw).hexdigest(),cases=cases,trained_updates=0))
+    budgets=json.loads((root/budget_path).read_bytes())['budgets'] if budget_path else None
+    write_new(args.output/'controller.json',dict(identity=identity,gpu_identity=gpu,source_archive_sha256=args.archive_sha,gpu_capacity_bytes=capacity,budgets=budgets,protocol_sha256=protocol,panel_sha256=panel,prepared_sha256=hashlib.sha256(prepared_raw).hexdigest(),cases=cases,trained_updates=0))
     for ds in ('deepfluoro','femur'):
-        attempt=dict(dataset=ds,status='failed');_,params=paths[ds];folder=args.output/ds
+        attempt=dict(dataset=ds,status='failed');folder=args.output/ds
         try:
+            _,params=paths[ds]
             inputs=input_receipt(params['--data-root'],ds);upstream=upstream_receipt(use_upstream(Path(params['--upstream'])))
             remaining=3300-(time.monotonic()-started)-60
             if remaining<=0:raise TimeoutError('Precision diagnostic reserve reached')
-            command=[sys.executable,'-u','-m','experiments.exp48_native_precision','--worker','--dataset',ds,'--data-root',params['--data-root'],'--upstream',params['--upstream'],'--output',str(folder)]
+            if budgets:
+                estimate=budgets[ds]['estimated_worker_s']
+                if ds=='femur' and attempts and attempts[0].get('resources'):estimate=max(estimate,1.5*attempts[0]['resources']['worker_wall_s'])
+                if estimate>min(1080.,remaining,1800.) or budgets[ds]['estimated_peak_bytes']>.7*capacity:raise RuntimeError('Frozen empirical cost/headroom reserve does not fit')
+                attempt['feasibility']=dict(estimated_worker_s=estimate,remaining_s=remaining,estimated_peak_bytes=budgets[ds]['estimated_peak_bytes'],capacity_bytes=capacity)
+            command=[sys.executable,'-u','-m',worker_module,'--worker','--dataset',ds,'--data-root',params['--data-root'],'--upstream',params['--upstream'],'--output',str(folder),'--archive-sha',args.archive_sha]
             with (args.output/(ds+'.log')).open('x') as log:
                 resources=run_profiled(command,args.output/(ds+'-resources.json'),gpu_required=True,gpu_index=0,stdout=log,env=dict(os.environ,PYTHONPATH=str(root)),result_path=folder/'result.json',protocol_sha256=protocol,timeout_s=min(1800,remaining))
             raw=(folder/'result.json').read_bytes();value=json.loads(raw)
-            expected=dict(schema='DFVR-NATIVE-PRECISION-1',status='complete',dataset=ds,identity=identity,runtime_end=identity['reproducibility'],input_identity=inputs,upstream_identity=upstream,cuda_uuid=gpu['uuid'],protocol_sha256=protocol,panel_sha256=panel,trained_updates=0)
+            expected=dict(schema=schema,status='complete',dataset=ds,identity=identity,source_archive_sha256=args.archive_sha,runtime_end=identity['reproducibility'],input_identity=inputs,upstream_identity=upstream,cuda_uuid=gpu['uuid'],protocol_sha256=protocol,panel_sha256=panel,trained_updates=0)
             if any(value.get(k)!=v for k,v in expected.items()) or resources['status']!='ok' or resources['returncode']!=0 or resources['gpu_identity']!=gpu or resources['protocol_sha256']!=protocol or resources['result_sha256']!=hashlib.sha256(raw).hexdigest():raise ValueError('Precision worker/resource binding differs')
-            validate_rows(value['rows'],[r for r in cases if r['dataset']==ds])
+            row_validator(value['rows'],[r for r in cases if r['dataset']==ds])
+            if extra_validator is not None:extra_validator(value)
             if value['rows']!=journal_rows(folder,strict=True):raise ValueError('Raw journal differs')
             attempt.update(status='complete',resources=resources)
         except Exception as exc:  # aqg: top-level boundary - both independent CT attempts are retained
@@ -119,17 +127,29 @@ def controller(args):
     terminals=[]
     for case in cases:
         rows=journal_rows(args.output/case['dataset'])
-        for arm in ARMS:
+        for arm in arms:
             found=[r for r in rows if r.get('case_id')==case['id'] and r.get('arm')==arm]
             accepted=next(a['status']=='complete' for a in attempts if a['dataset']==case['dataset'])
             terminals.append(dict(found[0],worker_accepted=accepted) if len(found)==1 else dict(case_id=case['id'],arm=arm,status='not_returned' if not found else 'invalid_evidence',worker_accepted=False))
     complete=all(a['status']=='complete' for a in attempts) and time.monotonic()-started<3300
-    write_new(args.output/'terminal.json',dict(status='complete' if complete else 'incomplete',attempts=attempts,terminal_rows=terminals,wall_s=time.monotonic()-started,trained_updates=0))
+    write_new(args.output/'terminal.json',dict(status='complete' if complete else 'incomplete',source_archive_sha256=args.archive_sha,attempts=attempts,terminal_rows=terminals,wall_s=time.monotonic()-started,trained_updates=0))
     if not complete:raise SystemExit('Precision controller incomplete')
+
+
+def guarded_controller(args,**spec):
+    from experiments.localization_evidence import recover
+    root=Path(__file__).resolve().parents[1];cases=load_cases(root/PANEL);arms=spec.get('arms',ARMS)
+    try:controller(args,**spec)
+    except (Exception,SystemExit,KeyboardInterrupt) as exc:  # aqg: top-level boundary - trusted frozen roster survives startup/interrupt
+        args.output.mkdir(parents=True,exist_ok=True)
+        rows=recover(cases,args.output,arms)
+        if not (args.output/'terminal.json').exists():write_new(args.output/'terminal.json',dict(status='incomplete',error=type(exc).__name__+': '+str(exc),terminal_rows=rows,source_archive_sha256=getattr(args,'archive_sha',None),trained_updates=0))
+        write_new(args.output/'controller-recovery.json',rows)
+        raise SystemExit('Controller incomplete; trusted terminal roster retained') from exc
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--worker',action='store_true');p.add_argument('--dataset',choices=('deepfluoro','femur'))
     for key in ('data-root','upstream','archive','prepared'):p.add_argument('--'+key,type=Path)
     p.add_argument('--output',type=Path,required=True);p.add_argument('--archive-sha');p.add_argument('--snapshot')
-    args=p.parse_args();worker(args) if args.worker else controller(args)
+    args=p.parse_args();worker(args) if args.worker else guarded_controller(args)

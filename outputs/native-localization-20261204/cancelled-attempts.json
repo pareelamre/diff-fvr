@@ -1,0 +1,366 @@
+[
+  {
+    "provider": "kaggle",
+    "kernel": "pareelamre/dfvr-native-localization-20261204",
+    "version": 1,
+    "script_version_id": 378201935,
+    "status": "cancelled_before_execution",
+    "observed_ui": "Cancelled after 0 seconds",
+    "cli_status": "CANCEL_ACKNOWLEDGED",
+    "reason": "Precision witness alias tracking repaired before CT outcomes",
+    "source_commit": "25396642c2202835c30968fd1c7a6c90ca4043ee",
+    "source_archive_sha256": "d88779251c7bd46b108f518e6ca350ee23db8cfe83bd26a3eecccc714ff1ce34",
+    "wrapper_sha256": "8ad7943c05357744a65739d9b1381c4d5ec3f1ecb32a6dfdcc8acb3dbb4bc2ca",
+    "new_ct_outcomes_observed": false,
+    "trained_updates": 0,
+    "terminal_rows": [
+      {
+        "case_id": "deepfluoro-unresolved_fd",
+        "arm": "reference64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-unresolved_fd",
+        "arm": "local64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-unresolved_fd",
+        "arm": "renderer_mse64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-unresolved_fd",
+        "arm": "image_loss64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-unresolved_kink_or_curvature",
+        "arm": "reference64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-unresolved_kink_or_curvature",
+        "arm": "local64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-unresolved_kink_or_curvature",
+        "arm": "renderer_mse64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-unresolved_kink_or_curvature",
+        "arm": "image_loss64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-autograd_mismatch",
+        "arm": "reference64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-autograd_mismatch",
+        "arm": "local64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-autograd_mismatch",
+        "arm": "renderer_mse64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-autograd_mismatch",
+        "arm": "image_loss64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-passed",
+        "arm": "reference64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-passed",
+        "arm": "local64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-passed",
+        "arm": "renderer_mse64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-passed",
+        "arm": "image_loss64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-unresolved_fd",
+        "arm": "reference64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-unresolved_fd",
+        "arm": "local64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-unresolved_fd",
+        "arm": "renderer_mse64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-unresolved_fd",
+        "arm": "image_loss64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-unresolved_kink_or_curvature",
+        "arm": "reference64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-unresolved_kink_or_curvature",
+        "arm": "local64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-unresolved_kink_or_curvature",
+        "arm": "renderer_mse64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-unresolved_kink_or_curvature",
+        "arm": "image_loss64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-autograd_mismatch",
+        "arm": "reference64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-autograd_mismatch",
+        "arm": "local64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-autograd_mismatch",
+        "arm": "renderer_mse64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-autograd_mismatch",
+        "arm": "image_loss64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-passed",
+        "arm": "reference64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-passed",
+        "arm": "local64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-passed",
+        "arm": "renderer_mse64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-passed",
+        "arm": "image_loss64",
+        "status": "not_run_cancelled_before_execution"
+      }
+    ],
+    "archive": {
+      "path": "outputs/native-localization-20261204/cancelled-kaggle-v1.zip",
+      "sha256": "ab4d2cb579780e3491e8a04ae36f693b6f12e69bfb47adf47bb1e85d4f3a292f",
+      "bytes": 979953
+    }
+  },
+  {
+    "provider": "kaggle",
+    "kernel": "pareelamre/dfvr-native-localization-20261204",
+    "version": 2,
+    "script_version_id": 378205201,
+    "status": "cancelled_before_execution",
+    "observed_ui": "Cancelled after 0 seconds",
+    "cli_status": "CANCEL_ACKNOWLEDGED",
+    "reason": "Kaggle remained queued; same frozen source moved to available Colab T4",
+    "source_commit": "92b91a97ecde4cc0a59d9200ef8a8b11bec563d9",
+    "source_archive_sha256": "e29379586d7914d66d6beeb3298da476a857ea677d80ed06f3cc94c33905b952",
+    "wrapper_sha256": "085cfea05a143468cc86c7052ee4e5e9da7b47a831efea6ff94cc46a59810475",
+    "new_ct_outcomes_observed": false,
+    "trained_updates": 0,
+    "terminal_rows": [
+      {
+        "case_id": "deepfluoro-unresolved_fd",
+        "arm": "reference64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-unresolved_fd",
+        "arm": "local64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-unresolved_fd",
+        "arm": "renderer_mse64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-unresolved_fd",
+        "arm": "image_loss64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-unresolved_kink_or_curvature",
+        "arm": "reference64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-unresolved_kink_or_curvature",
+        "arm": "local64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-unresolved_kink_or_curvature",
+        "arm": "renderer_mse64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-unresolved_kink_or_curvature",
+        "arm": "image_loss64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-autograd_mismatch",
+        "arm": "reference64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-autograd_mismatch",
+        "arm": "local64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-autograd_mismatch",
+        "arm": "renderer_mse64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-autograd_mismatch",
+        "arm": "image_loss64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-passed",
+        "arm": "reference64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-passed",
+        "arm": "local64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-passed",
+        "arm": "renderer_mse64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "deepfluoro-passed",
+        "arm": "image_loss64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-unresolved_fd",
+        "arm": "reference64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-unresolved_fd",
+        "arm": "local64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-unresolved_fd",
+        "arm": "renderer_mse64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-unresolved_fd",
+        "arm": "image_loss64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-unresolved_kink_or_curvature",
+        "arm": "reference64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-unresolved_kink_or_curvature",
+        "arm": "local64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-unresolved_kink_or_curvature",
+        "arm": "renderer_mse64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-unresolved_kink_or_curvature",
+        "arm": "image_loss64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-autograd_mismatch",
+        "arm": "reference64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-autograd_mismatch",
+        "arm": "local64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-autograd_mismatch",
+        "arm": "renderer_mse64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-autograd_mismatch",
+        "arm": "image_loss64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-passed",
+        "arm": "reference64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-passed",
+        "arm": "local64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-passed",
+        "arm": "renderer_mse64",
+        "status": "not_run_cancelled_before_execution"
+      },
+      {
+        "case_id": "femur-passed",
+        "arm": "image_loss64",
+        "status": "not_run_cancelled_before_execution"
+      }
+    ],
+    "archive": {
+      "path": "outputs/native-localization-20261204/cancelled-kaggle-v2.zip",
+      "sha256": "f077329b9c95b7c786b4a68d8fd3602676b406baf4b7fe94b7f32ed1124b25a5",
+      "bytes": 980570
+    }
+  }
+]
