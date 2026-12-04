@@ -117,5 +117,16 @@ def validate_record(value,resources,expected,raw_bytes,protocol_hash,gpu):
 
 
 def controlled_qualification(q):
-    keys=('image_bitwise_equal','native_repeat_image_bitwise_equal','prediction_mask_visibility_bitwise_equal','gradient_bitwise_equal')
+    keys=('image_bitwise_equal','native_repeat_image_bitwise_equal','prediction_mask_visibility_bitwise_equal','gradient_bitwise_equal','validation_chunk_bitwise_equal')
     return all(q.get(k) is True for k in keys) and len(q.get('full_losses',[]))==2 and q['full_losses'][0]==q['full_losses'][1]
+
+
+def render_validation(render,volume,seg,world2grid,poses,max_batch=8):
+    """Split validation-only projection calls; preserve every pose and output order."""
+    import torch
+    from diffdrr.pose import RigidTransform
+    if torch.is_grad_enabled() or max_batch<1 or len(poses.matrix)==0:
+        raise ValueError('Validation batching requires no-grad and nonempty poses')
+    chunks=[render(volume,seg,world2grid,RigidTransform(poses.matrix[i:i+max_batch]))
+        for i in range(0,len(poses.matrix),max_batch)]
+    return tuple(torch.cat(values,dim=0) for values in zip(*chunks))

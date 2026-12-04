@@ -63,6 +63,20 @@ class NativeReproducibilityTests(unittest.TestCase):
    with self.assertRaises(ValueError):check_update(before,new,obs,0,end)
 
 
+ def test_validation_chunks_preserve_all_poses_outputs_and_original_order(self):
+  from experiments.native_reproducibility import render_validation
+  from diffdrr.pose import RigidTransform
+  poses=RigidTransform(torch.eye(4).repeat(19,1,1));poses.matrix[:,0,3]=torch.arange(19)
+  calls=[]
+  def render(volume,seg,world,pose):
+   calls.append(len(pose.matrix));x=pose.matrix[:,0,3]
+   return x[:,None,None,None],x[:,None,None,None]>3,x>4
+  with torch.no_grad():out=render_validation(render,None,None,None,poses,8)
+  self.assertEqual(calls,[8,8,3]);self.assertEqual(out[0].flatten().tolist(),list(range(19)))
+  self.assertEqual(out[2].tolist(),[i>4 for i in range(19)])
+  with self.assertRaises(ValueError):render_validation(render,None,None,None,poses,8)
+
+
 def valid_summary():
  val=dict(mtre_mm=[1.]*32,rotation_deg=[2.]*32,translation_mm=[3.]*32,median_mtre_mm=1.)
  a={k:'digest' for k in ('initial_model_sha256','final_model_sha256','target_input_stream_sha256','pose_contrast_stream_sha256','validation_image_sha256','validation_pose_sha256','volume_sha256','final_rng_sha256')}

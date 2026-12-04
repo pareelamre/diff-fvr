@@ -71,5 +71,5 @@ class ControllerTests(unittest.TestCase):
   with patch.object(c.time,'monotonic',return_value=100):
    with self.assertRaises(TimeoutError):c.check_deadline(100)
   self.assertFalse(controlled_qualification({}))
-  q={k:True for k in ('image_bitwise_equal','native_repeat_image_bitwise_equal','prediction_mask_visibility_bitwise_equal','gradient_bitwise_equal')};q['full_losses']=[1.,1.]
+  q={k:True for k in ('image_bitwise_equal','native_repeat_image_bitwise_equal','prediction_mask_visibility_bitwise_equal','gradient_bitwise_equal','validation_chunk_bitwise_equal')};q['full_losses']=[1.,1.]
   self.assertTrue(controlled_qualification(q));q['full_losses']=[1.,1.01];self.assertFalse(controlled_qualification(q))

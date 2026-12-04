@@ -13,7 +13,7 @@ from experiments.learning_protocol import (use_upstream,verify_upstream_modules,
     verify_warp,safe_foundation_checkpoint,write_new,json_safe,DEVELOPMENT_VIEWS)
 from experiments.native_density_cache import NativeDensityCache,density_patch,byte_equal
 from experiments.native_cache_protocol import execution_identity
-from experiments.native_reproducibility import study_mode,assert_runtime,capture_warnings,check_update
+from experiments.native_reproducibility import study_mode,assert_runtime,capture_warnings,check_update,render_validation
 from experiments.learning_input_augmentation import require_disjoint
 
 
@@ -74,13 +74,16 @@ def _run(args,warning_counts,state):
     generator=torch.Generator().manual_seed(args.seed+999)
     poses=sample_xvr_poses(profile,32,generator).cuda().compose(offset)
     native_render=trainer.render_samples
-    with torch.no_grad():val_image,val_mask,keep=native_render(native_density(volume,2.5),None,world2grid,poses)
+    validation_batch=8 if args.study=='native-reproducibility' else 32
+    def validation_render(density,selected):
+        return render_validation(native_render,density,None,world2grid,selected,validation_batch)
+    with torch.no_grad():val_image,val_mask,keep=validation_render(native_density(volume,2.5),poses)
     if not keep.any():raise ValueError('No visible synthetic validation poses')
     cache=None;cache_setup=0.
     if args.arm=='cached' or args.steps==0:
         sync();start=time.perf_counter();cache=NativeDensityCache(volume);sync();cache_setup=time.perf_counter()-start
     protocol=dict(schema='DFVR-NATIVE-CONTRAST-CACHE-1',dataset=args.dataset,subject='subject01',seed=args.seed,
-        steps=args.steps,arm=args.arm,study=args.study,input_identity=input_identity,config=config,upstream=upstream,source_files=source_files,identity=identity,
+        steps=args.steps,arm=args.arm,validation_render_batch=validation_batch,study=args.study,input_identity=input_identity,config=config,upstream=upstream,source_files=source_files,identity=identity,
         snapshot_commit=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),
         packages={n:importlib.metadata.version(n) for n in ('torch','diffdrr','numpy','timm')},cuda=torch.version.cuda,
         initial_model_sha256=model_sha(trainer.model),validation_pose_sha256=tensor_sha(poses.matrix),
@@ -93,8 +96,10 @@ def _run(args,warning_counts,state):
         equality=[]
         for c in contrasts:equality.append(bool(byte_equal(native_density(volume,c),cache(volume,c))))
         with torch.no_grad():
-            cached_image,cached_mask,cached_keep=native_render(cache(volume,2.5),None,world2grid,poses)
-            repeated_image,repeated_mask,repeated_keep=native_render(native_density(volume,2.5),None,world2grid,poses)
+            cached_image,cached_mask,cached_keep=validation_render(cache(volume,2.5),poses)
+            repeated_image,repeated_mask,repeated_keep=validation_render(native_density(volume,2.5),poses)
+            chunk_control=render_validation(native_render,native_density(volume,2.5),None,world2grid,RigidTransform(poses.matrix[:8]),4)
+            chunk_equal=all(byte_equal(a[:8],b) for a,b in zip((val_image,val_mask,keep),chunk_control))
         image_equal=bool(byte_equal(cached_image,val_image))
         def image_error(image):
             return dict(relative_l2=float((image-val_image).norm()/val_image.norm().clamp_min(1e-12)),max_abs=float((image-val_image).abs().max()))
@@ -124,7 +129,7 @@ def _run(args,warning_counts,state):
                     timings[name].append(time.perf_counter()-start);del value
         native_median=statistics.median(timings['native']);cached_median=statistics.median(timings['cached'])
         assert_runtime(identity['reproducibility'])
-        result=dict(phase='qualification',arm=args.arm,seed=args.seed,steps=0,input_identity=input_identity,runtime_end=assert_runtime(identity['reproducibility']),warnings=dict(warning_counts),passed=all(equality) and masks_equal and cached_error['relative_l2']<=1e-6 and repeat_error['relative_l2']<=1e-6 and prediction_error<=1e-6 and abs(losses[0]-losses[1])<=1e-6 and relative<=1e-4 and cosine>=.99999,
+        result=dict(phase='qualification',arm=args.arm,seed=args.seed,steps=0,validation_chunk_bitwise_equal=chunk_equal,validation_render_batch=validation_batch,input_identity=input_identity,runtime_end=assert_runtime(identity['reproducibility']),warnings=dict(warning_counts),passed=all(equality) and masks_equal and cached_error['relative_l2']<=1e-6 and repeat_error['relative_l2']<=1e-6 and prediction_error<=1e-6 and abs(losses[0]-losses[1])<=1e-6 and relative<=1e-4 and cosine>=.99999,
             dataset=args.dataset,source_files=source_files,identity=identity,contrasts=contrasts,density_bitwise_equal=equality,
             image_bitwise_equal=image_equal,native_repeat_image_bitwise_equal=bool(byte_equal(repeated_image,val_image)),
             gradient_bitwise_equal=bool(byte_equal(gradients[0],gradients[1])),gradient_relative_error=relative,gradient_cosine=cosine,
@@ -200,7 +205,7 @@ def _run(args,warning_counts,state):
         row=dict(view=view,matrix=pred.matrix.detach().cpu().tolist(),mtre_mm=float(compute_mtre_batch(pred,gt,fids).item()),rotation_deg=float(rotation.item()),translation_mm=float(translation.item()));acquired.append(row)
         with (args.output/'acquired.jsonl').open('a') as f:f.write(json.dumps(row)+'\n')
     write_new(args.output/'summary.json',dict(phase='integration' if args.steps==8 else 'main',dataset=args.dataset,arm=args.arm,seed=args.seed,steps=args.steps,input_identity=input_identity,
-        validation_visible=protocol['visible'],runtime_end=assert_runtime(identity['reproducibility']),warnings=dict(warning_counts),source_files=source_files,identity=identity,initial_model_sha256=protocol['initial_model_sha256'],final_model_sha256=final_model,
+        validation_render_batch=validation_batch,validation_visible=protocol['visible'],runtime_end=assert_runtime(identity['reproducibility']),warnings=dict(warning_counts),source_files=source_files,identity=identity,initial_model_sha256=protocol['initial_model_sha256'],final_model_sha256=final_model,
         target_input_stream_sha256=hashlib.sha256(''.join(stream).encode()).hexdigest(),final_rng_sha256=final_rng,
         pose_contrast_stream_sha256=hashlib.sha256(''.join(pose_stream).encode()).hexdigest(),volume_sha256=volume_sha,
         validation_image_sha256=protocol['validation_image_sha256'],checkpoint_sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest(),

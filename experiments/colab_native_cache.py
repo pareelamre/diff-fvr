@@ -90,7 +90,7 @@ def execute(args,rows,deadline):
     if revision!=args.snapshot or subprocess.check_output(['git','status','--porcelain']).strip():raise ValueError('Execution source differs from clean declared snapshot')
     verify_archive(root,args.archive,args.archive_sha)
     identity=execution_identity(root,args.study)
-    study_plan=root/('docs/plans/2026-12-04-native-reproducibility.md' if args.study=='native-reproducibility' else 'docs/plans/2026-12-03-native-contrast-cache.md')
+    study_plan=root/('docs/plans/2026-12-04-native-reproducibility-memory.md' if args.study=='native-reproducibility' else 'docs/plans/2026-12-03-native-contrast-cache.md')
     protocol_hash=hashlib.sha256(study_plan.read_bytes()).hexdigest()
     prepared_sha=hashlib.sha256(args.prepared.read_bytes()).hexdigest()
     memory=NvmlMemory();gpu=memory.identity;memory.close()
