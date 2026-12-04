@@ -7,6 +7,13 @@ from experiments.learning_protocol import qualifies
 STEPS=tuple((.000025*2**k,.0025*2**k) for k in range(8))
 SIGMAS=(0,2,8)
 EPS32=2**-23
+EPS64=2**-52
+
+
+def valid_steps(steps):
+    try:
+        return isinstance(steps,(tuple,list)) and len(steps)==8 and all(isinstance(s,(tuple,list)) and len(s)==2 and all(isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v) and v>0 for v in s) for s in steps) and all(steps[i+1][j]==2*steps[i][j] for i in range(7) for j in (0,1))
+    except (TypeError,OverflowError):return False
 
 
 def roster():
@@ -15,15 +22,16 @@ def roster():
             for i in range(3) for c in (1.,5.,10.)]
 
 
-def sample_derivatives(function,*,device,dtype=torch.float32):
+def sample_derivatives(function,*,device,dtype=torch.float32,steps=STEPS):
     """Store actual function values, not just a precomputed derivative verdict."""
+    if not valid_steps(steps):raise ValueError('Eight positive finite FD step pairs required')
     x=torch.zeros(6,device=device,dtype=dtype,requires_grad=True)
     value=function(x)
     gradient=torch.autograd.grad(value,x)[0].detach().cpu().double().tolist()
     with torch.no_grad():
         repeats=[float(function(torch.zeros_like(x))) for _ in range(2)]
         rows=[]
-        for er,et in STEPS:
+        for er,et in steps:
             plus=[];minus=[]
             for axis in range(6):
                 delta=torch.zeros_like(x);delta[axis]=er if axis<3 else et
@@ -78,24 +86,25 @@ def finite_vector(v,n=6):
     return v
 
 
-def assess(record):
+def assess(record,*,steps=STEPS,epsilon=EPS32):
     """Select FD plateau first, then compare autograd. No epsilon rescue by AD."""
     out=dict(passed=False,state='invalid_evidence',selected_indices=[],fd_vectors=[])
     try:
+        if not valid_steps(steps) or epsilon not in (EPS32,EPS64):return out
         gradient=finite_vector(record['gradient']);baseline=finite_vector([record['loss']]+finite_vector(record['repeats'],2),3)
         rows=record['sweep']
-        if not isinstance(rows,list) or len(rows)!=len(STEPS) or [(s['eps_rotation_rad'],s['eps_translation_mm']) for s in rows]!=list(STEPS):return out
+        if not isinstance(rows,list) or len(rows)!=len(steps) or [(s['eps_rotation_rad'],s['eps_translation_mm']) for s in rows]!=list(steps):return out
         raw=baseline[:];differences=[];vectors=[]
-        for row,(er,et) in zip(rows,STEPS):
+        for row,(er,et) in zip(rows,steps):
             a=finite_vector(row['plus']);b=finite_vector(row['minus']);raw+=a+b
             delta=[x-y for x,y in zip(a,b)];differences.append(delta)
             vectors.append([v/(2*(er if i<3 else et)) for i,v in enumerate(delta)])
         scale=max(1.,max(abs(x) for x in raw));noise=max(abs(v-baseline[0]) for v in baseline)
-        resolution=max(64*EPS32*scale,4*noise)
+        resolution=max(64*epsilon*scale,4*noise)
         out.update(fd_vectors=vectors,repeat_drift=noise,loss_difference_resolution=resolution)
-        if noise>8*EPS32*max(1.,abs(baseline[0])):return dict(out,state='unstable_repeat')
+        if noise>8*epsilon*max(1.,abs(baseline[0])):return dict(out,state='unstable_repeat')
         selected=[]
-        for start in range(len(STEPS)-2):
+        for start in range(len(steps)-2):
             indices=list(range(start,start+3))
             signal=all(norm(vectors[j][k:k+3])>=1e-8 and norm(differences[j][k:k+3])>resolution for j in indices for k in (0,3))
             stable=all(norm([a-b for a,b in zip(vectors[j][k:k+3],vectors[j+1][k:k+3])])/max(norm(vectors[j][k:k+3]),norm(vectors[j+1][k:k+3]),1e-30)<=.05 for j in indices[:-1] for k in (0,3))
@@ -105,7 +114,7 @@ def assess(record):
         for j in selected:
             for k in (0,3):
                 second=[rows[j]['plus'][i]+rows[j]['minus'][i]-2*baseline[0] for i in range(k,k+3)]
-                asym=2*norm(second);bound=.1*norm(differences[j][k:k+3])+8*math.sqrt(3)*(EPS32*scale+noise)
+                asym=2*norm(second);bound=.1*norm(differences[j][k:k+3])+8*math.sqrt(3)*(epsilon*scale+noise)
                 one_sided.append(dict(step_index=j,group='rotation' if k==0 else 'translation',asymmetry_numerator=asym,noise_and_curvature_bound=bound,passed=asym<=bound))
         out.update(selected_indices=selected,one_sided=one_sided)
         if not all(d['passed'] for d in one_sided):return dict(out,state='unresolved_kink_or_curvature')
