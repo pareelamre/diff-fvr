@@ -35,6 +35,18 @@ def _ablation_part(dataset, cells, controls=(), seed=7, commit='abc', device='cp
 
 
 class EmbcNumbersTests(unittest.TestCase):
+    def test_freeze_line_endings_preserve_pinned_content_but_tampering_fails(self):
+        raw = numbers.FREEZE.read_bytes().replace(b'\r\n', b'\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'freeze.json'
+            with mock.patch.object(numbers, 'FREEZE', path):
+                for data in (raw, raw.replace(b'\n', b'\r\n')):
+                    path.write_bytes(data)
+                    self.assertIn('roles', numbers.load_freeze())
+                path.write_bytes(raw + b' ')
+                with self.assertRaises(ValueError):
+                    numbers.load_freeze()
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

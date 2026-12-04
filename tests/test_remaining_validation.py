@@ -206,7 +206,8 @@ class RemainingValidationTests(unittest.TestCase):
             commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
             with self.assertRaises(ValueError):
                 verify_source(root,commit,archive,hashlib.sha256(b'fixture').hexdigest())
-            with patch('experiments.colab_remaining_validation.ROOT',root),patch('experiments.colab_remaining_validation.sys.modules',{}):
+            from types import SimpleNamespace
+            with patch('experiments.colab_remaining_validation.ROOT',root),patch('experiments.colab_remaining_validation.sys',SimpleNamespace(modules={})):
                 with self.assertRaises(ValueError):verify_source(root,commit,archive,'wrong')
                 self.assertEqual(verify_source(root,commit,archive,hashlib.sha256(b'fixture').hexdigest()),commit)
 

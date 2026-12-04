@@ -25,6 +25,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PAPER = ROOT / 'paper' / 'embc2027'
 FREEZE = ROOT / 'docs/plans/2026-12-02-ljubljana-repaired-cohort-freeze.json'
 PREREGISTERED_FREEZE_SHA256 = '177083e9528ca3f0e611b5067db0523c652b4cc267a13a44796e1d6bdb86a601'
+# Git checkouts may use LF; this pins the identical text without changing the historical manifest digest.
+FREEZE_LF_SHA256 = 'b67f8b9741bfed82df628c0433f2cc8f25dd5bfe2071b1b219945a1b13b42c89'
 ROLES = {'cohort_evaluation', 'adapter_development'}
 PLANNED_TRIALS = {('bounded', 1), ('bounded', 2), ('wide', 1), ('wide', 2)}
 ARMS = {'full': 'DiffDRR-C64-FP32', 'hybrid': 'PoU-FVR+DiffDRR-K4-FP32', 'raw': 'Random-DiffDRR-K4-FP32'}
@@ -42,7 +44,7 @@ def write_lf(path, text):
 
 
 def load_freeze():
-    if sha256(FREEZE) != PREREGISTERED_FREEZE_SHA256:
+    if sha256(FREEZE) not in (PREREGISTERED_FREEZE_SHA256, FREEZE_LF_SHA256):
         raise ValueError('Freeze file differs from the pre-registered digest')
     freeze = json.loads(FREEZE.read_text(encoding='utf-8'))
     unknown = set(freeze['roles'].values()) - ROLES
