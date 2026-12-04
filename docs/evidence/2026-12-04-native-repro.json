@@ -1,0 +1,260 @@
+{
+  "schema": "DFVR-NATIVE-REPRO-SUMMARY-1",
+  "completed_client_date": "2026-12-04",
+  "timezone": "Europe/Berlin",
+  "source_commit": "bc59c4bd1c7bf00f4a6054777a6b8f9de58a4281",
+  "execution_snapshot": "78b1a98eec3f318e882ec5bafebfb04a175f907d",
+  "source_archive_sha256": "6f3d417419bc5365fa994a284a204db4b897b4235cef5a7b6fbc99079d621ec2",
+  "execution_files": 125,
+  "source_files_verified_against_origin_git_blobs": true,
+  "gpu": {
+    "name": "Tesla T4",
+    "uuid": "GPU-642cfb74-07ce-7e9c-3d6b-e9b676a06ccb",
+    "driver": "580.82.07",
+    "physical_index": 0,
+    "nvml_visible_devices": 1
+  },
+  "packages": {
+    "torch": "2.14.1+cu130",
+    "diffdrr": "0.6.1",
+    "numpy": "2.4.6",
+    "timm": "1.0.31"
+  },
+  "runtime": {
+    "mode": "warn",
+    "algorithms": true,
+    "warn_only": true,
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "matmul_tf32": false,
+    "cudnn_tf32": false,
+    "cublas_workspace": ":4096:8",
+    "threads": 1,
+    "strict_enforcement": false,
+    "strict_guarantee": false,
+    "caveat": "Warn-only permits unsupported algorithms; observed repeatability is not a universal determinism or convergence guarantee"
+  },
+  "main_training_updates": 3000,
+  "all_controlled_training_updates": 3064,
+  "new_independent_anatomies": 0,
+  "cohort": "Two exposed development CTs: DeepFluoro01 and Femur01; one predefined seed20261203",
+  "bounded_phase_wall_s": 3327.8349957020005,
+  "bounded_estimated_s": 6287.766403409958,
+  "observed_native_repeatability": true,
+  "observed_native_cache_parity": true,
+  "bounded_improvement_observed": true,
+  "full_two_seed_improvement_demonstrated": null,
+  "workers": [
+    {
+      "name": "deepfluoro-native-20261203",
+      "dataset": "deepfluoro",
+      "arm": "native",
+      "replicate": false,
+      "setup_s": 6.546142635000024,
+      "training_loop_s": 523.525153934,
+      "setup_plus_training_s": 530.071296569,
+      "training_step_sum_s": 518.6710467769976,
+      "worker_wall_s": 544.7199932550002,
+      "acquired_median_mtre_mm": 39.439393043518066,
+      "final_model_sha256": "3c505aeee4488afa16164453e0b32e45ec973096fca371f9647e89f0baf2708c",
+      "checkpoint_sha256": "9906919e91e32bb86ebadaf81857f970abb8bb99ee9255acb3254235e8462332",
+      "peak_gpu_bytes": 14430502912,
+      "peak_tree_rss_bytes": 3435937792,
+      "warning_counts": {
+        "PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'": 1,
+        "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'": 6,
+        "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'": 6,
+        "PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'": 1,
+        "UserWarning: grid_sampler_3d_backward_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/Context.cpp:186.)": 500
+      }
+    },
+    {
+      "name": "deepfluoro-cached-20261203",
+      "dataset": "deepfluoro",
+      "arm": "cached",
+      "replicate": false,
+      "setup_s": 5.616142754000066,
+      "training_loop_s": 494.2181026889998,
+      "setup_plus_training_s": 499.8342454429999,
+      "training_step_sum_s": 489.30726137499596,
+      "worker_wall_s": 514.3780327920003,
+      "acquired_median_mtre_mm": 39.439393043518066,
+      "final_model_sha256": "3c505aeee4488afa16164453e0b32e45ec973096fca371f9647e89f0baf2708c",
+      "checkpoint_sha256": "1cbfeb8f663ccd3ed7dad2f6fbb2f28d456b347bb73898a9159d884c13a70c62",
+      "peak_gpu_bytes": 14430502912,
+      "peak_tree_rss_bytes": 3426246656,
+      "warning_counts": {
+        "PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'": 1,
+        "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'": 6,
+        "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'": 6,
+        "PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'": 1,
+        "UserWarning: grid_sampler_3d_backward_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/Context.cpp:186.)": 500
+      }
+    },
+    {
+      "name": "femur-native-20261203",
+      "dataset": "femur",
+      "arm": "native",
+      "replicate": false,
+      "setup_s": 10.020660243000293,
+      "training_loop_s": 558.5278726900001,
+      "setup_plus_training_s": 568.5485329330004,
+      "training_step_sum_s": 553.5473314460005,
+      "worker_wall_s": 584.6315082750002,
+      "acquired_median_mtre_mm": 58.611398696899414,
+      "final_model_sha256": "f07a0089233b85b416bd857886ccb48cd93508a77f7223997f241587a52ea22e",
+      "checkpoint_sha256": "a6fa746b519adb091d08bd474b1ce4b6f883a28c8c42c628d5f101bf88c6edc4",
+      "peak_gpu_bytes": 15185477632,
+      "peak_tree_rss_bytes": 5310140416,
+      "warning_counts": {
+        "PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'": 1,
+        "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'": 6,
+        "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'": 6,
+        "PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'": 1,
+        "UserWarning: grid_sampler_3d_backward_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/Context.cpp:186.)": 500
+      }
+    },
+    {
+      "name": "femur-cached-20261203",
+      "dataset": "femur",
+      "arm": "cached",
+      "replicate": false,
+      "setup_s": 11.53527788700012,
+      "training_loop_s": 515.9766841709998,
+      "setup_plus_training_s": 527.5119620579999,
+      "training_step_sum_s": 511.0005500959978,
+      "worker_wall_s": 543.1510091720002,
+      "acquired_median_mtre_mm": 58.611398696899414,
+      "final_model_sha256": "f07a0089233b85b416bd857886ccb48cd93508a77f7223997f241587a52ea22e",
+      "checkpoint_sha256": "496ff47507a29de60efa48d7670eb62f7626e4987d2a10a56886b6802fa8e528",
+      "peak_gpu_bytes": 15187574784,
+      "peak_tree_rss_bytes": 5308473344,
+      "warning_counts": {
+        "PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'": 1,
+        "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'": 6,
+        "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'": 6,
+        "PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'": 1,
+        "UserWarning: grid_sampler_3d_backward_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/Context.cpp:186.)": 500
+      }
+    },
+    {
+      "name": "deepfluoro-native-20261203-repeat",
+      "dataset": "deepfluoro",
+      "arm": "native",
+      "replicate": true,
+      "setup_s": 6.2330145680002715,
+      "training_loop_s": 525.2820476039997,
+      "setup_plus_training_s": 531.515062172,
+      "training_step_sum_s": 520.3413436369988,
+      "worker_wall_s": 548.1825926039996,
+      "acquired_median_mtre_mm": 39.439393043518066,
+      "final_model_sha256": "3c505aeee4488afa16164453e0b32e45ec973096fca371f9647e89f0baf2708c",
+      "checkpoint_sha256": "74095f20c66fe7057bb0f357b12f7d47e908308cfa8d83893e766ddc99501ba9",
+      "peak_gpu_bytes": 14430502912,
+      "peak_tree_rss_bytes": 3429613568,
+      "warning_counts": {
+        "PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'": 1,
+        "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'": 6,
+        "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'": 6,
+        "PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'": 1,
+        "UserWarning: grid_sampler_3d_backward_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/Context.cpp:186.)": 500
+      }
+    },
+    {
+      "name": "femur-native-20261203-repeat",
+      "dataset": "femur",
+      "arm": "native",
+      "replicate": true,
+      "setup_s": 10.839590040000076,
+      "training_loop_s": 557.2410298180002,
+      "setup_plus_training_s": 568.0806198580003,
+      "training_step_sum_s": 552.3421121920173,
+      "worker_wall_s": 583.2101166319999,
+      "acquired_median_mtre_mm": 58.611398696899414,
+      "final_model_sha256": "f07a0089233b85b416bd857886ccb48cd93508a77f7223997f241587a52ea22e",
+      "checkpoint_sha256": "7e297ad892ee117f9a0857f8bbd05a09a8b5b78856bdfea5f37c4bb3767f1ec2",
+      "peak_gpu_bytes": 15185477632,
+      "peak_tree_rss_bytes": 5303652352,
+      "warning_counts": {
+        "PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'": 1,
+        "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'": 6,
+        "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'": 6,
+        "PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'": 1,
+        "UserWarning: grid_sampler_3d_backward_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/Context.cpp:186.)": 500
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "dataset": "deepfluoro",
+      "paired": true,
+      "complete": true,
+      "quality_within_declared_limits": true,
+      "acquired_deltas_mm": {
+        "000": 0.0,
+        "001": 0.0,
+        "002": 0.0,
+        "004": 0.0
+      },
+      "bytewise_render_stream_equal": true,
+      "synthetic_median_delta_mm": 0.0,
+      "setup_inclusive_speedup": 1.0604941566162622,
+      "synchronized_step_speedup": 1.0600109332518117,
+      "demonstrated": true,
+      "caveat": "Observed development parity limits; no statistical or clinical equivalence claim",
+      "saving_percent": 5.704336628245277
+    },
+    {
+      "dataset": "femur",
+      "paired": true,
+      "complete": true,
+      "quality_within_declared_limits": true,
+      "acquired_deltas_mm": {
+        "04": 0.0,
+        "08": 0.0,
+        "09": 0.0,
+        "11": 0.0
+      },
+      "bytewise_render_stream_equal": true,
+      "synthetic_median_delta_mm": 0.0,
+      "setup_inclusive_speedup": 1.0777926830605,
+      "synchronized_step_speedup": 1.083261713401306,
+      "demonstrated": true,
+      "caveat": "Observed development parity limits; no statistical or clinical equivalence claim",
+      "saving_percent": 7.217777990438745
+    }
+  ],
+  "native_repeat_controls": [
+    {
+      "dataset": "deepfluoro",
+      "matched": true,
+      "full_metrics_stream_equal": true
+    },
+    {
+      "dataset": "femur",
+      "matched": true,
+      "full_metrics_stream_equal": true
+    }
+  ],
+  "public_archive": {
+    "path": "outputs/native-repro-20261204/final-evidence.zip",
+    "bytes": 2881070,
+    "sha256": "a2b304b23ad7c6e55324b5a6fd2c6b4b641fef8c853b494d88b36c216b636528"
+  },
+  "limitations": [
+    "Warn-only permits unsupported3D CUDA backward; conditional observation, not guaranteed determinism",
+    "No Fourier-rendering loss replacement trained",
+    "Resource-adapted500-update native training, not published-XVR convergence",
+    "Original two-seed ten-job schedule deferred at10507.199739882766s estimate against7200s; no outcomes selected",
+    "No timing comparison across default/controlled modes or different GPUs"
+  ],
+  "private_checkpoints": {
+    "count": 14,
+    "pilot_archive_sha256": "f987a3c2383d05affa0488e783224de164d758398bd71cdafb210d52fd9b371d",
+    "final_archive_sha256": "005412e5a595ae7208eaa72308d9821b7b4fa8fc3f6f0f23eb933417164fddf0",
+    "final_archive_bytes": 791627636,
+    "scope": "Four prior pilot and ten final pilot/main checkpoints retained outside Git; every digest matches public summaries"
+  },
+  "owned_runtime": "dfvr-native-repro-2",
+  "runtime_stopped_after_verified_collection": true
+}
