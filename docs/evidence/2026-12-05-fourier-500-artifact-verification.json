@@ -1,0 +1,100 @@
+{
+  "schema": "DFVR-FOURIER-500-ARTIFACT-VERIFICATION-1",
+  "status": "verified",
+  "cohort": "t4-01",
+  "source_commit": "c2c9172ee63c54bb405a1971b0f177cba500509b",
+  "public_archive_sha256": "bf9f9f1bd7e7d8ce90931f67c6549c72db58c03df805b024f1b6c3262827a2b8",
+  "private_archive": {
+    "sha256": "3ea2efd72bc5324d7b5cb40c623ea75d954c95b375c7f6b488f83851d165e6cc",
+    "bytes": 947031455
+  },
+  "expected_checkpoints": 12,
+  "saved_checkpoints": 12,
+  "missing_checkpoints": 0,
+  "all_checkpoint_digests_match_worker_summaries": true,
+  "checkpoint_inventory": [
+    {
+      "job": "pilot-deepfluoro-0-fourier2",
+      "sha256": "54158a37cfa3cf730b1091548a24c67c20587b00c2e3bf227e9b94ed62e9b2af",
+      "bytes": 85186369,
+      "binding": "summary_digest"
+    },
+    {
+      "job": "pilot-deepfluoro-0-cached",
+      "sha256": "e87b008ac9e09d4b98972ebb3a54c8bd889fa3ce13ef1a43ec22653a5511becb",
+      "bytes": 85186369,
+      "binding": "summary_digest"
+    },
+    {
+      "job": "pilot-femur-0-cached",
+      "sha256": "c2d0f05721e56474b691886b910344f0f85dbaedf447241b59489367d114ea1b",
+      "bytes": 85186369,
+      "binding": "summary_digest"
+    },
+    {
+      "job": "pilot-femur-0-fourier2",
+      "sha256": "a24fe97817a854def8108d014383945fd62d17580bd873d89e63baca0e183ec2",
+      "bytes": 85186369,
+      "binding": "summary_digest"
+    },
+    {
+      "job": "main-deepfluoro-0-fourier2",
+      "sha256": "a3fa17f59ef729829cc972699d42c489606c7cce184bfb5a6399e21f1d74567e",
+      "bytes": 85186369,
+      "binding": "summary_digest"
+    },
+    {
+      "job": "main-deepfluoro-0-cached",
+      "sha256": "09a3309e8c31d4490338f147ce16e3397c15201da0015ee5d1c404982fe19bc7",
+      "bytes": 85186369,
+      "binding": "summary_digest"
+    },
+    {
+      "job": "main-femur-0-cached",
+      "sha256": "90c60208340aa0a9343329ec44b19989ba6b4481ce53256cfd4bb54cb8ca964f",
+      "bytes": 85186369,
+      "binding": "summary_digest"
+    },
+    {
+      "job": "main-femur-0-fourier2",
+      "sha256": "bd82fa392f9a315b71bfecd4bf447c76b564289260108b3063f6f8b9a3ec9227",
+      "bytes": 85186369,
+      "binding": "summary_digest"
+    },
+    {
+      "job": "main-deepfluoro-1-cached",
+      "sha256": "f1dcf474a081afe292067d9b52aae55f83af788676fc6429983a44ab743eb2e3",
+      "bytes": 85186369,
+      "binding": "summary_digest"
+    },
+    {
+      "job": "main-deepfluoro-1-fourier2",
+      "sha256": "380ff465821680f51cd347996380ee5a7d773c53b45b7bd2f2ec749bcc78c7fd",
+      "bytes": 85186369,
+      "binding": "summary_digest"
+    },
+    {
+      "job": "main-femur-1-fourier2",
+      "sha256": "d1f57d575e2dadf0280815aeb4459c8fdfcefb5a4b436926d9846d667a3d30fa",
+      "bytes": 85186369,
+      "binding": "summary_digest"
+    },
+    {
+      "job": "main-femur-1-cached",
+      "sha256": "5d9a867edbaf14fd85a1bb2ef7182902e2723eacc49327672ae108dd506c87d3",
+      "bytes": 85186369,
+      "binding": "summary_digest"
+    }
+  ],
+  "runtime_released": true,
+  "provider": "colab",
+  "balance_before": 71.39,
+  "balance_after": 70.02,
+  "active_assignments_after": 0,
+  "units_per_hour_after": 0.0,
+  "verification": "Automatic collection checker verified both archive hashes, exact planned and produced checkpoint inventories, and every checkpoint digest against the public worker summary before owned-runtime release.",
+  "verification_tools": {
+    "sha256": "1f54debe5c40f60d8c1901ec73950bd1b91500e41a0ab25a8e98ce443dfa1124",
+    "bytes": 563150
+  }
+}

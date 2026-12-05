@@ -1,0 +1,15 @@
+{
+  "source_origin": "c2c9172ee63c54bb405a1971b0f177cba500509b",
+  "snapshot": "e8fc9095b7ce8ac57996c4b3cb4876e4915f36b3",
+  "archive_sha256": "912e9aac96714119765ec601134441b95c41162a6dd15b6a4632cfa2717d8ae6",
+  "launcher_sha256": "f496f8de71c7411356b325da982944dd03e31a21998cb8ea70abaa69e51b4a6f",
+  "cohort": "t4-01",
+  "execution_provider": "colab",
+  "gpu_kind": "T4",
+  "hardware": "0, Tesla T4, GPU-8ed89008-3908-4972-91c0-18ca0241ee56, 15360 MiB, 580.82.07\n",
+  "preparation": "complete",
+  "comparison": "complete",
+  "total_wall_s": 3780.086685259,
+  "public_archive_sha256": "bf9f9f1bd7e7d8ce90931f67c6549c72db58c03df805b024f1b6c3262827a2b8",
+  "public_archive_bytes": 5787568
+}
