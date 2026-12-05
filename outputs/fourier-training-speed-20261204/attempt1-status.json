@@ -1,0 +1,10 @@
+{
+  "status": "failed_before_training",
+  "source_origin": "dbeeee411ac4279efe16a2639426ecf2bef1a307",
+  "archive_sha256": "34e5160c9b906ca319f9b0903412bb0c54ed959cb9bbc63b4d0e055e00cc7e26",
+  "error": "Missing, duplicate or unknown prepared flags",
+  "export_error": "AttributeError: tuple has no attribute write_text",
+  "completed_updates": 0,
+  "public_archive_sha256": "12241455b6d76889f13e76af060cc4e93f283445dc95d11ec4e6e13e8dc801d2",
+  "public_archive_bytes": 513231
+}

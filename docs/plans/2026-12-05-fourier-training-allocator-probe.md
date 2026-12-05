@@ -1,0 +1,9 @@
+# Native cached femur allocator diagnostic
+
+Declared 5 December 2026 before diagnostic outcomes, after the default-allocator pilot recorded a cached-native femur failure on measured update 2. The worker reported 8.63 GiB allocated, 4.00 GiB reserved but unallocated, and a failed 2.00 GiB request on the T4. This is evidence for testing fragmentation, not proof of its cause.
+
+Run one fresh, separately profiled cached-native femur worker on the same owned physical GPU after the full 16-worker pilot. Reuse its exact source, public inputs, pinned XVR/DiffDRR, seed 20261205, model/optimizer initialization, batch 16, 128-pixel image, 500 ray samples, 500-update LR horizon and 32 actual updates. The sole intentional numerical-runtime setting is `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`. Require normal worker receipts, finite/changed weights, counts, source/input bindings and resource/result hashes. Bound the worker to 300 s.
+
+This setting is documented as experimental in [PyTorch's CUDA memory guidance](https://docs.pytorch.org/docs/2.15/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf). Test success means that this one originally failing 32-update execution can complete under the changed allocator; it does not establish 500-update feasibility or allocator causality. Preserve the original failures and keep the diagnostic outside the frozen16-worker pilot and its admission decision. No cross-allocator speed ratio, replacement of failed rows, quality selection or additional 500-update claim is permitted from this probe.
+
+Store public numeric/source/command/environment receipts separately from private checkpoint weights. Retain the probe archive inside the automatically collected private bundle for transport, then extract only the public archive into the research repository. The primary manuscript, Figure 1 and submitted journal evidence remain unchanged.

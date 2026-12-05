@@ -1,0 +1,15 @@
+{
+  "source_origin": "dfba715caf2114f23eb7137b091eb0b101ab29a7",
+  "snapshot": "fb5da32762584fc223a162f87535146623426ed9",
+  "archive_sha256": "a8e05f754c45a998ee00621b2375afe78aa2be84232c328b316d2551d8806eae",
+  "hardware": "0, Tesla T4, GPU-cb6d4ee8-5842-6764-aa3b-70d40e56b06c, 15360 MiB, 580.82.07\n",
+  "execution_provider": "colab",
+  "selected_physical_gpu": 0,
+  "training_requested": true,
+  "preparation": "complete",
+  "error": "RuntimeError: Owned process failed: 1; see speed2-controller.log",
+  "traceback": "Traceback (most recent call last):\n  File \"/tmp/ipykernel_1539/3837962436.py\", line 39, in <cell line: 0>\n    owned(command,content/'speed2-controller.log',env,7400,root)\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/ipykernel_1539/3837962436.py\", line 31, in owned\n    if code:raise RuntimeError('Owned process failed: '+str(code)+'; see '+log_path.name)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Owned process failed: 1; see speed2-controller.log\n",
+  "total_wall_s": 1039.176950568,
+  "public_archive_sha256": "a875ec27c28c5cc74774ab39ea9e3006181c10d4da951cbbb8cd96542c896c0b",
+  "public_archive_bytes": 2421787
+}

@@ -1,0 +1,8 @@
+{
+  "status": "verified",
+  "private_checkpoints": 13,
+  "private_archive_sha256": "71da3e2cc20476903c5d86f2b55e14fa82f75aa1c96c071140239eae0c941dee",
+  "private_archive_bytes": 1026027479,
+  "all_checkpoint_digests_match_public_worker_summaries": true,
+  "public_archives_exclude_patient_images_and_model_weights": true
+}
