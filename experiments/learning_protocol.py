@@ -22,10 +22,23 @@ WARP_SHA256={'deepfluoro':'b86dd634578c18febd29926660a7bdc3a2d9a090403d08c344bb3
     'femur':'a36f39725300021d83dba4c41f322eaadab44cd6332f559cc10240f41a12e037'}
 
 
-def verify_warp(path,dataset):
-    path=Path(path)
-    if path.stat().st_size!=360 or hashlib.sha256(path.read_bytes()).hexdigest()!=WARP_SHA256.get(dataset):
-        raise ValueError('Development warp identity differs from pinned subject01')
+EXP64_ROSTER='docs/plans/2026-12-07-exp64-roster.json'
+
+
+def subject_identity(dataset,subject):
+    """Pinned warp, mask and acquired views: subject01's development pins, otherwise the frozen exp64 roster."""
+    if subject=='subject01':
+        return dict(warp_sha256=WARP_SHA256.get(dataset),warp_size=360,mask_sha256=MASK_SHA256.get(dataset),views=DEVELOPMENT_VIEWS.get(dataset))
+    patients=json.loads((Path(__file__).resolve().parents[1]/EXP64_ROSTER).read_text(encoding='utf-8'))['patients']
+    entry=patients.get(f'{dataset}/{subject}')
+    if entry is None:raise ValueError(f'{dataset}/{subject} is not in the frozen exp64 roster')
+    return dict(warp_sha256=entry['warp_sha256'],warp_size=entry['warp_size'],mask_sha256=entry['mask']['sha256'],views=list(entry['views']))
+
+
+def verify_warp(path,dataset,subject='subject01'):
+    path=Path(path);pinned=subject_identity(dataset,subject)
+    if path.stat().st_size!=pinned['warp_size'] or hashlib.sha256(path.read_bytes()).hexdigest()!=pinned['warp_sha256']:
+        raise ValueError(f'Development warp identity differs from pinned {subject}')
 
 
 def safe_foundation_checkpoint(path,destination):
@@ -92,10 +105,10 @@ def qualifies(rows):
     return positive>=.8 and statistics.median(rotations)>=.8 and statistics.median(translations)>=.5
 
 
-def verify_mask(mask,dataset,volume):
+def verify_mask(mask,dataset,volume,subject='subject01'):
     if Path(mask).stat().st_size>8*1024*1024:raise ValueError('Development mask exceeds compressed size limit')
-    if hashlib.sha256(Path(mask).read_bytes()).hexdigest()!=MASK_SHA256.get(dataset):
-        raise ValueError('Development mask identity differs from pinned subject01')
+    if hashlib.sha256(Path(mask).read_bytes()).hexdigest()!=subject_identity(dataset,subject)['mask_sha256']:
+        raise ValueError(f'Development mask identity differs from pinned {subject}')
     import nibabel as nib
     import numpy as np
     image=nib.load(volume);labels=nib.load(mask)

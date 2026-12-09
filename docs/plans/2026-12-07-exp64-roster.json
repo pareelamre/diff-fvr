@@ -1,0 +1,218 @@
+{
+ "catalog_lf_sha256": "02a489cc8a41c7e59c53b1e9f536be67a2d8c3cb50d34011b8a70bece30a3257",
+ "hf_repo": "eigenvivek/xvr-data",
+ "hf_revision": "7a46053ffba5cd3e10779b27cb0d010d0c06178b",
+ "patients": {
+  "deepfluoro/subject02": {
+   "dataset": "deepfluoro",
+   "mask": {
+    "path": "deepfluoro/subject02/mask.nii.gz",
+    "sha256": "3adca97942e0118499c67a0dc9d4543283b8203c7dc40b83ac35bc6a78fc2849",
+    "size": 201622
+   },
+   "subject": "subject02",
+   "views": [
+    "000",
+    "005",
+    "010",
+    "015",
+    "020",
+    "025",
+    "030",
+    "035",
+    "040",
+    "045",
+    "050",
+    "055",
+    "060",
+    "065",
+    "070",
+    "075",
+    "080",
+    "085",
+    "090",
+    "095",
+    "100"
+   ],
+   "warp_sha256": "81c322e1f13410222a4a9192df26c75f3066ebda250a5a2093910dc1190855c8",
+   "warp_size": 358
+  },
+  "deepfluoro/subject03": {
+   "dataset": "deepfluoro",
+   "mask": {
+    "path": "deepfluoro/subject03/mask.nii.gz",
+    "sha256": "f960789352f6a8befd0c79996808913a6f0d45982edf5633db4651271253db62",
+    "size": 246099
+   },
+   "subject": "subject03",
+   "views": [
+    "000",
+    "005",
+    "010",
+    "015",
+    "020"
+   ],
+   "warp_sha256": "f963af8f3390482c6c6c18cd8bd95448cc07f1b249338820caabdc93a061c057",
+   "warp_size": 361
+  },
+  "deepfluoro/subject04": {
+   "dataset": "deepfluoro",
+   "mask": {
+    "path": "deepfluoro/subject04/mask.nii.gz",
+    "sha256": "2663f0545c756cf10892614c6b881ef3003e46cd0c724f1fcced3ddc219f2b85",
+    "size": 246831
+   },
+   "subject": "subject04",
+   "views": [
+    "000",
+    "005",
+    "010",
+    "015",
+    "020",
+    "025",
+    "030",
+    "035",
+    "040",
+    "045"
+   ],
+   "warp_sha256": "5d87831ca2a1f324742944b38b9b6d0aedf8c0432ab6d98caaba8a2d1427d312",
+   "warp_size": 359
+  },
+  "deepfluoro/subject05": {
+   "dataset": "deepfluoro",
+   "mask": {
+    "path": "deepfluoro/subject05/mask.nii.gz",
+    "sha256": "aba316aef8bdaf865ab8e5b355ddae06b5f65e2b0d0134d6d590d1dc8a96d2fd",
+    "size": 243391
+   },
+   "subject": "subject05",
+   "views": [
+    "000",
+    "005",
+    "010",
+    "015",
+    "020",
+    "025",
+    "030",
+    "035",
+    "040",
+    "045",
+    "050"
+   ],
+   "warp_sha256": "077e55af5bfa2ed455b68319db0cd5578f1cbb460b0a235e0295fbc013adac57",
+   "warp_size": 358
+  },
+  "deepfluoro/subject06": {
+   "dataset": "deepfluoro",
+   "mask": {
+    "path": "deepfluoro/subject06/mask.nii.gz",
+    "sha256": "01fc62c8b8aaa6f06be5c6118f4493c252019752531a7fbe566a4a92ac0c4fbe",
+    "size": 187183
+   },
+   "subject": "subject06",
+   "views": [
+    "000",
+    "005",
+    "010",
+    "015",
+    "020"
+   ],
+   "warp_sha256": "8649405e263c652d7c061a5987fe3f9c368910e2dea949b2deb18285270c4398",
+   "warp_size": 364
+  },
+  "femur/subject02": {
+   "dataset": "femur",
+   "mask": {
+    "path": "femur/subject02/mask.nii.gz",
+    "sha256": "84ab2fb072c03fe633fd8b18ba506722341cf7b4b8da400091bafb762ab83dab",
+    "size": 91123
+   },
+   "subject": "subject02",
+   "views": [
+    "04",
+    "06",
+    "07",
+    "08",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17"
+   ],
+   "warp_sha256": "36616c668465d8bc1834d49a701da884ecae15cf707f2d0747962c02d656a838",
+   "warp_size": 357
+  },
+  "femur/subject03": {
+   "dataset": "femur",
+   "mask": {
+    "path": "femur/subject03/mask.nii.gz",
+    "sha256": "71943f46435106f3d675f47da2507b955a3186a791fecae70c463950df3a52e9",
+    "size": 93832
+   },
+   "subject": "subject03",
+   "views": [
+    "09",
+    "10",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20"
+   ],
+   "warp_sha256": "785a9ce56c69850e98ed73d860a8d639e26d210152fbe17e9539fef5f61a89cd",
+   "warp_size": 360
+  },
+  "femur/subject04": {
+   "dataset": "femur",
+   "mask": {
+    "path": "femur/subject04/mask.nii.gz",
+    "sha256": "46754a72b228a3fe6e0c6c3b2be93721d80099d5022b6136fed30eacbb3efaa6",
+    "size": 83134
+   },
+   "subject": "subject04",
+   "views": [
+    "08",
+    "09",
+    "12",
+    "15",
+    "16",
+    "17",
+    "18",
+    "20",
+    "21"
+   ],
+   "warp_sha256": "30b521b8eab81b5f1215bc5ce42704fa4e1595f3a5ca170d3ff74f397d72b936",
+   "warp_size": 367
+  },
+  "femur/subject05": {
+   "dataset": "femur",
+   "mask": {
+    "path": "femur/subject05/mask.nii.gz",
+    "sha256": "b266c4de4dcfe0564a87b6a2aa2f6c792002f659fa849772d1c5f447d65b02ca",
+    "size": 114646
+   },
+   "subject": "subject05",
+   "views": [
+    "09",
+    "13",
+    "16",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "24"
+   ],
+   "warp_sha256": "b359da7303fdab0cf5246d158b3c918cf744bdd9432457dd7496d64fec45e14c",
+   "warp_size": 356
+  }
+ },
+ "plan": "docs/plans/2026-12-07-exp64-nine-patient-extension.md",
+ "schema": "DFVR-EXP64-ROSTER-1",
+ "view_rule": "femur: every acquired view; deepfluoro: every fifth acquired view in sorted order (no development views)"
+}
