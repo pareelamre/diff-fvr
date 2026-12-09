@@ -24,7 +24,7 @@ def worker(args):
     import torch
     from diffdrr.data import read,transform_hu_to_density
     from diffdrr.pose import RigidTransform
-    from experiments.learning_protocol import (use_upstream,verify_upstream_modules,safe_foundation_checkpoint,verify_warp,make_training_drr,DEVELOPMENT_VIEWS,FOUNDATION_SHA256,WARP_SHA256)
+    from experiments.learning_protocol import (use_upstream,verify_upstream_modules,safe_foundation_checkpoint,verify_warp,make_training_drr,subject_identity,FOUNDATION_SHA256)
     from experiments.native_density_cache import NativeDensityCache,density_patch
     from experiments.native_cache_protocol import execution_identity
     from experiments.native_reproducibility import capture_warnings,assert_runtime,render_validation
@@ -38,7 +38,7 @@ def worker(args):
     from src.fvr.xvr_learning import ContrastDecomposedPoUFVR
     from uuid import UUID
     started=time.perf_counter();root=Path(__file__).resolve().parents[1];args.output.mkdir(parents=True,exist_ok=False)
-    value=dict(schema=SCHEMA,dataset=args.dataset,arm=args.arm,repeat=args.repeat,phase=args.phase,steps=args.steps,status='failed',source_archive_sha256=args.archive_sha,seed=SEED,rows=[])
+    value=dict(schema=SCHEMA,dataset=args.dataset,subject=args.subject,arm=args.arm,repeat=args.repeat,phase=args.phase,steps=args.steps,status='failed',source_archive_sha256=args.archive_sha,seed=SEED,rows=[])
     def sha_tensor(t):return hashlib.sha256(t.detach().cpu().contiguous().numpy().tobytes()).hexdigest()
     def sha_model(model):
         h=hashlib.sha256()
@@ -52,13 +52,13 @@ def worker(args):
         import xvr.model.trainer as module
         from xvr.model.inference import predict_pose,_correct_pose
         from xvr.io import read_xray
-        inputs=input_receipt(args.data_root,args.dataset);verify_warp(args.warp,args.dataset)
-        value.update(identity=identity,input_identity=inputs,upstream_identity=upstream_receipt(upstream),foundation_sha256=FOUNDATION_SHA256,warp_sha256=WARP_SHA256[args.dataset],protocol_sha256=hashlib.sha256((root/PLAN).read_bytes()).hexdigest(),gpu_uuid='GPU-'+str(UUID(str(torch.cuda.get_device_properties(0).uuid).removeprefix('GPU-'))),imports_start=imported_sources(root,identity,upstream,'experiments/exp50_fourier_training_speed.py'))
+        inputs=input_receipt(args.data_root,args.dataset,args.subject);verify_warp(args.warp,args.dataset,args.subject);pinned=subject_identity(args.dataset,args.subject)
+        value.update(identity=identity,input_identity=inputs,upstream_identity=upstream_receipt(upstream),foundation_sha256=FOUNDATION_SHA256,warp_sha256=pinned['warp_sha256'],protocol_sha256=hashlib.sha256((root/PLAN).read_bytes()).hexdigest(),gpu_uuid='GPU-'+str(UUID(str(torch.cuda.get_device_properties(0).uuid).removeprefix('GPU-'))),imports_start=imported_sources(root,identity,upstream,'experiments/exp50_fourier_training_speed.py'))
         private=args.private_root/args.output.name
         if private.resolve().is_relative_to(args.output.resolve()) or args.output.resolve().is_relative_to(private.resolve()):raise ValueError('Private weights must be outside evidence tree')
         private.mkdir(parents=True,exist_ok=False)
         sync();setup_begin=time.perf_counter();safe=private/'safe-foundation.pt';safe_foundation_checkpoint(args.foundation,safe)
-        folder=args.data_root/args.dataset/'subject01';profile=PROFILES[args.dataset];seed()
+        folder=args.data_root/args.dataset/args.subject;profile=PROFILES[args.dataset];seed()
         config=dict(volpath=str(folder/'volume.nii.gz'),maskpath=None,outpath=str(args.output),model_name='resnet34',pretrained=False,norm_layer='groupnorm',orientation='AP',reverse_x_axis=False,lr=.001,batch_size=16,n_total_itrs=500,n_warmup_itrs=10,n_grad_accum_itrs=1,n_samples=500,num_workers=0,ckptpath=str(safe),warp=str(args.warp),weight_ncc=1.,weight_geo=.01,weight_dice=0.,weight_haus=0.,p_augmentation=.333)
         for k in ('alphamin','alphamax','betamin','betamax','gammamin','gammamax','txmin','txmax','tymin','tymax','tzmin','tzmax','sdd','height','delx'):config[k]=profile[k]
         trainer=module.Trainer(**config);trainer.lossfn=getattr(trainer.lossfn,'_orig_mod',trainer.lossfn)
@@ -149,7 +149,7 @@ def worker(args):
             value.update(training_loop_s=loop_s,steady_step_s=statistics.median(r['seconds'] for r in value['rows'][10:]),history=history,pose_contrast_sha256=pose_stream.hexdigest(),input_sha256=stream.hexdigest(),prediction_pose_sha256=prediction_stream.hexdigest())
             write_new(args.output/'completed-loop.json',json_safe({k:value[k] for k in ('training_loop_s','steady_step_s','history','pose_contrast_sha256','input_sha256','prediction_pose_sha256')}))
         trainer.render_samples=native;acquired=[];trainer.model.eval()
-        for view in DEVELOPMENT_VIEWS[args.dataset]:
+        for view in pinned['views']:
             image,intr,_=read_xray(folder/'xrays'/f'{view}.dcm',crop=profile['crop'],subtract_background=args.dataset=='femur',linearize=True)
             pred=predict_pose(trainer.model,trainer.config,image.cpu(),**intr);pred=_correct_pose(pred,str(args.warp),str(folder/'volume.nii.gz'),invert=False)
             gt=RigidTransform(torch.load(folder/'xrays'/f'{view}.pt',weights_only=True,map_location='cpu')['pose'].float().cuda())
@@ -229,4 +229,4 @@ def controller(args):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--worker',action='store_true');p.add_argument('--dataset',choices=('deepfluoro','femur'));p.add_argument('--arm',choices=ARMS);p.add_argument('--repeat',type=int,choices=(0,1));p.add_argument('--phase',choices=('pilot','main'));p.add_argument('--steps',type=int,choices=(32,500))
     for key in ('data-root','upstream','foundation','warp','output','archive','prepared','private-root'):p.add_argument('--'+key,type=Path)
-    p.add_argument('--archive-sha');p.add_argument('--snapshot');args=p.parse_args();worker(args) if args.worker else controller(args)
+    p.add_argument('--archive-sha');p.add_argument('--snapshot');p.add_argument('--subject',default='subject01');args=p.parse_args();worker(args) if args.worker else controller(args)

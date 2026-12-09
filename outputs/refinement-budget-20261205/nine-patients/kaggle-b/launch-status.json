@@ -1,0 +1,51 @@
+{
+ "kernel": "b",
+ "archive_sha256": "c72d1759d65fba924a34cd7b36a629f8dc062d36ba7e44326489335de9d5a867",
+ "attempt": 2,
+ "patients": [
+  [
+   "femur",
+   "subject02"
+  ],
+  [
+   "femur",
+   "subject03"
+  ],
+  [
+   "femur",
+   "subject04"
+  ]
+ ],
+ "started": 1796686599.1495721,
+ "smoke": {
+  "femur/subject02": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  }
+ },
+ "full": {
+  "femur/subject02": {
+   "train": 0,
+   "register": 1,
+   "ok": false
+  },
+  "femur/subject03": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  },
+  "femur/subject04": {
+   "train": 0,
+   "register": 1,
+   "ok": false
+  }
+ },
+ "snapshot": "7d3c9ec5ad903383f24a25ad21432100c2ccae22",
+ "xvr_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+ "hardware": "0, Tesla T4, GPU-4b446734-a5b2-9b66-3fe6-cb2efb03985b, 15360 MiB, 580.178.04\n1, Tesla T4, GPU-dc111235-1079-164c-bc56-ca53e6db4b79, 15360 MiB, 580.178.04\n",
+ "inputs_fetched": 69,
+ "smoke_s": 268.8107261657715,
+ "wall_s": 5657.841702461243,
+ "ok": false
+}
