@@ -182,13 +182,19 @@ class PerspectiveSlabFVR(nn.Module):
         energy_thresh: float = 1e-4,
         dtype: torch.dtype = torch.float32,
         use_triton: bool = True,
+        build_device: Optional[Union[str, torch.device]] = None,
     ):
+        """``build_device=None`` builds every block on the host and transforms them in one batch (host peak about
+        36 bytes per padded block voxel, summed over all blocks). A device instead builds and transforms one block at a
+        time on that device, writing it straight into ``dtype`` storage: peak is the volume, the stored lattice and
+        one block, and every buffer ends up on that device."""
         super().__init__()
         self.use_triton = bool(use_triton)
         self._diffdrr_geom_cache: Dict[Tuple, Tuple[torch.Tensor, ...]] = {}
         self._compiled_project_core = None
         self._compiled_project_invariant = None
-        vol = vol_3d.detach().float().cpu()
+        dev = torch.device("cpu" if build_device is None else build_device)
+        vol = vol_3d.detach().float().to(dev)
         if vol.ndim != 3:
             raise ValueError(f"Expected 3D volume tensor, got shape {tuple(vol.shape)}")
         n0, n1, n2 = vol.shape
@@ -221,81 +227,93 @@ class PerspectiveSlabFVR(nn.Module):
         self.ds_block = (M * self.vox_mm) / float(self.block_res)
 
         w_sinc = _sinc2_precomp_1d(self.block_res, self.P)
-        w3 = w_sinc[:, None, None] * w_sinc[None, :, None] * w_sinc[None, None, :]
+        w3 = (w_sinc[:, None, None] * w_sinc[None, :, None] * w_sinc[None, None, :]).to(dev)
 
         pad_b = (self.P - self.block_res) // 2
         # Account for exact offset between even block midpoint and FFT zero-phase center P//2
         half_vox_mm = ((self.P // 2) - (pad_b + (self.block_res - 1) * 0.5)) * self.ds_block
 
-        blocks, centers = [], []
-        for w0 in w0_list:
-            nz0 = torch.nonzero(w0 > 1e-6).squeeze(-1)
-            a0, b0 = int(nz0[0]), int(nz0[-1]) + 1
-            for w1 in w1_list:
-                nz1 = torch.nonzero(w1 > 1e-6).squeeze(-1)
-                a1, b1 = int(nz1[0]), int(nz1[-1]) + 1
-                for w2 in w2_list:
-                    nz2 = torch.nonzero(w2 > 1e-6).squeeze(-1)
-                    a2, b2 = int(nz2[0]), int(nz2[-1]) + 1
+        spans = []  # per axis: (first, end, window) of every partition-of-unity window
+        for w_list in (w0_list, w1_list, w2_list):
+            axis = []
+            for w in w_list:
+                nz = torch.nonzero(w > 1e-6).squeeze(-1)
+                axis.append((int(nz[0]), int(nz[-1]) + 1, w.to(dev)))
+            spans.append(axis)
 
-                    sub = vol[a0:b0, a1:b1, a2:b2] * (
-                        w0[a0:b0, None, None] * w1[None, a1:b1, None] * w2[None, None, a2:b2]
-                    )
-                    if float(sub.sum()) <= energy_thresh:
-                        continue
+        def windowed(s0, s1, s2):
+            (a0, b0, w0), (a1, b1, w1), (a2, b2, w2) = s0, s1, s2
+            return vol[a0:b0, a1:b1, a2:b2] * (w0[a0:b0, None, None] * w1[None, a1:b1, None] * w2[None, None, a2:b2])
 
-                    l0, l1, l2 = sub.shape
-                    m_0, m_1, m_2 = (M - l0) // 2, (M - l1) // 2, (M - l2) // 2
-                    cube = F.pad(sub, (m_2, M - l2 - m_2, m_1, M - l1 - m_1, m_0, M - l0 - m_0))
-
-                    # Exact volume index corresponding to padded cube center (M - 1)/2
-                    c0_idx = a0 + (M - 1) * 0.5 - m_0
-                    c1_idx = a1 + (M - 1) * 0.5 - m_1
-                    c2_idx = a2 + (M - 1) * 0.5 - m_2
-                    wc0 = origin_world_mm[0] + axis_signs[0] * c0_idx * self.vox_mm + axis_signs[0] * half_vox_mm
-                    wc1 = origin_world_mm[1] + axis_signs[1] * c1_idx * self.vox_mm + axis_signs[1] * half_vox_mm
-                    wc2 = origin_world_mm[2] + axis_signs[2] * c2_idx * self.vox_mm + axis_signs[2] * half_vox_mm
-
-                    if M != self.block_res:
-                        cube_r = (
-                            F.interpolate(
-                                cube[None, None],
-                                size=(self.block_res, self.block_res, self.block_res),
-                                mode="trilinear",
-                                align_corners=False,
-                            ).squeeze()
-                            * self.ds_block
-                        )
-                    else:
-                        cube_r = cube * self.ds_block
-
-                    cube_pad = F.pad(
-                        cube_r * w3,
-                        (
-                            pad_b,
-                            self.P - self.block_res - pad_b,
-                            pad_b,
-                            self.P - self.block_res - pad_b,
-                            pad_b,
-                            self.P - self.block_res - pad_b,
-                        ),
-                    )
-                    blocks.append(cube_pad)
-                    centers.append([wc0, wc1, wc2])
-
-        if not blocks:
+        kept = [(s0, s1, s2) for s0 in spans[0] for s1 in spans[1] for s2 in spans[2]
+                if float(windowed(s0, s1, s2).sum()) > energy_thresh]
+        if not kept:
             raise ValueError("Input volume contains no non-zero attenuation mass above threshold.")
+        self.B = len(kept)
 
-        self.B = len(blocks)
-        stack = torch.stack(blocks, dim=0)
-        F_blk = torch.fft.fftshift(
-            torch.fft.fftn(torch.fft.ifftshift(stack, dim=(-3, -2, -1)), dim=(-3, -2, -1)),
-            dim=(-3, -2, -1),
-        )
-        self.register_buffer("F_blk_ri", torch.stack([F_blk.real, F_blk.imag], dim=1).to(dtype=dtype))
-        self.register_buffer("centers", torch.tensor(centers, dtype=torch.float32))
+        def spectrum(x):
+            dims = (-3, -2, -1)
+            return torch.fft.fftshift(torch.fft.fftn(torch.fft.ifftshift(x, dim=dims), dim=dims), dim=dims)
 
-        freqs = torch.fft.fftshift(torch.fft.fftfreq(self.P, d=self.ds_block))
+        streaming = build_device is not None
+        F_ri = torch.empty((self.B, 2, self.P, self.P, self.P), dtype=dtype, device=dev) if streaming else None
+        blocks, centers = [], []
+        for i, (s0, s1, s2) in enumerate(kept):
+            sub = windowed(s0, s1, s2)
+            a0, a1, a2 = s0[0], s1[0], s2[0]
+
+            l0, l1, l2 = sub.shape
+            m_0, m_1, m_2 = (M - l0) // 2, (M - l1) // 2, (M - l2) // 2
+            cube = F.pad(sub, (m_2, M - l2 - m_2, m_1, M - l1 - m_1, m_0, M - l0 - m_0))
+
+            # Exact volume index corresponding to padded cube center (M - 1)/2
+            c0_idx = a0 + (M - 1) * 0.5 - m_0
+            c1_idx = a1 + (M - 1) * 0.5 - m_1
+            c2_idx = a2 + (M - 1) * 0.5 - m_2
+            wc0 = origin_world_mm[0] + axis_signs[0] * c0_idx * self.vox_mm + axis_signs[0] * half_vox_mm
+            wc1 = origin_world_mm[1] + axis_signs[1] * c1_idx * self.vox_mm + axis_signs[1] * half_vox_mm
+            wc2 = origin_world_mm[2] + axis_signs[2] * c2_idx * self.vox_mm + axis_signs[2] * half_vox_mm
+
+            if M != self.block_res:
+                cube_r = (
+                    F.interpolate(
+                        cube[None, None],
+                        size=(self.block_res, self.block_res, self.block_res),
+                        mode="trilinear",
+                        align_corners=False,
+                    ).squeeze()
+                    * self.ds_block
+                )
+            else:
+                cube_r = cube * self.ds_block
+
+            cube_pad = F.pad(
+                cube_r * w3,
+                (
+                    pad_b,
+                    self.P - self.block_res - pad_b,
+                    pad_b,
+                    self.P - self.block_res - pad_b,
+                    pad_b,
+                    self.P - self.block_res - pad_b,
+                ),
+            )
+            centers.append([wc0, wc1, wc2])
+            if streaming:
+                f = spectrum(cube_pad)
+                F_ri[i, 0] = f.real
+                F_ri[i, 1] = f.imag
+                del f, cube_pad, cube_r, cube, sub
+            else:
+                blocks.append(cube_pad)
+
+        if not streaming:
+            F_blk = spectrum(torch.stack(blocks, dim=0))
+            F_ri = torch.stack([F_blk.real, F_blk.imag], dim=1).to(dtype=dtype)
+        self.register_buffer("F_blk_ri", F_ri)
+        self.register_buffer("centers", torch.tensor(centers, dtype=torch.float32, device=dev))
+
+        freqs = torch.fft.fftshift(torch.fft.fftfreq(self.P, d=self.ds_block)).to(dev)
         fy, fx = torch.meshgrid(freqs, freqs, indexing="ij")
         self.register_buffer("FX", fx)
         self.register_buffer("FY", fy)

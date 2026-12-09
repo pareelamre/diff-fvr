@@ -265,5 +265,48 @@ class TestConeBeamFVR(unittest.TestCase):
         self.assertTrue(torch.allclose(offs.abs().max(dim=0).values, torch.tensor([0.5, 1.0, 2.0])))
 
 
+class TestStreamingBuild(unittest.TestCase):
+    """covers: R1, R2. Building one block at a time on a device, in the storage dtype, matches the host build."""
+
+    KW = dict(vox_mm=1.5, origin_world_mm=(-20.0, 5.0, 3.0), axis_signs=(1.0, -1.0, 1.0), grid_blocks=(3, 2, 4),
+              block_res=12, energy_thresh=1e-3)
+
+    @staticmethod
+    def _volume():
+        vol = torch.rand(30, 26, 34, generator=torch.Generator().manual_seed(63))
+        vol[:, :, :14] = 0.0  # the first block column along the last axis is empty and must be dropped
+        return vol
+
+    def _devices(self):
+        return ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
+
+    def test_matches_host_build(self):
+        vol = self._volume()
+        host = PerspectiveSlabFVR(vol, **self.KW)
+        self.assertLess(host.B, 3 * 2 * 4)
+        scale = float(host.F_blk_ri.abs().max())
+        for dev in self._devices():
+            built = PerspectiveSlabFVR(vol, build_device=dev, **self.KW)
+            self.assertEqual({b.device.type for b in built.buffers()}, {dev})
+            self.assertEqual((built.B, built.P, built.ds_block), (host.B, host.P, host.ds_block))
+            torch.testing.assert_close(built.centers.cpu(), host.centers, rtol=0, atol=0)
+            torch.testing.assert_close(built.FX.cpu(), host.FX, rtol=0, atol=0)
+            torch.testing.assert_close(built.F_blk_ri.cpu(), host.F_blk_ri, rtol=1e-4, atol=1e-5 * scale)
+
+    def test_storage_dtype(self):
+        vol = self._volume()
+        host = PerspectiveSlabFVR(vol, **self.KW).to_precision(torch.bfloat16)
+        for dev in self._devices():
+            built = PerspectiveSlabFVR(vol, build_device=dev, dtype=torch.bfloat16, **self.KW)
+            self.assertEqual(built.F_blk_ri.dtype, torch.bfloat16)
+            torch.testing.assert_close(built.F_blk_ri.cpu().float(), host.F_blk_ri.float(), rtol=8e-3,
+                                       atol=1e-4 * float(host.F_blk_ri.float().abs().max()))
+
+    def test_empty_volume(self):
+        for dev in self._devices():
+            with self.assertRaises(ValueError):
+                PerspectiveSlabFVR(torch.zeros(20, 20, 20), build_device=dev, grid_blocks=(2, 2, 2), block_res=8)
+
+
 if __name__ == "__main__":
     unittest.main()
