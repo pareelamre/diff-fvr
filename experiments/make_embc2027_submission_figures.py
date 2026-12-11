@@ -343,10 +343,10 @@ def make_fig1_example(stage_dir, private_output):
     th = np.linspace(0, ang, 20)
     ax.plot(0.3 * np.cos(th), 0.3 * np.sin(th), color=INK2, lw=0.6)
     ax.text(0.34, 0.12, f'cos {cos_med:.2f}', fontsize=7, color=INK)
-    fig.text(0.732, 0.875, f'Native XVR loss; {probes} probes/dataset', fontsize=7, color=INK2,
+    fig.text(0.732, 0.905, f'Native XVR loss; {probes} probes/dataset', fontsize=7, color=INK2,
              va='top', linespacing=1.2)
-    fig.text(0.855, 0.775, 'Spatial and Fourier\npose gradients\ncan disagree', fontsize=7, color=INK2, va='top', linespacing=1.25)
-    fig.text(0.855, 0.64, 'Training benefit\nnot established', fontsize=7, color='#b23b0f',
+    fig.text(0.855, 0.835, 'Spatial and Fourier\npose gradients\ncan disagree', fontsize=7, color=INK2, va='top', linespacing=1.25)
+    fig.text(0.855, 0.705, 'Gate failed, yet\nFourier training\nmatched (Table I)', fontsize=7, color=INK,
              va='top', fontweight='bold', linespacing=1.2)
     fig.text(0.722, 0.558, 'Femur01, $2^3$ slabs, FP32', fontsize=6.5, color=INK2)
 
