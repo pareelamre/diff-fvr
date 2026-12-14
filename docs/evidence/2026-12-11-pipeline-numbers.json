@@ -1,0 +1,310 @@
+{
+  "schema": "DFVR-EMBC-PIPELINE-NUMBERS-1",
+  "success_mm": 2.0,
+  "arms": [
+    "spatial-C64",
+    "hybrid-SDS-SH80"
+  ],
+  "inputs": {
+    "exp54": {
+      "file": "exp54-results.zip",
+      "sha256": "1f17c762473e4ddb3664b576781e28c80b7f39398ea07f2b15d85062879b5eea"
+    },
+    "vessels": {
+      "file": "prior-codex-results-20261209.json",
+      "sha256": "d293a0c06de1a4ce6a579f302b92c6bf04233d5566419363791c4907659014ed"
+    },
+    "exp64": {
+      "file": "summary.json",
+      "sha256": "1d13b878381ed766e7d3c1b33f70f611f4826d74df7fc66cd65cf54205fa2696"
+    },
+    "dfviews": {
+      "file": "2026-12-02-dfviews.json",
+      "sha256": "1a3703eb342e0432fe25e6978767c511c047f52775a9ecd6681e9199b0bce864"
+    }
+  },
+  "pelvis_cases": [
+    "deepfluoro_subject01_009-069",
+    "deepfluoro_subject02_089-097",
+    "deepfluoro_subject03_016-017",
+    "deepfluoro_subject04_016-020",
+    "deepfluoro_subject05_014-041",
+    "deepfluoro_subject06_007-008"
+  ],
+  "femur_subjects": [
+    "subject01",
+    "subject02",
+    "subject03",
+    "subject04",
+    "subject05"
+  ],
+  "bone": {
+    "deepfluoro": {
+      "cases": [
+        "deepfluoro_subject01_009-069",
+        "deepfluoro_subject02_089-097",
+        "deepfluoro_subject03_016-017",
+        "deepfluoro_subject04_016-020",
+        "deepfluoro_subject05_014-041",
+        "deepfluoro_subject06_007-008"
+      ],
+      "gpu": "NVIDIA L4",
+      "n": 24,
+      "success": {
+        "spatial-C64": 24,
+        "hybrid-SDS-SH80": 24
+      },
+      "wide": {
+        "spatial-C64": 12,
+        "hybrid-SDS-SH80": 12
+      },
+      "gained": 0,
+      "lost": 0,
+      "median_mtre": {
+        "spatial-C64": 1.1325480341911316,
+        "hybrid-SDS-SH80": 1.1312681436538696
+      },
+      "search_ratio": {
+        "median": 1.9938535441636631,
+        "min": 1.8371836581550385,
+        "max": 2.3343452560679436,
+        "values": [
+          2.004992359189564,
+          1.8371836581550385,
+          1.9777849895317499,
+          2.1562837252283686,
+          2.3343452560679436,
+          1.982714729137762
+        ]
+      },
+      "setup_ratio": {
+        "median": 1.691246076266875,
+        "min": 1.5779765662492307,
+        "max": 1.9071475407348426,
+        "values": [
+          1.682597991514713,
+          1.5779765662492307,
+          1.6449763662780275,
+          1.7477435881359529,
+          1.9071475407348426,
+          1.6998941610190372
+        ]
+      }
+    },
+    "femur": {
+      "cases": [
+        "femur_subject01_04-19",
+        "femur_subject02_06-17",
+        "femur_subject03_09-20",
+        "femur_subject04_08-21",
+        "femur_subject05_09-24"
+      ],
+      "gpu": "NVIDIA L4",
+      "n": 20,
+      "success": {
+        "spatial-C64": 15,
+        "hybrid-SDS-SH80": 20
+      },
+      "wide": {
+        "spatial-C64": 5,
+        "hybrid-SDS-SH80": 10
+      },
+      "gained": 5,
+      "lost": 0,
+      "median_mtre": {
+        "spatial-C64": 1.1605643332004547,
+        "hybrid-SDS-SH80": 0.7759219408035278
+      },
+      "search_ratio": {
+        "median": 3.3218507800654127,
+        "min": 3.1529857452619257,
+        "max": 3.915612979131309,
+        "values": [
+          3.1529857452619257,
+          3.3218507800654127,
+          3.915612979131309,
+          3.3140548935633203,
+          3.8012124684154367
+        ]
+      },
+      "setup_ratio": {
+        "median": 2.590630837111764,
+        "min": 2.280680337860354,
+        "max": 2.9611498551862825,
+        "values": [
+          2.280680337860354,
+          2.5507551722814523,
+          2.9611498551862825,
+          2.590630837111764,
+          2.8719628091261247
+        ]
+      }
+    }
+  },
+  "vessels": {
+    "subjects": [
+      "subject02",
+      "subject03",
+      "subject04",
+      "subject05",
+      "subject06",
+      "subject07",
+      "subject08",
+      "subject09",
+      "subject10"
+    ],
+    "device": "Tesla T4",
+    "n": 36,
+    "success": {
+      "spatial-C64": 29,
+      "hybrid-SDS-SH80": 36
+    },
+    "pipeline_ratio": {
+      "median": 6.917722665823342,
+      "min": 6.638997293860186,
+      "max": 7.268073747565029,
+      "values": [
+        7.002033468340416,
+        6.824707982588402,
+        6.917722665823342,
+        6.898847763195613,
+        6.638997293860186,
+        7.1976673652145875,
+        6.875869096889327,
+        7.268073747565029,
+        7.058226301912261
+      ]
+    },
+    "archives": {
+      "final/colab/pilot-evidence.zip": "ee3b1537f4635f39ee7239666428dd13574821c16192e5e402b5bfa3df6e1222",
+      "final/colab/subject02/evidence.zip": "2dff77b28e65a42398e4fd7bec1475081a2d4c8762c82dd81f1e603cfaf362c5",
+      "final/colab/subject03/evidence.zip": "10e9a0a16b8468ef81b6113dde1ad8bb12849fd8aa002139864aa7532013b286",
+      "collected/a/evidence.zip": "7a445d76c3169231bfc6d0074c583de7d832c93f3eeaefe5b1ca94897e1d151a",
+      "collected/b/evidence.zip": "5c1a423a826f2083381c64461a4e0a70f47993a5c00809035b4aa908b6aa5325",
+      "collected/c/evidence.zip": "61cdceafe1414fd0ad0baab3e780c7fe9a4de63c2c10dc387cf67b615cc66a70"
+    }
+  },
+  "vessel_counts": "per-subject success counts as recorded by the upstream complete-pipeline run; not re-thresholded here; every start completed (failed = 0)",
+  "learned_initialization": {
+    "deepfluoro": {
+      "patients": 5,
+      "n": 52,
+      "native": 47,
+      "fourier": 47,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "pipeline_ratio": {
+        "median": 1.6108763894158282,
+        "min": 1.51709908492,
+        "max": 1.7029373772494485
+      },
+      "training_ratio": {
+        "median": 1.7688608464647217,
+        "min": 1.7581772245221017,
+        "max": 1.7758397188172432
+      },
+      "refinement": {
+        "n": 104,
+        "pyramid": 94,
+        "fourier_search": 94
+      }
+    },
+    "femur": {
+      "patients": 4,
+      "n": 39,
+      "native": 4,
+      "fourier": 6,
+      "interval": [
+        0.0,
+        0.14285714285714285
+      ],
+      "pipeline_ratio": {
+        "median": 1.3925005579217244,
+        "min": 1.3603401587584805,
+        "max": 1.4431722352183922
+      },
+      "training_ratio": {
+        "median": 1.7692996561189964,
+        "min": 1.7591903809957345,
+        "max": 1.7739261657588479
+      },
+      "refinement": {
+        "n": 78,
+        "pyramid": 10,
+        "fourier_search": 15
+      }
+    },
+    "pooled": {
+      "patients": 9,
+      "n": 91,
+      "native": 51,
+      "fourier": 53,
+      "interval": [
+        0.0,
+        0.07058823529411765
+      ],
+      "pipeline_ratio": {
+        "median": 1.51709908492,
+        "min": 1.3603401587584805,
+        "max": 1.7029373772494485
+      },
+      "training_ratio": {
+        "median": 1.7688608464647217,
+        "min": 1.7581772245221017,
+        "max": 1.7758397188172432
+      },
+      "refinement": {
+        "n": 182,
+        "pyramid": 104,
+        "fourier_search": 109
+      }
+    },
+    "matched_success": true,
+    "femur_refinement_gain": false
+  },
+  "macros": {
+    "PelvisC": "24/24",
+    "PelvisH": "24/24",
+    "PelvisSpeed": "1.7",
+    "PelvisSpeedRange": "1.6--1.9",
+    "PelvisSearch": "2.0",
+    "PelvisSearchRange": "1.8--2.3",
+    "PelvisMedC": "1.13",
+    "PelvisMedH": "1.13",
+    "PelvisWideC": "12/12",
+    "PelvisWideH": "12/12",
+    "PelvisGained": "0",
+    "PelvisLost": "0",
+    "FemurC": "15/20",
+    "FemurH": "20/20",
+    "FemurSpeed": "2.6",
+    "FemurSpeedRange": "2.3--3.0",
+    "FemurSearch": "3.3",
+    "FemurSearchRange": "3.2--3.9",
+    "FemurMedC": "1.16",
+    "FemurMedH": "0.78",
+    "FemurWideC": "5/10",
+    "FemurWideH": "10/10",
+    "FemurGained": "5",
+    "FemurLost": "0",
+    "BoneGPU": "NVIDIA L4",
+    "VesselGPU": "Tesla T4",
+    "VesselC": "29/36",
+    "VesselH": "36/36",
+    "VesselSpeed": "6.9",
+    "VesselSpeedRange": "6.6--7.3",
+    "VesselSubjects": "9",
+    "XvrPatients": "9",
+    "XvrViews": "91",
+    "XvrPooled": "51/91 versus 53/91",
+    "XvrInterval": "+0.0 to +7.1",
+    "XvrTrainSpeed": "1.77",
+    "XvrTrainRange": "1.76--1.78",
+    "XvrPipeSpeed": "1.52",
+    "XvrPipeRange": "1.36--1.70",
+    "XvrFemurRefine": "10/78 to 15/78",
+    "XvrTableRows": "DeepFluoro pelvis & 5/52 & 47/52 & 47/52 & 1.77 & 1.61\\\\\nFemur & 4/39 & 4/39 & 6/39 & 1.77 & 1.39\\\\\nPooled & 9/91 & 51/91 & 53/91 & 1.77 & 1.52\\\\"
+  }
+}
