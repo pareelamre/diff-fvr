@@ -48,7 +48,8 @@ START_TOL_MM = 0.01
 MARGIN = 0.10
 BOOTSTRAP, BOOTSTRAP_SEED = 10000, 64
 FEMUR_ALPHA, FEMUR_MIN_PATIENTS = 0.05, 3
-TRAIN_TIMEOUT_S = {32: 600, 500: 1800}
+# 2000 (exp65): exp64's slowest whole training job was 556 s at 500 updates, about 2230 s at 2000; 6000 s leaves 2.7x.
+TRAIN_TIMEOUT_S = {32: 600, 500: 1800, 2000: 6000}
 SOURCES = ['experiments/exp64_nine_patients.py', 'experiments/exp61_staged_pipeline.py', 'experiments/exp55_end_to_end_success.py',
            'experiments/spectral_search.py', 'experiments/success_search.py', 'experiments/exp32_reviewer_rebuttal_gpu.py',
            'experiments/exp33_softspot_fixes_gpu.py', 'experiments/exp43_native_registration.py', 'experiments/validation_protocol.py',
@@ -154,11 +155,12 @@ def training_order(index):
 
 
 def training_command(job, folder, receipt, paths):
+    from experiments.exp50_fourier_training_speed import BUDGETS
     if job['steps'] not in TRAIN_TIMEOUT_S or job['arm'] not in INITIALIZERS.values():
         raise ValueError('Training job outside the plan')
     command = [sys.executable, '-u', '-m', 'experiments.exp51_fourier_training_comparison', '--wrapped-worker',
                '--environment-receipt', str(receipt), '--worker', '--dataset', job['dataset'], '--subject', job['subject'],
-               '--arm', job['arm'], '--repeat', '0', '--phase', 'main' if job['steps'] == 500 else 'pilot', '--steps', str(job['steps']),
+               '--arm', job['arm'], '--repeat', '0', '--phase', BUDGETS[job['steps']][0], '--steps', str(job['steps']),
                '--output', str(folder), '--private-root', str(paths['private_root']), '--archive-sha', paths['archive_sha']]
     for key in ('data_root', 'upstream', 'foundation', 'warp'):
         command += ['--' + key.replace('_', '-'), str(paths[key])]
@@ -166,13 +168,15 @@ def training_command(job, folder, receipt, paths):
 
 
 def validate_training(value, journal, environment, environment_end, job, pid, cache_paths=None):
-    """The checks of the 500-update comparison (exp51 ``validate``), bound to this patient instead of subject01.
+    """The checks of the 500-update comparison (exp51 ``validate``), bound to this patient instead of subject01, for the
+    job's budget (exp50 ``BUDGETS``: phase and schedule length).
     ``cache_paths``: the cold cache directory the controller made for each cache variable, when known."""
-    from experiments.exp50_fourier_training_speed import SCHEMA as WORKER_SCHEMA, SEED
+    from experiments.exp50_fourier_training_speed import BUDGETS, SCHEMA as WORKER_SCHEMA, SEED
     from experiments.learning_protocol import FOUNDATION_SHA256, subject_identity
     steps, arm = job['steps'], job['arm']
+    phase, schedule = BUDGETS[steps]
     expected = dict(schema=WORKER_SCHEMA, seed=SEED, status='complete', dataset=job['dataset'], subject=job['subject'], arm=arm, repeat=0,
-                    phase='main' if steps == 500 else 'pilot', steps=steps, foundation_sha256=FOUNDATION_SHA256,
+                    phase=phase, steps=steps, foundation_sha256=FOUNDATION_SHA256,
                     warp_sha256=subject_identity(job['dataset'], job['subject'])['warp_sha256'])
     differs = sorted(k for k, v in expected.items() if value.get(k) != v)
     if differs:
@@ -184,7 +188,7 @@ def validate_training(value, journal, environment, environment_end, job, pid, ca
         raise ValueError('Warmup or gradient path differs')
     if any(value.get(k) is not True for k in ('finite', 'kept_positive', 'parameters_changed')):
         raise ValueError('Unusable trained model')
-    recipe = dict(batch_size=16, n_total_itrs=500, n_warmup_itrs=10, n_grad_accum_itrs=1, n_samples=500, lr=.001, weight_ncc=1.,
+    recipe = dict(batch_size=16, n_total_itrs=schedule, n_warmup_itrs=10, n_grad_accum_itrs=1, n_samples=500, lr=.001, weight_ncc=1.,
                   weight_geo=.01, weight_dice=0., weight_haus=0.)
     if any(value['config'].get(k) != v for k, v in recipe.items()):
         raise ValueError('Training recipe differs from subject01')
@@ -323,8 +327,8 @@ def protocol(dataset, subject, smoke):
     return p, search
 
 
-def checkpoints(training, dataset, subject, smoke):
-    steps = 32 if smoke else 500
+def checkpoints(training, dataset, subject, smoke, steps=500):
+    steps = 32 if smoke else steps
     if training.get('schema') != SCHEMA or training.get('kind') != 'training' or training.get('status') != 'complete' \
             or (training.get('dataset'), training.get('subject'), training.get('steps')) != (dataset, subject, steps):
         raise ValueError('Training record is not a complete run for this patient and budget')
@@ -393,7 +397,8 @@ def register(args):
     views = args.views.split(',') if args.views else pinned['views']
     if not views or len(set(views)) != len(views) or not set(views) <= set(pinned['views']):
         raise ValueError('Views must be distinct rostered views')
-    models = checkpoints(json.loads(args.training.read_text(encoding='utf-8')), args.dataset, args.subject, args.smoke)
+    budget = 32 if args.smoke else args.steps  # smoke runs train 32 updates whatever the budget
+    models = checkpoints(json.loads(args.training.read_text(encoding='utf-8')), args.dataset, args.subject, args.smoke, steps=args.steps)
     folder = args.data_root / args.dataset / args.subject
     volume = folder / 'volume.nii.gz'
     verify_development_inputs(args.data_root, args.dataset, args.subject, views)
@@ -581,7 +586,8 @@ def register(args):
     journal.close()
     finite = not any('nonfinite' in r for r in rows)
     result = dict(schema=SCHEMA, kind='registration', status='complete' if finite else 'nonfinite', dataset=args.dataset,
-                  subject=args.subject, views=views, protocol=P, code_identity=code_identity(), xvr_identity=dict(commit=identity['commit']),
+                  subject=args.subject, views=views, training_steps=budget,
+                  protocol=P, code_identity=code_identity(), xvr_identity=dict(commit=identity['commit']),
                   checkpoints={n: m['sha256'] for n, m in models.items()},
                   setup=dict(register_s=register_s, fourier_s=fourier_s, view=view_setup), warmup_s=warmup_s,
                   gpu=dict(name=torch.cuda.get_device_name(), uuid=str(torch.cuda.get_device_properties(0).uuid)),
@@ -589,7 +595,7 @@ def register(args):
                   input_sha256={n: sha256_file(folder / n) for n in ('volume.nii.gz', 'fiducials.pt')} | dict(mask=sha256_file(args.mask),
                                                                                                          warp=sha256_file(args.warp)),
                   rows=rows,
-                  limitations=['500-update initializers with subject01\'s recipe, not the published XVR training schedule',
+                  limitations=[f'{budget}-update initializers with subject01\'s recipe, not the published XVR training schedule',
                                'views of one patient are not independent; the patient is the unit of the bootstrap',
                                'the Fourier arm shares one search per start and is charged its full time'])
     write_result(out, result)
@@ -757,16 +763,18 @@ def check_rows(result, key):
             raise ValueError(f'{view}/{init}/{arm}: pyramid stages differ from the protocol or from the paired arm')
 
 
-def load_patient(folder):
+def load_patient(folder, steps=500):
     """One patient's training and registration, checked at the analysis boundary. Returns the patient, its rows, training
     times, setup times and ``meta`` (the registration protocol and the executed source archive and exp64 source digests)."""
     training = json.loads((folder / 'training' / 'training.json').read_text(encoding='utf-8'))
     result = json.loads((folder / 'register' / 'result.json').read_text(encoding='utf-8'))
     key = (result['dataset'], result['subject'])
-    if training.get('status') != 'complete' or training.get('steps') != 500 or (training['dataset'], training['subject']) != key:
-        raise ValueError(f'{folder}: training is not a complete 500-update run for {key}')
+    if training.get('status') != 'complete' or training.get('steps') != steps or (training['dataset'], training['subject']) != key:
+        raise ValueError(f'{folder}: training is not a complete {steps}-update run for {key}')
     if result.get('schema') != SCHEMA or result.get('status') != 'complete' or result['protocol']['smoke']:
         raise ValueError(f'{folder}: registration is not a complete full-budget run')
+    if result.get('training_steps', 500) != steps:  # the exp64 results predate the field; they are 500-update runs
+        raise ValueError(f'{folder}: registration records initializers of another training budget')
     from experiments.learning_protocol import subject_identity
     if result['views'] != subject_identity(*key)['views']:
         raise ValueError(f'{folder}: registered views differ from the roster')
@@ -890,7 +898,7 @@ def aggregate(args):
     check_roster(json.loads(ROSTER.read_text(encoding='utf-8')), load_catalog())
     rows, training, setup, protocols, sources = [], {}, {}, {}, {}
     for folder in args.results:
-        key, r, t, s, meta = load_patient(folder)
+        key, r, t, s, meta = load_patient(folder, args.steps)
         if key in training:
             raise ValueError(f'Patient {key} given twice')
         rows += r
@@ -898,6 +906,8 @@ def aggregate(args):
         sources[key] = dict(archive_sha256=meta['archive_sha256'], exp64_sha256=meta['exp64_sha256'])
     check_protocols(protocols)
     out = analyse(rows, training, setup)
+    if args.steps != 500:  # the 500-update summary keeps its recorded layout
+        out['training_steps'] = args.steps
     for p in out['per_patient']:
         p.update(sources[(p['dataset'], p['subject'])])
     if args.subject01:
@@ -929,10 +939,12 @@ def main():
     g.add_argument('--subject', required=True)
     g.add_argument('--views', help='comma-separated subset of the rostered views (smoke runs)')
     g.add_argument('--smoke', action='store_true')
+    g.add_argument('--steps', type=int, choices=(500, 2000), default=500, help='training budget of the initializers (2000: exp65)')
     a = sub.add_parser('aggregate')
     a.add_argument('--results', type=Path, nargs='+', required=True, help='patient folders, each with training/ and register/')
     a.add_argument('--subject01', type=Path, nargs='*', help='exp61 result folders for the secondary 11-patient table')
     a.add_argument('--out', type=Path, required=True)
+    a.add_argument('--steps', type=int, choices=(500, 2000), default=500, help='training budget of the initializers (2000: exp65)')
     args = p.parse_args()
     dict(roster=make_roster, train=train, register=register, aggregate=aggregate)[args.command](args)
 
