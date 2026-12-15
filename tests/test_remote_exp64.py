@@ -130,5 +130,32 @@ class SourceArchive(unittest.TestCase):
                 source_archive(root, allow_dirty=True, extras=['docs/x.md'])
 
 
+class Snapshot(unittest.TestCase):
+    def test_snapshot_commits_the_archive_and_nothing_else(self):
+        """The payload imports from the extracted tree before the snapshot, leaving __pycache__ there (exp65 attempt 1)."""
+        from experiments.remote_exp64 import commit_archive, source_archive
+        with tempfile.TemporaryDirectory() as tmp:
+            raw, files = source_archive(repository(tmp), extras=['docs/x.md'])[:2]
+            root = Path(tmp) / 'extracted'
+            with tarfile.open(fileobj=io.BytesIO(raw)) as archive:
+                archive.extractall(root, filter='data')
+            (root / 'experiments' / '__pycache__').mkdir()
+            (root / 'experiments' / '__pycache__' / 'b.cpython-313.pyc').write_bytes(b'\0')
+            subprocess.run(['git', 'init', '-q', str(root)], check=True)
+            (root / '.git' / 'info' / 'exclude').write_text('*.md\n')  # an ignore rule must not drop an archived file
+            head = commit_archive(root, files, 'snapshot')
+            git = ['git', '-C', str(root)]
+            tracked = subprocess.check_output(git + ['ls-files', '-z'], text=True).split('\0')[:-1]
+            self.assertEqual(sorted(tracked), sorted(files))
+            self.assertEqual(head, subprocess.check_output(git + ['rev-parse', 'HEAD'], text=True).strip())
+            for name, digest in files.items():
+                self.assertEqual(hashlib.sha256(subprocess.check_output(git + ['show', f'HEAD:{name}'])).hexdigest(), digest)
+
+    def test_the_payload_snapshots_through_the_helper(self):
+        from experiments.remote_exp64 import BODY
+        self.assertIn("commit_archive(root, META['files']", BODY)
+        self.assertNotIn("'add', '-A'", BODY)
+
+
 if __name__ == '__main__':
     unittest.main()

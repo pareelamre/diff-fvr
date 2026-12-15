@@ -54,7 +54,7 @@ with tarfile.open(fileobj=io.BytesIO(SOURCE)) as z:
         need(hashlib.sha256(z.extractfile(m).read()).hexdigest() == META['files'][m.name], f'digest of {m.name}')
     z.extractall(root, filter='data')
 sys.path.insert(0, str(root))
-from experiments.remote_exp64 import may_start
+from experiments.remote_exp64 import commit_archive, may_start
 work = Path(META['work']); results = work / META['results']; results.mkdir(parents=True, exist_ok=False)
 private, caches, data = Path(META['private']), Path(META['caches']), Path(META['data'])
 patients = [tuple(p) for p in META['patients']]
@@ -81,12 +81,8 @@ TEST_RUNNER = ("import sys, unittest, importlib.machinery as m, importlib.util a
                "s = m.ModuleSpec('tests', None, is_package=True); s.submodule_search_locations = [sys.argv[1]]; "
                "sys.modules['tests'] = u.module_from_spec(s); unittest.main(module=None, argv=['python -m unittest', *sys.argv[2:]])")
 try:
-    # The training worker binds its identity to a git snapshot of the executed tree: commit the verified archive as-is.
-    git = ['git', '-C', str(root), '-c', 'user.name=dfvr-exp64', '-c', 'user.email=dfvr-exp64@localhost']
-    run(['git', 'init', '-q', str(root)]); run(git + ['add', '-A']); run(git + ['commit', '-q', '-m', 'exp64 source archive ' + META['archive_sha256']])
-    tracked = subprocess.check_output(['git', '-C', str(root), 'ls-files'], text=True).splitlines()
-    need(set(tracked) == set(META['files']), 'committed tree differs from the archive')
-    status['snapshot'] = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip()
+    # The training worker binds its identity to a git snapshot of the executed tree: commit exactly the verified archive.
+    status['snapshot'] = commit_archive(root, META['files'], 'exp64 source archive ' + META['archive_sha256'])
     run([sys.executable, '-m', 'pip', 'install', '-q', '--disable-pip-version-check', '--no-deps', *META['pip_nodeps']])
     run([sys.executable, '-m', 'pip', 'install', '-q', '--disable-pip-version-check', *META['pip_list']])
     upstream = Path(META['upstream'])
@@ -163,6 +159,20 @@ finally:
         print('FAILED: launch incomplete or a patient failed; partial results retained in launch-status.json', flush=True)
     print(json.dumps({k: v for k, v in status.items() if k != 'traceback'}, indent=1, default=str), flush=True)
 '''
+
+
+def commit_archive(root, files, message):
+    """Commit exactly the archive's files in a fresh repository at ``root``; returns the commit. Literal paths, force-added:
+    files written after extraction (the payload's own __pycache__) and ignore rules cannot change the committed tree."""
+    git = ['git', '--literal-pathspecs', '-C', str(root), '-c', 'core.autocrlf=false', '-c', 'user.name=dfvr-snapshot',
+           '-c', 'user.email=dfvr-snapshot@localhost']
+    subprocess.run(['git', 'init', '-q', str(root)], check=True)
+    subprocess.run(git + ['add', '-f', '--pathspec-from-file=-', '--pathspec-file-nul'], input='\0'.join(sorted(files)), text=True,
+                   check=True)
+    subprocess.run(git + ['commit', '-q', '-m', message], check=True)
+    if set(subprocess.check_output(git + ['ls-files', '-z'], text=True).split('\0')) - {''} != set(files):
+        raise ValueError('committed tree differs from the archive')
+    return subprocess.check_output(git + ['rev-parse', 'HEAD'], text=True).strip()
 
 
 def may_start(elapsed_s, limit_s, reserve_s):
