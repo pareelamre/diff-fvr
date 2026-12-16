@@ -1,19 +1,27 @@
 """Write the EMBC 2027 macros, Fig. 2 and evidence for the revised pipeline results.
 
   python -m experiments.make_embc2027_pipeline_numbers --exp54 exp54-results.zip \
+      --exp66 outputs/bone-pipeline-t4-20261215/kaggle/exp66-results.zip \
+      --exp66-summary outputs/bone-pipeline-t4-20261215/final/summary.json \
       --vessels prior-codex-results-20261209.json \
-      --exp64 outputs/refinement-budget-20261205/nine-patients/final/summary.json
+      --exp64 outputs/refinement-budget-20261205/nine-patients/final/summary.json \
+      --exp65 outputs/refinement-budget-20261205/nine-patients-2000/final/summary.json
 
-Every number comes from those three files and the pelvis case list (--dfviews); the basename and SHA-256 of all
-four go into the evidence JSON.
+Every number comes from those six files and the pelvis case list (--dfviews); the basename and SHA-256 of all
+seven go into the evidence JSON.
 
 Multi-start search (biplanar, reference-centred starts, success = final mTRE < 2 mm):
-  * bone: exp54's paired spatial-C64 and hybrid-SDS-SH80 arms on the EMBC cohorts (the six intermediate-baseline
-    DeepFluoro pairs of docs/evidence/2026-12-02-dfviews.json and femur subjects 01-05). Time ratio per case =
-    (spatial setup + C64 search) / (spatial + Fourier + spectral setup + hybrid search); one GPU per cohort.
-  * vessels: the direct complete-pipeline run of the same two arms, subjects 02-10 (subject01 was adapter
-    development), four starts each, one device.
-Learned initialization: exp64's nine-patient summary (native- vs Fourier-trained XVR, both refined natively).
+  * bone: exp66 on the EMBC cohorts (the six intermediate-baseline DeepFluoro pairs of
+    docs/evidence/2026-12-02-dfviews.json and femur subjects 01-05): spatial-C64, hybrid-SDS-SH80 and the control
+    spatial-SDS-SH80 (the hybrid pipeline with NanoDRR in place of PoU-FVR), each in a cold process on one Tesla T4.
+    Per-start outcomes come from the results zip and must equal exp66's summary; time ratios are the summary's
+    complete-pipeline wall-clock ratios (exp66 aggregator). exp54's L4 run of the same starts is kept as a reference:
+    its per-start success is compared with exp66's for the two arms they share.
+  * vessels: the direct complete-pipeline run of spatial-C64 and hybrid-SDS-SH80, subjects 02-10 (subject01 was
+    adapter development), four starts each, one device; time ratio from the same process wall clock as exp66
+    (direct_worker_speedup).
+Learned initialization: exp64's (500 updates) and exp65's (2000 updates) nine-patient summaries (native- vs
+Fourier-trained XVR, both refined natively), on the same patients and views.
 """
 import argparse
 import hashlib
@@ -26,10 +34,15 @@ from pathlib import Path, PureWindowsPath
 
 ROOT = Path(__file__).resolve().parents[1]
 PAPER = ROOT / 'paper' / 'embc2027'
-EVIDENCE = ROOT / 'docs/evidence/2026-12-11-pipeline-numbers.json'
+EVIDENCE = ROOT / 'docs/evidence/2026-12-16-pipeline-numbers.json'
 DFVIEWS = ROOT / 'docs/evidence/2026-12-02-dfviews.json'
 SCHEMA54 = 'DFVR-EXP54-SUCCESS-LEVERS-1'
-BASE, HYBRID = 'spatial-C64', 'hybrid-SDS-SH80'
+SCHEMA66 = 'DFVR-EXP66-BONE-PIPELINE-1'
+BASE, HYBRID, CONTROL = 'spatial-C64', 'hybrid-SDS-SH80', 'spatial-SDS-SH80'
+ARMS66 = (BASE, HYBRID, CONTROL)
+# exp66 summary speedup key -> generator name: time(numerator arm) / time(denominator arm), per case, wall clock
+RATIOS66 = dict(speed='hybrid_vs_spatial', design='control_vs_spatial', renderer='renderer',
+                renderer_search='renderer_search_warm')
 TRIALS = {('bounded', 1), ('bounded', 2), ('wide', 1), ('wide', 2)}
 FEMUR_SUBJECTS = [f'subject{i:02d}' for i in range(1, 6)]
 VESSEL_SUBJECTS = [f'subject{i:02d}' for i in range(2, 11)]
@@ -143,6 +156,124 @@ def bone_cohorts(cases):
     return out
 
 
+def exp66_rows(r):
+    """Final mTRE of each planned start of one exp66 arm; every start must have completed."""
+    label, got = f'{r["case"]["id"]} {r["arm"]}', {}
+    for row in r['rows']:
+        key = (row['tier'], row['init_idx'])
+        if key in got or row.get('status') != 'complete':
+            raise ValueError(f'{label}: start {key} repeated or not complete')
+        got[key] = finite(row['final_mtre_mm'], f'{label} final_mtre_mm')
+    if set(got) != TRIALS:
+        raise ValueError(f'{label}: starts {sorted(got)} differ from the planned four')
+    return got
+
+
+def load_exp66(path, pelvis_ids, femur_subjects):
+    """{case id: dataset, subject, {arm: {start: final mTRE}}, source archives} from exp66's results zip
+    (full/<case>/<arm>/result.json; smoke runs and logs are ignored)."""
+    cases = {}
+    with zipfile.ZipFile(path) as z:
+        for name in z.namelist():
+            parts = name.split('/')
+            if len(parts) != 4 or parts[0] != 'full' or parts[3] != 'result.json':
+                continue
+            r = read_json(z.read(name))
+            case = r['case']
+            keep = (case['id'] in pelvis_ids if case['dataset'] == 'deepfluoro'
+                    else case['subject'] in femur_subjects if case['dataset'] == 'femur' else None)
+            if keep is None:
+                raise ValueError(f'{name}: unexpected dataset {case["dataset"]!r}')
+            if not keep:
+                raise ValueError(f'{name}: a full run outside the cohort')
+            if (r.get('schema') != SCHEMA66 or r.get('status') != 'complete' or r.get('smoke') is not False
+                    or [case['id'], r.get('arm')] != parts[1:3] or r['arm'] not in ARMS66):
+                raise ValueError(f'{name}: not a complete full {SCHEMA66} arm of this case')
+            entry = cases.setdefault(case['id'], dict(dataset=case['dataset'], subject=case['subject'], arms={}, sources=set(),
+                                                      gpus=set()))
+            entry['arms'][r['arm']] = exp66_rows(r)
+            entry['sources'].add(r['source_archive_sha256'])
+            entry['gpus'].add((r['gpu_name'], r['gpu_uuid']))
+    for cid, entry in cases.items():
+        if set(entry['arms']) != set(ARMS66):
+            raise ValueError(f'{cid}: exp66 arms {sorted(entry["arms"])} differ from {list(ARMS66)}')
+    femur = sorted(e['subject'] for e in cases.values() if e['dataset'] == 'femur')
+    missing = sorted(set(pelvis_ids) - set(cases)) + sorted(set(femur_subjects) - set(femur))
+    if missing or len(femur) != len(set(femur)):
+        raise ValueError(f'exp66 cohort incomplete or duplicated, missing {missing}, femur {femur}')
+    return cases
+
+
+def exp66_cohorts(cases, summary):
+    """Per-start tallies from exp66's rows, which must equal its summary's; time ratios from that summary (complete
+    pipeline, process wall clock), which must come from one physical GPU and cover every case."""
+    if summary.get('schema') != SCHEMA66 + '-SUMMARY':
+        raise ValueError(f'not an exp66 summary: {summary.get("schema")!r}')
+    if summary.get('excluded'):
+        raise ValueError(f'exp66 summary excluded cases {sorted(summary["excluded"])}')
+    source = summary['source_archive_sha256']
+    for cid, entry in cases.items():
+        if entry['sources'] != {source}:
+            raise ValueError(f'{cid}: results from source archives {sorted(entry["sources"])}, summary {source}')
+    if summary['cases'] != sorted(cases):
+        raise ValueError(f'exp66 summary covers cases {summary["cases"]}, results {sorted(cases)}')
+    per_case = {c['id']: c['speedup'] for c in summary['per_case']}
+    if sorted(per_case) != sorted(cases):
+        raise ValueError(f'exp66 summary per-case times cover {sorted(per_case)}, results {sorted(cases)}')
+    out = {}
+    for name in ('deepfluoro', 'femur', 'pooled'):
+        chosen = [(cid, e) for cid, e in sorted(cases.items()) if name in ('pooled', e['dataset'])]
+        ok = {arm: [e['arms'][arm][k] < SUCCESS_MM for _, e in chosen for k in sorted(TRIALS)] for arm in ARMS66}
+
+        def paired(new, old, ok=ok):
+            return dict(gained=sum(n and not o for o, n in zip(ok[old], ok[new])),
+                        lost=sum(o and not n for o, n in zip(ok[old], ok[new])))
+        tally = dict(n_cases=len(chosen), n_starts=len(ok[BASE]), success={arm: sum(v) for arm, v in ok.items()},
+                     wide_success={arm: sum(e['arms'][arm][k] < SUCCESS_MM for _, e in chosen for k in TRIALS if k[0] == 'wide')
+                                   for arm in ARMS66},
+                     paired=dict(hybrid_vs_spatial=paired(HYBRID, BASE), control_vs_spatial=paired(CONTROL, BASE),
+                                 hybrid_vs_control=paired(HYBRID, CONTROL)))
+        s = summary[name]
+        recorded = {k: s.get(k) for k in tally}
+        if recorded != tally:
+            raise ValueError(f'exp66 {name}: rows and summary disagree, rows {tally}, summary {recorded}')
+        if s['n_timed_cases'] != s['n_cases']:
+            raise ValueError(f'exp66 {name}: only {s["n_timed_cases"]} of {s["n_cases"]} cases timed')
+        for key in RATIOS66.values():  # each cohort ratio must be the spread of exactly its own cases' ratios
+            if sorted(per_case[cid][key] for cid, _ in chosen) != sorted(s['speedup'][key]['values']):
+                raise ValueError(f'exp66 {name} {key}: cohort values differ from the per-case times of its cases')
+        gpus = set().union(*(e['gpus'] for _, e in chosen))
+        if gpus != {(s['gpu'], s['gpu_uuid'])}:
+            raise ValueError(f'exp66 {name}: result files name GPUs {sorted(gpus)}, summary {(s["gpu"], s["gpu_uuid"])}')
+        p = tally['paired']
+        out[name] = dict(cases=[cid for cid, _ in chosen], gpu=s['gpu'], gpu_uuid=s['gpu_uuid'], n=tally['n_starts'],
+                         success=tally['success'], wide=tally['wide_success'],
+                         gained=p['hybrid_vs_spatial']['gained'], lost=p['hybrid_vs_spatial']['lost'],
+                         control_gained=p['hybrid_vs_control']['gained'], control_lost=p['hybrid_vs_control']['lost'],
+                         median_mtre={arm: statistics.median(v for _, e in chosen for v in e['arms'][arm].values())
+                                      for arm in ARMS66},
+                         **{k: ratio(s['speedup'][key], f'exp66 {name} {key}') for k, key in RATIOS66.items()})
+    devices = {(c['gpu'], c['gpu_uuid']) for c in out.values()}
+    if len(devices) != 1:
+        raise ValueError(f'exp66 bone times come from more than one GPU {sorted(devices)}')
+    out['gpu'] = devices.pop()[0]
+    return out
+
+
+def agreement(cases54, cases66):
+    """Starts of the two arms exp54 and exp66 share whose success (final mTRE < 2 mm) is the same in both runs."""
+    same = {}
+    for cid, entry in sorted(cases66.items()):
+        if cid not in cases54:
+            raise ValueError(f'{cid}: not in exp54')
+        mtre54 = case_summary(cases54[cid])['mtre']
+        same[cid] = [(mtre54[arm][k] < SUCCESS_MM) == (entry['arms'][arm][k] < SUCCESS_MM)
+                     for arm in (BASE, HYBRID) for k in sorted(TRIALS)]
+    femur = [v for cid, vals in same.items() if cases66[cid]['dataset'] == 'femur' for v in vals]
+    every = [v for vals in same.values() for v in vals]
+    return dict(agree=sum(every), n=len(every), femur=dict(agree=sum(femur), n=len(femur)))  # pelvis is at ceiling
+
+
 def load_vessels(path, subjects):
     record = read_json(Path(path).read_text(encoding='utf-8'))['vessel']
     pairs = {}
@@ -173,18 +304,23 @@ def load_vessels(path, subjects):
         raise ValueError(f'vessel timings come from more than one device {sorted(devices)}')
     return dict(subjects=subjects, device=devices.pop(), n=sum(p['n'] for p in chosen),
                 success={arm: sum(p['success'][arm] for p in chosen) for arm in (BASE, HYBRID)},
-                pipeline_ratio=spread([finite(p['pipeline_speedup'], 'pipeline_speedup', True) for p in chosen]),
+                # process wall clock (spawn to exit), the clock of exp66's bone ratios
+                pipeline_ratio=spread([finite(p['direct_worker_speedup'], 'direct_worker_speedup', True) for p in chosen]),
                 archives=archives)
 
 
-def load_exp64(path):
+def load_exp64(path, steps=500):
+    """exp64's aggregator output for one training budget: exp64 (500 updates, no training_steps key) or exp65 (2000)."""
     s = read_json(Path(path).read_text(encoding='utf-8'))
     for key in ('deepfluoro', 'femur', 'pooled', 'decision', 'per_patient'):
         if key not in s:
             raise ValueError(f'exp64 summary lacks {key!r}')
+    if s.get('training_steps', 500) != steps:
+        raise ValueError(f'summary records training_steps {s.get("training_steps", 500)}, expected {steps}')
     ids = [(p['dataset'], p['subject']) for p in s['per_patient']]
     if len(ids) != len(set(ids)):
         raise ValueError('exp64 per-patient rows repeat a patient')
+    views = sorted([p['dataset'], p['subject'], count(p['views'], f'{p["subject"]} views')] for p in s['per_patient'])
 
     def block(name):
         b = s[name]
@@ -202,6 +338,9 @@ def load_exp64(path):
     blocks = {k: block(k) for k in ('deepfluoro', 'femur', 'pooled')}
     if len(ids) != blocks['pooled']['patients']:
         raise ValueError('exp64 per-patient rows and pooled patients differ')
+    for k in ('deepfluoro', 'femur'):
+        if sum(v for d, _, v in views if d == k) != blocks[k]['n']:
+            raise ValueError(f'exp64 {k} per-patient views do not sum to its {blocks[k]["n"]} views')
     parts = [(blocks[k], blocks[k]['refinement']) for k in ('deepfluoro', 'femur', 'pooled')]
     for i, fields in ((0, ('patients', 'n', 'native', 'fourier')), (1, ('n', 'pyramid', 'fourier_search'))):
         for field in fields:
@@ -210,41 +349,78 @@ def load_exp64(path):
     decision = {k: s['decision'][k] for k in ('matched_success', 'femur_refinement_gain')}
     if any(type(v) is not bool for v in decision.values()):
         raise ValueError(f'exp64 decision flags must be true or false, got {decision}')
-    return dict(**blocks, **decision)
+    return dict(**blocks, **decision, steps=steps, ids=sorted(ids), views=views)
 
 
-def macros(bone, vessels, xvr):
+def same_cohort(short, long):
+    """Two training budgets are compared only on the same patients and views."""
+    if short['ids'] != long['ids']:
+        raise ValueError(f'training budgets cover different patients: {short["ids"]} vs {long["ids"]}')
+    if short['views'] != long['views']:
+        raise ValueError(f'training budgets differ in per-patient views: {short["views"]} vs {long["views"]}')
+    for k in ('deepfluoro', 'femur', 'pooled'):
+        if (short[k]['patients'], short[k]['n']) != (long[k]['patients'], long[k]['n']):
+            raise ValueError(f'training budgets differ in {k} patients or views')
+
+
+def rng(d, digits=1):
+    return f'{d["min"]:.{digits}f}--{d["max"]:.{digits}f}'
+
+
+def signed_points(v):
+    """A rate difference in percentage points with a typeset minus sign (a bare '-' prints as a hyphen)."""
+    return f'{100 * v + 0.0:+.1f}'.replace('-', '$-$')  # + 0.0 turns -0.0 into +0.0
+
+
+def xvr_macros(prefix, x):
+    p, f = x['pooled'], x['femur']
+    return {f'{prefix}Pooled': f'{p["native"]}/{p["n"]} versus {p["fourier"]}/{p["n"]}',
+            f'{prefix}Interval': f'{signed_points(p["interval"][0])} to {signed_points(p["interval"][1])}',
+            f'{prefix}Matched': 'met' if x['matched_success'] else 'did not meet',
+            f'{prefix}TrainSpeed': f'{p["training_ratio"]["median"]:.2f}', f'{prefix}TrainRange': rng(p['training_ratio'], 2),
+            f'{prefix}PipeSpeed': f'{p["pipeline_ratio"]["median"]:.2f}', f'{prefix}PipeRange': rng(p['pipeline_ratio'], 2),
+            f'{prefix}Femur': f'{f["native"]}/{f["n"]} and {f["fourier"]}/{f["n"]}',
+            f'{prefix}FemurRefine': f'{f["refinement"]["pyramid"]}/{f["refinement"]["n"]} to '
+                                    f'{f["refinement"]["fourier_search"]}/{f["refinement"]["n"]}'}
+
+
+def refine_verdict(xvr, xvr_long):
+    met = [x['steps'] for x in (xvr, xvr_long) if x['femur_refinement_gain']]
+    return ('did not meet the preset refinement-gain criterion at either budget' if not met else
+            'met the preset refinement-gain criterion at both budgets' if len(met) == 2 else
+            f'met the preset refinement-gain criterion only at {met[0]} updates')
+
+
+def macros(bone, vessels, xvr, xvr_long, agree):
     def frac(c, arm):
         return f'{c["success"][arm]}/{c["n"]}'
 
-    def rng(d, digits=1):
-        return f'{d["min"]:.{digits}f}--{d["max"]:.{digits}f}'
+    def med(d, key, digits=1):
+        return {key: f'{d["median"]:.{digits}f}', f'{key}Range': rng(d, digits)}
     m = {}
     for name, c in (('Pelvis', bone['deepfluoro']), ('Femur', bone['femur'])):
-        m.update({f'{name}C': frac(c, BASE), f'{name}H': frac(c, HYBRID),
-                  f'{name}Speed': f'{c["setup_ratio"]["median"]:.1f}', f'{name}SpeedRange': rng(c['setup_ratio']),
-                  f'{name}Search': f'{c["search_ratio"]["median"]:.1f}', f'{name}SearchRange': rng(c['search_ratio']),
+        m.update({f'{name}C': frac(c, BASE), f'{name}H': frac(c, HYBRID), f'{name}Ctl': frac(c, CONTROL),
+                  **med(c['speed'], f'{name}Speed'), **med(c['renderer'], f'{name}Renderer'),
+                  **med(c['design'], f'{name}Design'),
                   f'{name}MedC': f'{c["median_mtre"][BASE]:.2f}', f'{name}MedH': f'{c["median_mtre"][HYBRID]:.2f}',
                   f'{name}WideC': f'{c["wide"][BASE]}/{c["n"] // 2}', f'{name}WideH': f'{c["wide"][HYBRID]}/{c["n"] // 2}',
-                  f'{name}Gained': str(c['gained']), f'{name}Lost': str(c['lost'])})
-    gpus = {bone['deepfluoro']['gpu'], bone['femur']['gpu']}
-    if len(gpus) != 1:
-        raise ValueError(f'bone cohorts ran on different GPUs {sorted(gpus)}')
-    m.update(BoneGPU=gpus.pop(), VesselGPU=vessels['device'], VesselC=frac(vessels, BASE), VesselH=frac(vessels, HYBRID),
+                  f'{name}Gained': str(c['gained']), f'{name}Lost': str(c['lost']),
+                  f'{name}CtlGained': str(c['control_gained']), f'{name}CtlLost': str(c['control_lost'])})
+    pooled = bone['pooled']
+    m.update(BoneGPU=bone['gpu'], **med(pooled['speed'], 'BoneSpeed'), **med(pooled['renderer'], 'BoneRenderer'),
+             **med(pooled['design'], 'BoneDesign'), **med(pooled['renderer_search'], 'BoneRendererSearch'),
+             BoneAgree=f'{agree["agree"]}/{agree["n"]}', FemurAgree=f'{agree["femur"]["agree"]}/{agree["femur"]["n"]}',
+             VesselGPU=vessels['device'], VesselC=frac(vessels, BASE), VesselH=frac(vessels, HYBRID),
              VesselSpeed=f'{vessels["pipeline_ratio"]["median"]:.1f}', VesselSpeedRange=rng(vessels['pipeline_ratio']),
              VesselSubjects=str(len(vessels['subjects'])))
-    p = xvr['pooled']
     rows = []
-    for label, b in (('DeepFluoro pelvis', xvr['deepfluoro']), ('Femur', xvr['femur']), ('Pooled', p)):
-        rows.append(f'{label} & {b["patients"]}/{b["n"]} & {b["native"]}/{b["n"]} & {b["fourier"]}/{b["n"]} & '
-                    f'{b["training_ratio"]["median"]:.2f} & {b["pipeline_ratio"]["median"]:.2f}\\\\')
-    m.update(XvrPatients=str(p['patients']), XvrViews=str(p['n']),
-             XvrPooled=f'{p["native"]}/{p["n"]} versus {p["fourier"]}/{p["n"]}',
-             XvrInterval=f'{100 * p["interval"][0]:+.1f} to {100 * p["interval"][1]:+.1f}',
-             XvrTrainSpeed=f'{p["training_ratio"]["median"]:.2f}', XvrTrainRange=rng(p['training_ratio'], 2),
-             XvrPipeSpeed=f'{p["pipeline_ratio"]["median"]:.2f}', XvrPipeRange=rng(p['pipeline_ratio'], 2),
-             XvrFemurRefine=f'{xvr["femur"]["refinement"]["pyramid"]}/{xvr["femur"]["refinement"]["n"]} to '
-                            f'{xvr["femur"]["refinement"]["fourier_search"]}/{xvr["femur"]["refinement"]["n"]}',
+    for x in (xvr, xvr_long):
+        rows.append(f'\\multicolumn{{6}}{{l}}{{\\emph{{{x["steps"]} updates}}}}\\\\')
+        for label, b in (('DeepFluoro pelvis', x['deepfluoro']), ('Femur', x['femur']), ('Pooled', x['pooled'])):
+            rows.append(f'{label} & {b["patients"]}/{b["n"]} & {b["native"]}/{b["n"]} & {b["fourier"]}/{b["n"]} & '
+                        f'{b["training_ratio"]["median"]:.2f} & {b["pipeline_ratio"]["median"]:.2f}\\\\')
+    m.update(XvrPatients=str(xvr['pooled']['patients']), XvrViews=str(xvr['pooled']['n']),
+             **xvr_macros('Xvr', xvr), **xvr_macros('XvrLong', xvr_long), XvrRefineVerdict=refine_verdict(xvr, xvr_long),
              XvrTableRows='\n'.join(rows))
     return m
 
@@ -257,19 +433,22 @@ def make_figure(bone, vessels, path):
     plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 7, 'pdf.fonttype': 42,
                          'axes.spines.top': False, 'axes.spines.right': False, 'axes.linewidth': 0.6})
     fig, ax = plt.subplots(figsize=(3.45, 1.9))
-    cohorts = (('Pelvis', bone['deepfluoro'], bone['deepfluoro']['setup_ratio'], 'o'),
-               ('Femur', bone['femur'], bone['femur']['setup_ratio'], 's'),
+    cohorts = (('Pelvis', bone['deepfluoro'], bone['deepfluoro']['speed'], 'o'),
+               ('Femur', bone['femur'], bone['femur']['speed'], 's'),
                ('Vessels', vessels, vessels['pipeline_ratio'], '^'))
+    # all three hybrids end at 100%: pelvis labelled above, femur below and to the left, vessels below
+    place = {'Pelvis': (3, 'bottom', 'center'), 'Femur': (-4, 'top', 'right'), 'Vessels': (-4, 'top', 'center')}
+    dodge = {'Pelvis': 1.2, 'Femur': -1.2, 'Vessels': 0.0}  # whiskers that share a success level are drawn apart
     for label, c, ratio, marker in cohorts:
         y0, y1 = (100 * c['success'][arm] / c['n'] for arm in (BASE, HYBRID))
         x1 = ratio['median']
         ax.annotate('', xy=(x1, y1), xytext=(1, y0), arrowprops=dict(arrowstyle='-|>', color=ink, lw=0.5, alpha=0.6))
-        ax.plot([ratio['min'], ratio['max']], [y1, y1], color=orange, lw=0.9)
+        ax.plot([ratio['min'], ratio['max']], [y1 + dodge[label]] * 2, color=orange, lw=0.9, marker='|', ms=3)
         ax.scatter([1], [y0], marker=marker, s=22, color=blue, zorder=3)
         ax.scatter([x1], [y1], marker=marker, s=22, color=orange, zorder=3)
-        above = label == 'Pelvis'  # pelvis and femur both end at 100%; keep their labels apart
-        ax.text(x1, y1 + (3 if above else -4), f'{label}: {c["success"][BASE]}/{c["n"]} → {c["success"][HYBRID]}/{c["n"]}',
-                ha='center', va='bottom' if above else 'top', fontsize=6, color=ink)
+        dy, va, ha = place[label]
+        ax.text(x1, y1 + dy, f'{label}: {c["success"][BASE]}/{c["n"]} → {c["success"][HYBRID]}/{c["n"]}',
+                ha=ha, va=va, fontsize=6, color=ink)
     ax.set_xscale('log')
     ax.set_xlim(0.8, 10)
     ax.set_xticks([1, 2, 5, 10], ['1', '2', '5', '10'])
@@ -288,21 +467,32 @@ def make_figure(bone, vessels, path):
 
 
 def write_all(inputs, out_dir, evidence_path, femur_subjects, vessel_subjects, figure=True):
-    """inputs: exp54, vessels, exp64 and dfviews paths. The macro file is written last, after figure and evidence."""
+    """inputs: exp54, exp66, exp66_summary, vessels, exp64, exp65 and dfviews paths. The macro file is written last,
+    after figure and evidence."""
     dfviews = read_json(Path(inputs['dfviews']).read_text(encoding='utf-8'))
     pelvis_ids = [c['id'] for c in dfviews['deepfluoro_extra_views']['cases']]
-    bone = bone_cohorts(load_exp54(inputs['exp54'], pelvis_ids, femur_subjects))
+    cases54 = load_exp54(inputs['exp54'], pelvis_ids, femur_subjects)
+    cases66 = load_exp66(inputs['exp66'], pelvis_ids, femur_subjects)
+    bone = exp66_cohorts(cases66, read_json(Path(inputs['exp66_summary']).read_text(encoding='utf-8')))
+    agree = agreement(cases54, cases66)
     vessels = load_vessels(inputs['vessels'], vessel_subjects)
-    xvr = load_exp64(inputs['exp64'])
-    m = macros(bone, vessels, xvr)
+    if bone['gpu'] != vessels['device']:  # the manuscript names one GPU model (\BoneGPU) for every multi-start arm
+        raise ValueError(f'bone times on {bone["gpu"]}, vessel times on {vessels["device"]}: not one GPU model')
+    xvr, xvr_long = load_exp64(inputs['exp64'], 500), load_exp64(inputs['exp65'], 2000)
+    same_cohort(xvr, xvr_long)
+    m = macros(bone, vessels, xvr, xvr_long, agree)
     if figure:
         make_figure(bone, vessels, Path(out_dir) / 'figures' / 'fig2_pipeline.pdf')
-    evidence = dict(schema='DFVR-EMBC-PIPELINE-NUMBERS-1', success_mm=SUCCESS_MM, arms=[BASE, HYBRID],
+    evidence = dict(schema='DFVR-EMBC-PIPELINE-NUMBERS-2', success_mm=SUCCESS_MM, arms=list(ARMS66),
                     inputs={k: dict(file=Path(v).name, sha256=sha256(v)) for k, v in inputs.items()},
-                    pelvis_cases=pelvis_ids, femur_subjects=femur_subjects, bone=bone, vessels=vessels,
+                    pelvis_cases=pelvis_ids, femur_subjects=femur_subjects, bone=bone,
+                    bone_ratios='per-case time(numerator arm) / time(denominator arm) from exp66 summary, process wall '
+                                'clock: speed = spatial-C64 / hybrid, design = spatial-C64 / control, renderer = control / '
+                                'hybrid, renderer_search = control / hybrid over the search stages of starts 2-4',
+                    exp54_l4_reference=bone_cohorts(cases54), agreement_with_exp54=agree, vessels=vessels,
                     vessel_counts='per-subject success counts as recorded by the upstream complete-pipeline run; '
                                   'not re-thresholded here; every start completed (failed = 0)',
-                    learned_initialization=xvr, macros=m)
+                    learned_initialization={'500': xvr, '2000': xvr_long}, macros=m)
     write_lf(evidence_path, json.dumps(evidence, indent=2) + '\n')
     lines = ['% Generated by experiments/make_embc2027_pipeline_numbers.py; do not edit by hand.']
     lines += [f'\\newcommand{{\\{k}}}{{{v}}}' for k, v in m.items()]
@@ -312,15 +502,19 @@ def write_all(inputs, out_dir, evidence_path, femur_subjects, vessel_subjects, f
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--exp54', type=Path, required=True, help='exp54 bone results zip')
+    p.add_argument('--exp54', type=Path, required=True, help='exp54 bone results zip (L4 reference run)')
+    p.add_argument('--exp66', type=Path, required=True, help='exp66 bone results zip (T4 complete pipeline)')
+    p.add_argument('--exp66-summary', type=Path, required=True, help='exp66 final/summary.json')
     p.add_argument('--vessels', type=Path, required=True, help='direct vessel-pipeline results JSON')
-    p.add_argument('--exp64', type=Path, required=True, help='exp64 final/summary.json')
+    p.add_argument('--exp64', type=Path, required=True, help='exp64 final/summary.json (500 updates)')
+    p.add_argument('--exp65', type=Path, required=True, help='exp65 final/summary.json (2000 updates)')
     p.add_argument('--dfviews', type=Path, default=DFVIEWS, help='frozen DeepFluoro pair list (pelvis cases)')
     p.add_argument('--out-dir', type=Path, default=PAPER)
     p.add_argument('--evidence', type=Path, default=EVIDENCE)
     args = p.parse_args()
-    m = write_all(dict(exp54=args.exp54, vessels=args.vessels, exp64=args.exp64, dfviews=args.dfviews), args.out_dir,
-                  args.evidence, FEMUR_SUBJECTS, VESSEL_SUBJECTS)
+    inputs = dict(exp54=args.exp54, exp66=args.exp66, exp66_summary=args.exp66_summary, vessels=args.vessels,
+                  exp64=args.exp64, exp65=args.exp65, dfviews=args.dfviews)
+    m = write_all(inputs, args.out_dir, args.evidence, FEMUR_SUBJECTS, VESSEL_SUBJECTS)
     print('WROTE', args.out_dir / 'pipeline_numbers.tex', 'and', args.evidence, '|', len(m), 'macros')
 
 

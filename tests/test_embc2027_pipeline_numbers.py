@@ -1,7 +1,8 @@
 """EMBC 2027 pipeline numbers come only from complete, paired result files.
 
-covers: R1 (paired multi-start tallies), R2 (setup-inclusive time ratios), R3 (vessel cohort checks),
-R4 (learned-initialization summary), R5 (outputs pin every input digest; macros written last).
+covers: R1 (bone numbers from exp66 rows, checked against its summary), R2 (one GPU for bone times),
+R3 (start-level agreement with exp54), R4 (500- and 2000-update learned initialization on one cohort),
+R5 (outputs pin every input digest; macros written last). Also: exp54 loader and vessel cohort checks.
 """
 import json
 import math
@@ -37,10 +38,61 @@ def write_zip(path, cases):
     return path
 
 
+ARMS66 = ('spatial-C64', 'hybrid-SDS-SH80', 'spatial-SDS-SH80')
+GOOD66 = {**GOOD, 'spatial-SDS-SH80': [1.0, 1.0, 9.0, 1.0]}
+SOURCE = 'a' * 64
+CASES66 = (('deepfluoro_subject01_009-069', 'deepfluoro'), ('femur_subject01_04-19', 'femur'))
+
+
+EXTRA66 = ('deepfluoro_subject02_089-097', 'deepfluoro')  # a full run outside the cohort
+
+
+def exp66_arm(cid, dataset, arm, finals, source=SOURCE, uuid='GPU-1'):
+    rows = [dict(arm=arm, case_id=cid, tier=t, init_idx=i, final_mtre_mm=f, status='complete')
+            for (t, i), f in zip(TRIALS, finals)]
+    return dict(schema=pn.SCHEMA66, case=dict(id=cid, dataset=dataset, subject=cid.split('_')[1]), arm=arm, smoke=False,
+                status='complete', source_archive_sha256=source, gpu_name='Tesla T4', gpu_uuid=uuid, rows=rows)
+
+
+def write_zip66(path, finals=None, skip=(), source=SOURCE, uuid='GPU-1', extra=False):
+    """One pelvis and one femur case, every arm unless (case, arm) is in skip; plus files the loader must ignore."""
+    with zipfile.ZipFile(path, 'w') as z:
+        for cid, dataset in CASES66 + ((EXTRA66,) if extra else ()):
+            for arm in ARMS66:
+                if (cid, arm) not in skip:
+                    f = (finals or {}).get(cid, GOOD66)[arm]
+                    z.writestr(f'full/{cid}/{arm}/result.json', json.dumps(exp66_arm(cid, dataset, arm, f, source, uuid)))
+            z.writestr(f'full/{cid}/complete.json', '{}')
+        z.writestr('smoke/femur_subject01_04-19/spatial-C64/result.json', '{"smoke": true}')
+        z.writestr('launch-status.json', '{}')
+    return path
+
+
+def exp66_cohort(cases, uuid='GPU-1', timed=None):
+    """Counts of GOOD66 over `cases` cases."""
+    def sp(m):
+        return dict(median=m, min=m - 0.1, max=m + 0.1, values=[m] * cases)
+    return dict(n_cases=cases, n_starts=4 * cases, n_timed_cases=cases if timed is None else timed, gpu='Tesla T4',
+                gpu_uuid=uuid, success={'spatial-C64': 3 * cases, 'hybrid-SDS-SH80': 4 * cases, 'spatial-SDS-SH80': 3 * cases},
+                wide_success={'spatial-C64': cases, 'hybrid-SDS-SH80': 2 * cases, 'spatial-SDS-SH80': cases},
+                paired=dict(hybrid_vs_spatial=dict(gained=cases, lost=0), control_vs_spatial=dict(gained=cases, lost=cases),
+                            hybrid_vs_control=dict(gained=cases, lost=0)),
+                speedup=dict(hybrid_vs_spatial=sp(3.0), control_vs_spatial=sp(1.1), renderer=sp(2.7),
+                             renderer_search_warm=sp(6.0)))
+
+
+def exp66_summary():
+    per_case = [dict(id=c, speedup=dict(hybrid_vs_spatial=3.0, control_vs_spatial=1.1, renderer=2.7, renderer_search_warm=6.0))
+                for c, _ in CASES66]
+    return dict(schema=pn.SCHEMA66 + '-SUMMARY', source_archive_sha256=SOURCE, cases=[c for c, _ in CASES66], excluded={},
+                per_case=per_case, deepfluoro=exp66_cohort(1), femur=exp66_cohort(1), pooled=exp66_cohort(2))
+
+
 def vessel_record(subjects, n=4, device='Tesla T4', eligible=True, speed=7.0):
+    # both clocks are recorded; the paper uses the process wall clock (direct_worker_speedup), as exp66 does
     pairs = [dict(subject=s, n=n, success={'spatial-C64': 3, 'hybrid-SDS-SH80': 4},
                   failed={'spatial-C64': 0, 'hybrid-SDS-SH80': 0}, timing_eligible=eligible, device=device,
-                  pipeline_speedup=speed) for s in subjects]
+                  pipeline_speedup=speed + 2, direct_worker_speedup=speed) for s in subjects]
     return dict(vessel=dict(pairs=pairs, archives={'collected/a/evidence.zip': '0' * 64}))
 
 
@@ -56,7 +108,7 @@ def exp64_record():
     return dict(deepfluoro=exp64_block(1, 5, 3, 3, 10, 4, 4), femur=exp64_block(1, 5, 3, 4, 10, 4, 5),
                 pooled=exp64_block(2, 10, 6, 7, 20, 8, 9),
                 decision=dict(matched_success=True, femur_refinement_gain=False),
-                per_patient=[dict(dataset='deepfluoro', subject='s0'), dict(dataset='femur', subject='s0')])
+                per_patient=[dict(dataset='deepfluoro', subject='s0', views=5), dict(dataset='femur', subject='s0', views=5)])
 
 
 def dfviews_record(ids):
@@ -126,6 +178,90 @@ class MultiStart(unittest.TestCase):
                               ['deepfluoro_subject01_009-069'], ['subject01', 'subject02'])
         with self.assertRaisesRegex(ValueError, 'GPU'):
             pn.bone_cohorts(cases)
+
+
+class BoneT4(unittest.TestCase):
+    """R1-R3: exp66's per-start rows, its summary's wall-clock ratios, one GPU, agreement with exp54."""
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.summary = exp66_summary()
+
+    def cohorts(self, zip_path=None):
+        path = self.tmp / 's66.json'
+        path.write_text(json.dumps(self.summary))
+        cases = pn.load_exp66(zip_path or write_zip66(self.tmp / 'r66.zip'), ['deepfluoro_subject01_009-069'], ['subject01'])
+        return pn.exp66_cohorts(cases, pn.read_json(path.read_text()))
+
+    def test_counts_pairs_and_summary_ratios(self):
+        bone = self.cohorts()
+        femur = bone['femur']
+        self.assertEqual([femur['success'][a] for a in ARMS66] + [femur['n']], [3, 4, 3, 4])
+        self.assertEqual([femur['wide'][a] for a in ARMS66], [1, 2, 1])
+        self.assertEqual((femur['gained'], femur['lost'], femur['control_gained'], femur['control_lost']), (1, 0, 1, 0))
+        self.assertEqual(femur['median_mtre']['spatial-C64'], 1.0)
+        self.assertEqual({k: femur[k]['median'] for k in ('speed', 'design', 'renderer', 'renderer_search')},
+                         dict(speed=3.0, design=1.1, renderer=2.7, renderer_search=6.0))
+        self.assertEqual(bone['pooled']['renderer']['median'], 2.7)
+        self.assertEqual(bone['gpu'], 'Tesla T4')
+
+    def test_refuses_rows_that_disagree_with_the_summary(self):
+        self.summary['femur']['success']['hybrid-SDS-SH80'] = 3
+        with self.assertRaisesRegex(ValueError, 'disagree'):
+            self.cohorts()
+        self.summary = exp66_summary()
+        self.summary['pooled']['paired']['hybrid_vs_control']['gained'] = 1
+        with self.assertRaisesRegex(ValueError, 'disagree'):
+            self.cohorts()
+
+    def test_refuses_missing_arms_other_sources_and_bad_rows(self):
+        with self.assertRaisesRegex(ValueError, 'arms'):
+            self.cohorts(write_zip66(self.tmp / 'r.zip', skip={('femur_subject01_04-19', 'spatial-SDS-SH80')}))
+        with self.assertRaisesRegex(ValueError, 'source'):
+            self.cohorts(write_zip66(self.tmp / 'r.zip', source='b' * 64))
+        bad = {'femur_subject01_04-19': {**GOOD66, 'spatial-SDS-SH80': [1.0, 1.0, None, 1.0]}}
+        with self.assertRaisesRegex(ValueError, 'final_mtre_mm'):
+            self.cohorts(write_zip66(self.tmp / 'r.zip', finals=bad))
+        with self.assertRaisesRegex(ValueError, 'missing'):
+            pn.load_exp66(write_zip66(self.tmp / 'r.zip'), ['deepfluoro_subject01_009-069'], ['subject01', 'subject02'])
+
+    def test_refuses_excluded_untimed_or_partial_cohorts(self):
+        self.summary['excluded'] = {'femur_subject02_06-17': dict(status='not_run')}
+        with self.assertRaisesRegex(ValueError, 'excluded'):
+            self.cohorts()
+        self.summary = exp66_summary()
+        self.summary['femur'] = exp66_cohort(1, timed=0)
+        with self.assertRaisesRegex(ValueError, 'timed'):
+            self.cohorts()
+
+    def test_refuses_times_from_more_than_one_gpu(self):
+        self.summary['femur'] = exp66_cohort(1, uuid='GPU-2')
+        with self.assertRaisesRegex(ValueError, 'GPU'):
+            self.cohorts()
+        self.summary = exp66_summary()  # every result file must name the summary's GPU too
+        with self.assertRaisesRegex(ValueError, 'GPU'):
+            self.cohorts(write_zip66(self.tmp / 'r.zip', uuid='GPU-9'))
+
+    def test_refuses_extra_cases_and_summaries_of_other_cases_or_times(self):
+        with self.assertRaisesRegex(ValueError, 'outside'):
+            self.cohorts(write_zip66(self.tmp / 'r.zip', extra=True))
+        self.summary['cases'] = ['femur_subject01_04-19']
+        with self.assertRaisesRegex(ValueError, 'cases'):
+            self.cohorts()
+        self.summary = exp66_summary()
+        self.summary['per_case'][1]['speedup']['renderer'] = 2.0  # the femur case's ratio no longer matches the cohort's
+        with self.assertRaisesRegex(ValueError, 'per-case'):
+            self.cohorts()
+
+    def test_counts_starts_whose_success_matches_exp54(self):
+        exp54 = {cid: exp54_case(cid, dataset, GOOD, TIMES) for cid, dataset in CASES66}
+        cases = pn.load_exp66(write_zip66(self.tmp / 'r.zip'), ['deepfluoro_subject01_009-069'], ['subject01'])
+        self.assertEqual(pn.agreement(exp54, cases), dict(agree=16, n=16, femur=dict(agree=8, n=8)))
+        flipped = {'femur_subject01_04-19': {**GOOD66, 'hybrid-SDS-SH80': [1.0, 1.0, 1.0, 3.0]}}
+        cases = pn.load_exp66(write_zip66(self.tmp / 'r.zip', finals=flipped), ['deepfluoro_subject01_009-069'], ['subject01'])
+        self.assertEqual(pn.agreement(exp54, cases), dict(agree=15, n=16, femur=dict(agree=7, n=8)))
+        del exp54['femur_subject01_04-19']
+        with self.assertRaisesRegex(ValueError, 'exp54'):
+            pn.agreement(exp54, cases)
 
 
 class Vessels(unittest.TestCase):
@@ -216,16 +352,60 @@ class LearnedInit(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'training_ratio'):
             pn.load_exp64(self.write(record))
 
+    def test_reads_each_budget_only_from_its_own_summary(self):
+        """R4: exp64's summary has no training_steps (500 updates); exp65's records 2000."""
+        self.assertEqual(pn.load_exp64(self.write(exp64_record()), 500)['steps'], 500)
+        self.assertEqual(pn.load_exp64(self.write(dict(exp64_record(), training_steps=2000)), 2000)['steps'], 2000)
+        with self.assertRaisesRegex(ValueError, 'training_steps'):
+            pn.load_exp64(self.write(exp64_record()), 2000)
+        with self.assertRaisesRegex(ValueError, 'training_steps'):
+            pn.load_exp64(self.write(dict(exp64_record(), training_steps=2000)), 500)
+
+    def test_refuses_budgets_on_different_cohorts(self):
+        short = pn.load_exp64(self.write(exp64_record()), 500)
+        other = exp64_record()
+        other['per_patient'][1]['subject'] = 's9'
+        with self.assertRaisesRegex(ValueError, 'patients'):
+            pn.same_cohort(short, pn.load_exp64(self.write(dict(other, training_steps=2000)), 2000))
+        fewer = exp64_record()
+        fewer['femur']['views'] = fewer['femur']['pipeline']['n'] = 4
+        fewer['pooled']['views'] = fewer['pooled']['pipeline']['n'] = 9
+        with self.assertRaisesRegex(ValueError, 'views'):
+            pn.same_cohort(short, pn.load_exp64(self.write(dict(fewer, training_steps=2000)), 2000))
+        moved = exp64_record()  # same patients and totals, views moved between patients of one dataset
+        moved['per_patient'] = [dict(dataset='deepfluoro', subject='s0', views=2), dict(dataset='deepfluoro', subject='s1', views=3),
+                                dict(dataset='femur', subject='s0', views=5)]
+        base = exp64_record()
+        base['per_patient'] = [dict(dataset='deepfluoro', subject='s0', views=3), dict(dataset='deepfluoro', subject='s1', views=2),
+                               dict(dataset='femur', subject='s0', views=5)]
+        for r in (moved, base):
+            r['deepfluoro']['patients'], r['pooled']['patients'] = 2, 3
+        with self.assertRaisesRegex(ValueError, 'views'):
+            pn.same_cohort(pn.load_exp64(self.write(base), 500), pn.load_exp64(self.write(dict(moved, training_steps=2000)), 2000))
+
+    def test_refuses_per_patient_views_that_do_not_sum_to_the_cohort(self):
+        record = exp64_record()
+        record['per_patient'][0]['views'] = 4
+        with self.assertRaisesRegex(ValueError, 'views'):
+            pn.load_exp64(self.write(record))
+
 
 class Outputs(unittest.TestCase):
     def setUp(self):
         self.tmp = tmp = Path(tempfile.mkdtemp())
         cases = [exp54_case('deepfluoro_subject01_009-069', 'deepfluoro', GOOD, TIMES),
                  exp54_case('femur_subject01_04-19', 'femur', GOOD, TIMES)]
-        self.inputs = dict(exp54=write_zip(tmp / 'r.zip', cases), vessels=tmp / 'v.json', exp64=tmp / 's.json',
-                           dfviews=tmp / 'dfviews.json')
+        self.inputs = dict(exp54=write_zip(tmp / 'r.zip', cases), exp66=write_zip66(tmp / 'r66.zip'),
+                           exp66_summary=tmp / 's66.json', vessels=tmp / 'v.json', exp64=tmp / 's.json',
+                           exp65=tmp / 's65.json', dfviews=tmp / 'dfviews.json')
+        self.inputs['exp66_summary'].write_text(json.dumps(exp66_summary()))
         self.inputs['vessels'].write_text(json.dumps(vessel_record(['subject02'])))
         self.inputs['exp64'].write_text(json.dumps(exp64_record()))
+        long = exp64_record()
+        long['pooled']['pipeline'].update(success_a=7, success_b=7)
+        long['femur']['pipeline'].update(success_a=4, success_b=4)
+        long['pooled']['pipeline']['bootstrap_95'] = [-0.035, 0.0]
+        self.inputs['exp65'].write_text(json.dumps(dict(long, training_steps=2000)))
         self.inputs['dfviews'].write_text(json.dumps(dfviews_record(['deepfluoro_subject01_009-069'])))
         self.out = tmp / 'paper'
 
@@ -240,12 +420,30 @@ class Outputs(unittest.TestCase):
         self.assertIn(r'\newcommand{\FemurH}{4/4}', tex)
         self.assertIn(r'\newcommand{\VesselH}{4/4}', tex)
         self.assertIn(r'\newcommand{\XvrPooled}{6/10 versus 7/10}', tex)
+        self.assertIn(r'\newcommand{\FemurCtl}{3/4}', tex)
+        self.assertIn(r'\newcommand{\FemurSpeed}{3.0}', tex)
+        self.assertIn(r'\newcommand{\BoneRenderer}{2.7}', tex)
+        self.assertIn(r'\newcommand{\BoneAgree}{16/16}', tex)
+        self.assertIn(r'\newcommand{\FemurAgree}{8/8}', tex)
+        self.assertIn(r'\newcommand{\XvrRefineVerdict}{did not meet the preset refinement-gain criterion at either budget}', tex)
+        self.assertIn(r'\newcommand{\BoneGPU}{Tesla T4}', tex)
+        self.assertIn(r'\newcommand{\XvrLongPooled}{7/10 versus 7/10}', tex)
+        self.assertIn(r'\newcommand{\XvrLongMatched}{met}', tex)
+        self.assertIn(r'\newcommand{\XvrLongInterval}{$-$3.5 to +0.0}', tex)  # a minus sign, not a hyphen
+        self.assertIn('2000 updates', tex)
+        for gone in (r'\PelvisSearch}', r'\FemurSearch}'):  # exp54's L4 search-only ratios are no longer reported
+            self.assertNotIn(gone, tex)
         self.assertNotIn('\r', tex)
         evidence = json.loads((self.tmp / 'evidence.json').read_text())
         self.assertEqual(evidence['pelvis_cases'], ['deepfluoro_subject01_009-069'])
         self.assertEqual(set(evidence['inputs']), set(self.inputs))
         for key, path in self.inputs.items():
             self.assertEqual(evidence['inputs'][key], dict(file=path.name, sha256=pn.sha256(path)))
+
+    def test_refuses_bone_and_vessel_times_from_different_gpu_models(self):
+        self.inputs['vessels'].write_text(json.dumps(vessel_record(['subject02'], device='NVIDIA L4')))
+        with self.assertRaisesRegex(ValueError, 'GPU'):
+            self.run_all()  # the text names one GPU model for every arm
 
     def test_figure_is_written_before_the_macros(self):
         self.run_all(figure=True)
