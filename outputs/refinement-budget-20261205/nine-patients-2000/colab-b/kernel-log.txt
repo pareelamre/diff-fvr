@@ -1,0 +1,265 @@
+RUN ['/usr/bin/python3', '-m', 'pip', 'install', '-q', '--disable-pip-version-check', '--no-deps', 'diffdrr==0.6.1', 'nanodrr==0.1.7']
+RUN ['/usr/bin/python3', '-m', 'pip', 'install', '-q', '--disable-pip-version-check', 'torchio==1.2.1', 'roma==1.8.0', 'jaxtyping==0.3.11', 'pydicom==3.0.2', 'nibabel==5.4.2', 'SimpleITK==2.5.8', 'huggingface_hub==1.33.0', 'kornia==0.9.2', 'timm==1.0.31', 'einops==0.8.2', 'fastcore==2.2.37', 'nvidia-ml-py==13.615.71', 'pyvista==0.49.2', 'attrs==26.1.0', 'psutil==5.9.5', 'wandb==0.28.1']
+RUN ['git', 'clone', '-q', '--filter=blob:none', '--no-checkout', 'https://github.com/eigenvivek/xvr.git', '/tmp/xvr-pinned']
+RUN ['git', 'checkout', '-q', 'e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c']
+0, Tesla T4, GPU-221312be-00ce-d9fb-8d49-b18a027ed55f, 15360 MiB, 580.82.07
+
+RUN ['/usr/bin/python3', '-c', "import torch; from fvr.triton_slice import HAS_TRITON; assert torch.cuda.is_available(), 'no CUDA'; c = torch.cuda.get_device_capability(0); assert c >= (7, 0), f'compute capability {c}: Triton slice kernel unsupported'; assert HAS_TRITON, 'Triton missing'; x = torch.randn(4, 4, device='cuda').to(torch.bfloat16); assert torch.isfinite((x * 2).float()).all(); print('GPU GATE OK', torch.__version__, torch.cuda.get_device_name(0), c)"]
+GPU GATE OK 2.14.1+cu130 Tesla T4 (7, 5)
+RUN ['/usr/bin/python3', '-c', "import sys, unittest, importlib.machinery as m, importlib.util as u; s = m.ModuleSpec('tests', None, is_package=True); s.submodule_search_locations = [sys.argv[1]]; sys.modules['tests'] = u.module_from_spec(s); unittest.main(module=None, argv=['python -m unittest', *sys.argv[2:]])", '/tmp/dfvr-src-exp64/tests', 'discover', '-s', 'tests', '-p', 'test_exp64_nine_patients.py']
+.................................
+----------------------------------------------------------------------
+Ran 33 tests in 3.040s
+
+OK
+RUN ['/usr/bin/python3', '-c', "import sys, unittest, importlib.machinery as m, importlib.util as u; s = m.ModuleSpec('tests', None, is_package=True); s.submodule_search_locations = [sys.argv[1]]; sys.modules['tests'] = u.module_from_spec(s); unittest.main(module=None, argv=['python -m unittest', *sys.argv[2:]])", '/tmp/dfvr-src-exp64/tests', 'discover', '-s', 'tests', '-p', 'test_learning_protocol.py']
+................
+----------------------------------------------------------------------
+Ran 16 tests in 3.230s
+
+OK
+RUN ['/usr/bin/python3', '-c', "import sys, unittest, importlib.machinery as m, importlib.util as u; s = m.ModuleSpec('tests', None, is_package=True); s.submodule_search_locations = [sys.argv[1]]; sys.modules['tests'] = u.module_from_spec(s); unittest.main(module=None, argv=['python -m unittest', *sys.argv[2:]])", '/tmp/dfvr-src-exp64/tests', 'discover', '-s', 'tests', '-p', 'test_exp61_staged_pipeline.py']
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.002s
+
+OK
+RUN ['/usr/bin/python3', '-c', "import sys, unittest, importlib.machinery as m, importlib.util as u; s = m.ModuleSpec('tests', None, is_package=True); s.submodule_search_locations = [sys.argv[1]]; sys.modules['tests'] = u.module_from_spec(s); unittest.main(module=None, argv=['python -m unittest', *sys.argv[2:]])", '/tmp/dfvr-src-exp64/tests', 'discover', '-s', 'tests', '-p', 'test_allocator_training.py']
+.....COMPARISON_ATTEMPT {'dataset': 'deepfluoro', 'arm': 'fourier2', 'repeat': 0, 'phase': 'pilot', 'steps': 32} complete None
+COMPARISON_ATTEMPT {'dataset': 'deepfluoro', 'arm': 'cached', 'repeat': 0, 'phase': 'pilot', 'steps': 32} complete None
+COMPARISON_ATTEMPT {'dataset': 'femur', 'arm': 'cached', 'repeat': 0, 'phase': 'pilot', 'steps': 32} complete None
+COMPARISON_ATTEMPT {'dataset': 'femur', 'arm': 'fourier2', 'repeat': 0, 'phase': 'pilot', 'steps': 32} complete None
+COMPARISON_ATTEMPT {'dataset': 'deepfluoro', 'arm': 'fourier2', 'repeat': 0, 'phase': 'main', 'steps': 500} complete None
+COMPARISON_ATTEMPT {'dataset': 'deepfluoro', 'arm': 'cached', 'repeat': 0, 'phase': 'main', 'steps': 500} complete None
+COMPARISON_ATTEMPT {'dataset': 'femur', 'arm': 'cached', 'repeat': 0, 'phase': 'main', 'steps': 500} complete None
+COMPARISON_ATTEMPT {'dataset': 'femur', 'arm': 'fourier2', 'repeat': 0, 'phase': 'main', 'steps': 500} complete None
+COMPARISON_ATTEMPT {'dataset': 'deepfluoro', 'arm': 'cached', 'repeat': 1, 'phase': 'main', 'steps': 500} complete None
+COMPARISON_ATTEMPT {'dataset': 'deepfluoro', 'arm': 'fourier2', 'repeat': 1, 'phase': 'main', 'steps': 500} complete None
+COMPARISON_ATTEMPT {'dataset': 'femur', 'arm': 'fourier2', 'repeat': 1, 'phase': 'main', 'steps': 500} complete None
+COMPARISON_ATTEMPT {'dataset': 'femur', 'arm': 'cached', 'repeat': 1, 'phase': 'main', 'steps': 500} complete None
+{"error": "FileExistsError: [Errno 17] File exists: '/tmp/tmpuxddkop1/evidence'", "schema": "DFVR-ALLOCATOR-TRAINING-COMPARISON-1", "status": "incomplete", "rows": [{"dataset": "deepfluoro", "arm": "fourier2", "repeat": 0, "phase": "pilot", "steps": 32, "status": "not_run", "reason": "controller_startup_failed"}, {"dataset": "deepfluoro", "arm": "cached", "repeat": 0, "phase": "pilot", "steps": 32, "status": "not_run", "reason": "controller_startup_failed"}, {"dataset": "femur", "arm": "cached", "repeat": 0, "phase": "pilot", "steps": 32, "status": "not_run", "reason": "controller_startup_failed"}, {"dataset": "femur", "arm": "fourier2", "repeat": 0, "phase": "pilot", "steps": 32, "status": "not_run", "reason": "controller_startup_failed"}, {"dataset": "deepfluoro", "arm": "fourier2", "repeat": 0, "phase": "main", "steps": 500, "status": "not_run", "reason": "controller_startup_failed"}, {"dataset": "deepfluoro", "arm": "cached", "repeat": 0, "phase": "main", "steps": 500, "status": "not_run", "reason": "controller_startup_failed"}, {"dataset": "femur", "arm": "cached", "repeat": 0, "phase": "main", "steps": 500, "status": "not_run", "reason": "controller_startup_failed"}, {"dataset": "femur", "arm": "fourier2", "repeat": 0, "phase": "main", "steps": 500, "status": "not_run", "reason": "controller_startup_failed"}, {"dataset": "deepfluoro", "arm": "cached", "repeat": 1, "phase": "main", "steps": 500, "status": "not_run", "reason": "controller_startup_failed"}, {"dataset": "deepfluoro", "arm": "fourier2", "repeat": 1, "phase": "main", "steps": 500, "status": "not_run", "reason": "controller_startup_failed"}, {"dataset": "femur", "arm": "fourier2", "repeat": 1, "phase": "main", "steps": 500, "status": "not_run", "reason": "controller_startup_failed"}, {"dataset": "femur", "arm": "cached", "repeat": 1, "phase": "main", "steps": 500, "status": "not_run", "reason": "controller_startup_failed"}], "comparisons": [{"phase": "main", "dataset": "deepfluoro", "repeat": 0, "baseline": "cached", "arm": "fourier2", "paired": false, "quality_status": "unavailable"}, {"phase": "main", "dataset": "deepfluoro", "repeat": 1, "baseline": "cached", "arm": "fourier2", "paired": false, "quality_status": "unavailable"}, {"phase": "main", "dataset": "femur", "repeat": 0, "baseline": "cached", "arm": "fourier2", "paired": false, "quality_status": "unavailable"}, {"phase": "main", "dataset": "femur", "repeat": 1, "baseline": "cached", "arm": "fourier2", "paired": false, "quality_status": "unavailable"}, {"phase": "pilot", "dataset": "deepfluoro", "repeat": 0, "baseline": "cached", "arm": "fourier2", "paired": false, "quality_status": "unavailable"}, {"phase": "pilot", "dataset": "femur", "repeat": 0, "baseline": "cached", "arm": "fourier2", "paired": false, "quality_status": "unavailable"}], "wall_s": 9.462000002713467e-05}
+...
+----------------------------------------------------------------------
+Ran 8 tests in 0.400s
+
+OK
+RUN ['/usr/bin/python3', '-c', "import sys, unittest, importlib.machinery as m, importlib.util as u; s = m.ModuleSpec('tests', None, is_package=True); s.submodule_search_locations = [sys.argv[1]]; sys.modules['tests'] = u.module_from_spec(s); unittest.main(module=None, argv=['python -m unittest', *sys.argv[2:]])", '/tmp/dfvr-src-exp64/tests', 'discover', '-s', 'tests', '-p', 'test_fourier_training_speed.py']
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.024s
+
+OK
+RUN ['/usr/bin/python3', '-c', "import sys, unittest, importlib.machinery as m, importlib.util as u; s = m.ModuleSpec('tests', None, is_package=True); s.submodule_search_locations = [sys.argv[1]]; sys.modules['tests'] = u.module_from_spec(s); unittest.main(module=None, argv=['python -m unittest', *sys.argv[2:]])", '/tmp/dfvr-src-exp64/tests', 'discover', '-s', 'tests', '-p', 'test_cone_beam_fvr.py']
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 4.408s
+
+OK
+RUN ['/usr/bin/python3', '-c', "import sys, unittest, importlib.machinery as m, importlib.util as u; s = m.ModuleSpec('tests', None, is_package=True); s.submodule_search_locations = [sys.argv[1]]; sys.modules['tests'] = u.module_from_spec(s); unittest.main(module=None, argv=['python -m unittest', *sys.argv[2:]])", '/tmp/dfvr-src-exp64/tests', 'discover', '-v', '-s', 'tests', '-p', 'test_cone_beam_fvr.py', '-k', 'TestStreamingBuild']
+test_empty_volume (test_cone_beam_fvr.TestStreamingBuild.test_empty_volume) ... ok
+test_matches_host_build (test_cone_beam_fvr.TestStreamingBuild.test_matches_host_build) ... ok
+test_storage_dtype (test_cone_beam_fvr.TestStreamingBuild.test_storage_dtype) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.172s
+
+OK
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+TRAIN 32-femur-subject02-cached complete 
+TRAIN 32-femur-subject02-fourier2 complete 
+
+                                              | 0/5 [00:00<?, ?it/s]
+Scale 16:   0%|                                                 | 0/5 [00:10<?, ?it/s, loss = 0.215]
+Scale 16:  20%|████████▏                                | 1/5 [00:10<00:41, 10.47s/it, loss = 0.215]
+Scale 16:  20%|████████▏                                | 1/5 [00:10<00:41, 10.47s/it, loss = 0.228]
+Scale 16:  20%|████████▏                                | 1/5 [00:10<00:41, 10.47s/it, loss = 0.232]
+Scale 16:  20%|████████▏                                | 1/5 [00:10<00:41, 10.47s/it, loss = 0.239]
+Scale 16:  20%|████████▏                                | 1/5 [00:10<00:41, 10.47s/it, loss = 0.239]
+Scale 16: 100%|█████████████████████████████████████████| 5/5 [00:10<00:00,  2.11s/it, loss = 0.239]
+
+Scale  8:   0%|                                                               | 0/5 [00:00<?, ?it/s]
+Scale  8:   0%|                                                 | 0/5 [00:10<?, ?it/s, loss = 0.202]
+Scale  8:  20%|████████▏                                | 1/5 [00:10<00:40, 10.21s/it, loss = 0.202]
+Scale  8:  20%|████████▏                                | 1/5 [00:10<00:40, 10.21s/it, loss = 0.204]
+Scale  8:  20%|████████▏                                | 1/5 [00:10<00:40, 10.21s/it, loss = 0.206]
+Scale  8:  20%|████████▏                                | 1/5 [00:10<00:40, 10.21s/it, loss = 0.208]
+Scale  8:  80%|████████████████████████████████▊        | 4/5 [00:10<00:01,  1.96s/it, loss = 0.208]
+Scale  8:  80%|████████████████████████████████▊        | 4/5 [00:10<00:01,  1.96s/it, loss = 0.208]
+Scale  8: 100%|█████████████████████████████████████████| 5/5 [00:10<00:00,  2.07s/it, loss = 0.208]
+
+Scale  4:   0%|                                                               | 0/5 [00:00<?, ?it/s]
+Scale  4:   0%|                                                 | 0/5 [00:09<?, ?it/s, loss = 0.182]
+Scale  4:  20%|████████▏                                | 1/5 [00:09<00:37,  9.46s/it, loss = 0.182]
+Scale  4:  20%|████████▏                                | 1/5 [00:09<00:37,  9.46s/it, loss = 0.182]
+Scale  4:  40%|████████████████▍                        | 2/5 [00:09<00:11,  3.97s/it, loss = 0.182]
+Scale  4:  40%|████████████████▍                        | 2/5 [00:09<00:11,  3.97s/it, loss = 0.182]
+Scale  4:  60%|████████████████████████▌                | 3/5 [00:09<00:04,  2.21s/it, loss = 0.182]
+Scale  4:  60%|████████████████████████▌                | 3/5 [00:09<00:04,  2.21s/it, loss = 0.183]
+Scale  4:  80%|████████████████████████████████▊        | 4/5 [00:09<00:01,  1.38s/it, loss = 0.183]
+Scale  4:  80%|████████████████████████████████▊        | 4/5 [00:09<00:01,  1.38s/it, loss = 0.183]
+Scale  4: 100%|█████████████████████████████████████████| 5/5 [00:09<00:00,  1.08it/s, loss = 0.183]
+Scale  4: 100%|█████████████████████████████████████████| 5/5 [00:09<00:00,  1.99s/it, loss = 0.183]
+femur/subject02 04 native   fourier-pyramid  init=112.3 start=101.7 mTRE=105.31924438476562 t=31.27s
+
+PATIENT smoke femur subject02 {'train': 0, 'register': 0, 'ok': True} 413
+TRAIN 2000-femur-subject02-cached complete 
+TRAIN 2000-femur-subject02-fourier2 complete 
+
+███████▊                    | 47/100 [00:15<00:05,  8.99it/s, loss = 0.262]
+Scale  4:  47%|█████████████████▊                    | 47/100 [00:15<00:05,  8.99it/s, loss = 0.262]
+Scale  4:  48%|██████████████████▏                   | 48/100 [00:15<00:05,  9.01it/s, loss = 0.262]
+Scale  4:  48%|██████████████████▏                   | 48/100 [00:16<00:05,  9.01it/s, loss = 0.262]
+Scale  4:  49%|██████████████████▌                   | 49/100 [00:16<00:05,  9.02it/s, loss = 0.262]
+Scale  4:  49%|██████████████████▌                   | 49/100 [00:16<00:05,  9.02it/s, loss = 0.262]
+Scale  4:  50%|███████████████████                   | 50/100 [00:16<00:05,  9.03it/s, loss = 0.262]
+Scale  4:  50%|███████████████████                   | 50/100 [00:16<00:05,  9.03it/s, loss = 0.262]
+Scale  4:  51%|███████████████████▍                  | 51/100 [00:16<00:05,  8.98it/s, loss = 0.262]
+Scale  4:  51%|███████████████████▍                  | 51/100 [00:16<00:05,  8.98it/s, loss = 0.262]
+Scale  4:  52%|███████████████████▊                  | 52/100 [00:16<00:05,  9.02it/s, loss = 0.262]
+Scale  4:  52%|███████████████████▊                  | 52/100 [00:16<00:05,  9.02it/s, loss = 0.262]
+Scale  4:  53%|████████████████████▏                 | 53/100 [00:16<00:05,  9.03it/s, loss = 0.262]
+Scale  4:  53%|████████████████████▏                 | 53/100 [00:16<00:05,  9.03it/s, loss = 0.262]
+Scale  4:  54%|████████████████████▌                 | 54/100 [00:16<00:05,  9.03it/s, loss = 0.262]
+Scale  4:  54%|████████████████████▌                 | 54/100 [00:16<00:05,  9.03it/s, loss = 0.262]
+Scale  4:  55%|████████████████████▉                 | 55/100 [00:16<00:04,  9.03it/s, loss = 0.262]
+Scale  4:  55%|████████████████████▉                 | 55/100 [00:16<00:04,  9.03it/s, loss = 0.262]
+Scale  4:  56%|█████████████████████▎                | 56/100 [00:16<00:04,  9.02it/s, loss = 0.262]
+Scale  4:  56%|█████████████████████▎                | 56/100 [00:16<00:04,  9.02it/s, loss = 0.262]
+Scale  4:  57%|█████████████████████▋                | 57/100 [00:16<00:04,  9.00it/s, loss = 0.262]
+Scale  4:  57%|█████████████████████▋                | 57/100 [00:17<00:04,  9.00it/s, loss = 0.262]
+Scale  4:  58%|██████████████████████                | 58/100 [00:17<00:04,  8.99it/s, loss = 0.262]
+Scale  4:  58%|██████████████████████                | 58/100 [00:17<00:04,  8.99it/s, loss = 0.262]
+Scale  4:  59%|██████████████████████▍               | 59/100 [00:17<00:04,  8.99it/s, loss = 0.262]
+Scale  4:  59%|██████████████████████▍               | 59/100 [00:17<00:04,  8.99it/s, loss = 0.262]
+Scale  4:  60%|██████████████████████▊               | 60/100 [00:17<00:04,  8.99it/s, loss = 0.262]
+Scale  4:  60%|██████████████████████▊               | 60/100 [00:17<00:04,  8.99it/s, loss = 0.262]
+Scale  4:  60%|██████████████████████▊               | 60/100 [00:17<00:11,  3.44it/s, loss = 0.262]
+femur/subject02 17 fourier  xvr-pyramid      init=8.4 start=8.4 mTRE=2.188188314437866 t=43.68s
+
+PATIENT full femur subject02 {'train': 0, 'register': 0, 'ok': True} 5581
+TRAIN 2000-femur-subject03-fourier2 complete 
+TRAIN 2000-femur-subject03-cached complete 
+
+████████████▎             | 64/100 [00:18<00:04,  8.43it/s, loss = 0.251]
+Scale  4:  64%|████████████████████████▎             | 64/100 [00:18<00:04,  8.43it/s, loss = 0.251]
+Scale  4:  65%|████████████████████████▋             | 65/100 [00:18<00:04,  8.44it/s, loss = 0.251]
+Scale  4:  65%|████████████████████████▋             | 65/100 [00:18<00:04,  8.44it/s, loss = 0.251]
+Scale  4:  66%|█████████████████████████             | 66/100 [00:18<00:04,  8.44it/s, loss = 0.251]
+Scale  4:  66%|█████████████████████████             | 66/100 [00:18<00:04,  8.44it/s, loss = 0.251]
+Scale  4:  67%|█████████████████████████▍            | 67/100 [00:18<00:03,  8.44it/s, loss = 0.251]
+Scale  4:  67%|█████████████████████████▍            | 67/100 [00:18<00:03,  8.44it/s, loss = 0.251]
+Scale  4:  68%|█████████████████████████▊            | 68/100 [00:18<00:03,  8.45it/s, loss = 0.251]
+Scale  4:  68%|█████████████████████████▊            | 68/100 [00:18<00:03,  8.45it/s, loss = 0.251]
+Scale  4:  69%|██████████████████████████▏           | 69/100 [00:18<00:03,  8.48it/s, loss = 0.251]
+Scale  4:  69%|██████████████████████████▏           | 69/100 [00:19<00:03,  8.48it/s, loss = 0.251]
+Scale  4:  70%|██████████████████████████▌           | 70/100 [00:19<00:03,  8.49it/s, loss = 0.251]
+Scale  4:  70%|██████████████████████████▌           | 70/100 [00:19<00:03,  8.49it/s, loss = 0.251]
+Scale  4:  71%|██████████████████████████▉           | 71/100 [00:19<00:03,  8.49it/s, loss = 0.251]
+Scale  4:  71%|██████████████████████████▉           | 71/100 [00:19<00:03,  8.49it/s, loss = 0.251]
+Scale  4:  72%|███████████████████████████▎          | 72/100 [00:19<00:03,  8.51it/s, loss = 0.251]
+Scale  4:  72%|███████████████████████████▎          | 72/100 [00:19<00:03,  8.51it/s, loss = 0.251]
+Scale  4:  73%|███████████████████████████▋          | 73/100 [00:19<00:03,  8.52it/s, loss = 0.251]
+Scale  4:  73%|███████████████████████████▋          | 73/100 [00:19<00:03,  8.52it/s, loss = 0.251]
+Scale  4:  74%|████████████████████████████          | 74/100 [00:19<00:03,  8.53it/s, loss = 0.251]
+Scale  4:  74%|████████████████████████████          | 74/100 [00:19<00:03,  8.53it/s, loss = 0.251]
+Scale  4:  75%|████████████████████████████▌         | 75/100 [00:19<00:02,  8.54it/s, loss = 0.251]
+Scale  4:  75%|████████████████████████████▌         | 75/100 [00:19<00:02,  8.54it/s, loss = 0.251]
+Scale  4:  76%|████████████████████████████▉         | 76/100 [00:19<00:02,  8.55it/s, loss = 0.251]
+Scale  4:  76%|████████████████████████████▉         | 76/100 [00:19<00:02,  8.55it/s, loss = 0.251]
+Scale  4:  77%|█████████████████████████████▎        | 77/100 [00:19<00:02,  8.57it/s, loss = 0.251]
+Scale  4:  77%|█████████████████████████████▎        | 77/100 [00:20<00:02,  8.57it/s, loss = 0.251]
+Scale  4:  77%|█████████████████████████████▎        | 77/100 [00:20<00:05,  3.84it/s, loss = 0.251]
+femur/subject03 20 fourier  fourier-pyramid  init=16.6 start=53.3 mTRE=6.857154846191406 t=52.19s
+
+PATIENT full femur subject03 {'train': 0, 'register': 0, 'ok': True} 10662
+TRAIN 2000-femur-subject04-cached complete 
+TRAIN 2000-femur-subject04-fourier2 complete 
+
+                        | 20/100 [00:12<00:09,  8.72it/s, loss = 0.004]
+Scale  4:  20%|███████▌                              | 20/100 [00:12<00:09,  8.72it/s, loss = 0.004]
+Scale  4:  21%|███████▉                              | 21/100 [00:12<00:08,  8.78it/s, loss = 0.004]
+Scale  4:  21%|███████▉                              | 21/100 [00:12<00:08,  8.78it/s, loss = 0.004]
+Scale  4:  22%|████████▎                             | 22/100 [00:12<00:08,  8.85it/s, loss = 0.004]
+Scale  4:  22%|████████▎                             | 22/100 [00:12<00:08,  8.85it/s, loss = 0.004]
+Scale  4:  23%|████████▋                             | 23/100 [00:12<00:08,  8.88it/s, loss = 0.004]
+Scale  4:  23%|████████▋                             | 23/100 [00:12<00:08,  8.88it/s, loss = 0.004]
+Scale  4:  24%|█████████                             | 24/100 [00:12<00:08,  8.91it/s, loss = 0.004]
+Scale  4:  24%|█████████                             | 24/100 [00:12<00:08,  8.91it/s, loss = 0.004]
+Scale  4:  25%|█████████▌                            | 25/100 [00:12<00:08,  8.94it/s, loss = 0.004]
+Scale  4:  25%|█████████▌                            | 25/100 [00:13<00:08,  8.94it/s, loss = 0.004]
+Scale  4:  26%|█████████▉                            | 26/100 [00:13<00:08,  8.95it/s, loss = 0.004]
+Scale  4:  26%|█████████▉                            | 26/100 [00:13<00:08,  8.95it/s, loss = 0.004]
+Scale  4:  27%|██████████▎                           | 27/100 [00:13<00:08,  8.92it/s, loss = 0.004]
+Scale  4:  27%|██████████▎                           | 27/100 [00:13<00:08,  8.92it/s, loss = 0.004]
+Scale  4:  28%|██████████▋                           | 28/100 [00:13<00:08,  8.94it/s, loss = 0.004]
+Scale  4:  28%|██████████▋                           | 28/100 [00:13<00:08,  8.94it/s, loss = 0.004]
+Scale  4:  29%|███████████                           | 29/100 [00:13<00:07,  8.95it/s, loss = 0.004]
+Scale  4:  29%|███████████                           | 29/100 [00:13<00:07,  8.95it/s, loss = 0.004]
+Scale  4:  30%|███████████▍                          | 30/100 [00:13<00:07,  8.93it/s, loss = 0.004]
+Scale  4:  30%|███████████▍                          | 30/100 [00:13<00:07,  8.93it/s, loss = 0.004]
+Scale  4:  31%|███████████▊                          | 31/100 [00:13<00:07,  8.94it/s, loss = 0.004]
+Scale  4:  31%|███████████▊                          | 31/100 [00:13<00:07,  8.94it/s, loss = 0.004]
+Scale  4:  32%|████████████▏                         | 32/100 [00:13<00:07,  8.97it/s, loss = 0.004]
+Scale  4:  32%|████████████▏                         | 32/100 [00:13<00:07,  8.97it/s, loss = 0.004]
+Scale  4:  33%|████████████▌                         | 33/100 [00:13<00:07,  8.99it/s, loss = 0.004]
+Scale  4:  33%|████████████▌                         | 33/100 [00:13<00:07,  8.99it/s, loss = 0.004]
+Scale  4:  33%|████████████▌                         | 33/100 [00:13<00:28,  2.37it/s, loss = 0.004]
+femur/subject04 21 native   fourier-pyramid  init=174.5 start=173.0 mTRE=183.8054656982422 t=43.22s
+
+PATIENT full femur subject04 {'train': 0, 'register': 0, 'ok': True} 15442
+{
+ "kernel": "b",
+ "steps": 2000,
+ "archive_sha256": "f75b545f4931557a63d7d716c07b8a0eb4aa76fbfd8c7767cc1902806d073ff3",
+ "origin": {
+  "origin": "0bb49fd711fbe1f2df4740f763a401b4c3dd28f1",
+  "dirty": []
+ },
+ "attempt": 2,
+ "patients": [
+  [
+   "femur",
+   "subject02"
+  ],
+  [
+   "femur",
+   "subject03"
+  ],
+  [
+   "femur",
+   "subject04"
+  ]
+ ],
+ "started": 1797349148.6311808,
+ "smoke": {
+  "femur/subject02": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  }
+ },
+ "full": {
+  "femur/subject02": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  },
+  "femur/subject03": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  },
+  "femur/subject04": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  }
+ },
+ "snapshot": "8ddb794c99bc837dd936b726ffc68c44b5edc22f",
+ "xvr_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+ "hardware": "0, Tesla T4, GPU-221312be-00ce-d9fb-8d49-b18a027ed55f, 15360 MiB, 580.82.07\n",
+ "inputs_fetched": 69,
+ "wall_s": 15445.991358280182,
+ "ok": true,
+ "smoke_s": 316.2788050174713
+}
