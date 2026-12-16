@@ -1,0 +1,788 @@
+{
+ "schema": "DFVR-EXP66-BONE-PIPELINE-1-SUMMARY",
+ "protocol_sha256": "a63bec523b3ac0e54d889f0166134916ffbba1d46378565d6ba7fb32eab14884",
+ "source_archive_sha256": "6265d1d5c5813313b71d2201113e4753be9e31ae50d7eef7c5ce74ff2c674c1c",
+ "cases": [
+  "deepfluoro_subject01_009-069",
+  "deepfluoro_subject02_089-097",
+  "deepfluoro_subject03_016-017",
+  "deepfluoro_subject04_016-020",
+  "deepfluoro_subject05_014-041",
+  "deepfluoro_subject06_007-008",
+  "femur_subject01_04-19",
+  "femur_subject02_06-17",
+  "femur_subject03_09-20",
+  "femur_subject04_08-21",
+  "femur_subject05_09-24"
+ ],
+ "excluded": {},
+ "deepfluoro": {
+  "n_cases": 6,
+  "n_starts": 24,
+  "n_timed_cases": 6,
+  "gpu": "Tesla T4",
+  "gpu_uuid": "c1942277-d10a-49a3-37e4-a58bec8d0a4c",
+  "success": {
+   "spatial-C64": 24,
+   "hybrid-SDS-SH80": 24,
+   "spatial-SDS-SH80": 24
+  },
+  "wide_success": {
+   "spatial-C64": 12,
+   "hybrid-SDS-SH80": 12,
+   "spatial-SDS-SH80": 12
+  },
+  "paired": {
+   "hybrid_vs_spatial": {
+    "gained": 0,
+    "lost": 0
+   },
+   "control_vs_spatial": {
+    "gained": 0,
+    "lost": 0
+   },
+   "hybrid_vs_control": {
+    "gained": 0,
+    "lost": 0
+   }
+  },
+  "speedup": {
+   "hybrid_vs_spatial": {
+    "median": 2.981657780970637,
+    "min": 2.588457770842237,
+    "max": 3.251556744656491,
+    "values": [
+     2.588457770842237,
+     2.9672701695136743,
+     2.8439820046726814,
+     2.996045392427599,
+     3.251556744656491,
+     3.195040954233478
+    ]
+   },
+   "control_vs_spatial": {
+    "median": 1.1214747394922493,
+    "min": 1.100286278326944,
+    "max": 1.172598650220061,
+    "values": [
+     1.1245892576465786,
+     1.1033500493819905,
+     1.1513810923501298,
+     1.1183602213379202,
+     1.100286278326944,
+     1.172598650220061
+    ]
+   },
+   "renderer": {
+    "median": 2.6841453777389996,
+    "min": 2.301691709432729,
+    "max": 2.9551915794139427,
+    "values": [
+     2.301691709432729,
+     2.689327989041832,
+     2.4700614102214553,
+     2.6789627664361673,
+     2.9551915794139427,
+     2.724752372547816
+    ]
+   },
+   "renderer_registration": {
+    "median": 3.389026341289383,
+    "min": 2.8348153840826242,
+    "max": 3.7608559269232336,
+    "values": [
+     2.8348153840826242,
+     3.3509289871373205,
+     3.1387836442477393,
+     3.5082572240565097,
+     3.7608559269232336,
+     3.427123695441445
+    ]
+   },
+   "renderer_search_warm": {
+    "median": 6.157109384601183,
+    "min": 4.770739289016265,
+    "max": 7.469888124674833,
+    "values": [
+     4.770739289016265,
+     6.155344806834283,
+     5.651074576136573,
+     6.600258222663706,
+     7.469888124674833,
+     6.158873962368083
+    ]
+   },
+   "hybrid_vs_spatial_in_process": {
+    "median": 3.033669441752571,
+    "min": 2.633992484136718,
+    "max": 3.3053555854207533,
+    "values": [
+     2.633992484136718,
+     3.019943545606535,
+     2.893439366317513,
+     3.047395337898607,
+     3.3053555854207533,
+     3.258270354055758
+    ]
+   },
+   "control_vs_spatial_in_process": {
+    "median": 1.1228612253631285,
+    "min": 1.1009778236000691,
+    "max": 1.1745353197794888,
+    "values": [
+     1.1266461127123133,
+     1.1047887316182103,
+     1.1528404587607266,
+     1.1190763380139435,
+     1.1009778236000691,
+     1.1745353197794888
+    ]
+   },
+   "renderer_in_process": {
+    "median": 2.7283188349357053,
+    "min": 2.337905802377984,
+    "max": 3.002199966764658,
+    "values": [
+     2.337905802377984,
+     2.7335032112276814,
+     2.509835029061944,
+     2.7231344586437296,
+     3.002199966764658,
+     2.7740931236256707
+    ]
+   }
+  },
+  "median_wall_s": {
+   "spatial-C64": 142.66492946749997,
+   "hybrid-SDS-SH80": 47.88947138499998,
+   "spatial-SDS-SH80": 125.47032073849988
+  },
+  "median_pipeline_s": {
+   "spatial-C64": 141.42777210450004,
+   "hybrid-SDS-SH80": 46.621210040500046,
+   "spatial-SDS-SH80": 124.19945881950002
+  },
+  "median_setup_s": {
+   "spatial-C64": 12.358483919999912,
+   "hybrid-SDS-SH80": 13.674533556499966,
+   "spatial-SDS-SH80": 14.921253743500074
+  },
+  "median_registration_s": {
+   "spatial-C64": 130.35806783500027,
+   "hybrid-SDS-SH80": 33.359696627999995,
+   "spatial-SDS-SH80": 111.26866867149965
+  }
+ },
+ "femur": {
+  "n_cases": 5,
+  "n_starts": 20,
+  "n_timed_cases": 5,
+  "gpu": "Tesla T4",
+  "gpu_uuid": "c1942277-d10a-49a3-37e4-a58bec8d0a4c",
+  "success": {
+   "spatial-C64": 15,
+   "hybrid-SDS-SH80": 20,
+   "spatial-SDS-SH80": 18
+  },
+  "wide_success": {
+   "spatial-C64": 5,
+   "hybrid-SDS-SH80": 10,
+   "spatial-SDS-SH80": 10
+  },
+  "paired": {
+   "hybrid_vs_spatial": {
+    "gained": 5,
+    "lost": 0
+   },
+   "control_vs_spatial": {
+    "gained": 5,
+    "lost": 2
+   },
+   "hybrid_vs_control": {
+    "gained": 2,
+    "lost": 0
+   }
+  },
+  "speedup": {
+   "hybrid_vs_spatial": {
+    "median": 3.7424736181622618,
+    "min": 3.1121747764016523,
+    "max": 4.009365393227981,
+    "values": [
+     3.1121747764016523,
+     3.7424736181622618,
+     4.009365393227981,
+     3.7328816947068515,
+     3.9847876139466725
+    ]
+   },
+   "control_vs_spatial": {
+    "median": 0.9632383130785994,
+    "min": 0.9342651259120077,
+    "max": 0.988715120039852,
+    "values": [
+     0.988715120039852,
+     0.9342651259120077,
+     0.958688731212137,
+     0.9707139216503168,
+     0.9632383130785994
+    ]
+   },
+   "renderer": {
+    "median": 4.00579398113458,
+    "min": 3.147696149600919,
+    "max": 4.182134683234109,
+    "values": [
+     3.147696149600919,
+     4.00579398113458,
+     4.182134683234109,
+     3.845501348492619,
+     4.1368657785329574
+    ]
+   },
+   "renderer_registration": {
+    "median": 5.3265347239859775,
+    "min": 4.469737279341725,
+    "max": 5.469823013877902,
+    "values": [
+     4.469737279341725,
+     5.3265347239859775,
+     5.469823013877902,
+     5.02411094594763,
+     5.386875258068703
+    ]
+   },
+   "renderer_search_warm": {
+    "median": 11.606834138597243,
+    "min": 8.972826273317489,
+    "max": 13.948425573804286,
+    "values": [
+     8.972826273317489,
+     11.606834138597243,
+     13.67320874559591,
+     11.168652428036648,
+     13.948425573804286
+    ]
+   },
+   "hybrid_vs_spatial_in_process": {
+    "median": 3.8095031985067713,
+    "min": 3.161498384979101,
+    "max": 4.074856829315385,
+    "values": [
+     3.161498384979101,
+     3.8095031985067713,
+     4.074856829315385,
+     3.798969268451934,
+     4.043352506063773
+    ]
+   },
+   "control_vs_spatial_in_process": {
+    "median": 0.9632295367378336,
+    "min": 0.9338457348932011,
+    "max": 0.9888422257973369,
+    "values": [
+     0.9888422257973369,
+     0.9338457348932011,
+     0.9584649364108208,
+     0.9705383510958786,
+     0.9632295367378336
+    ]
+   },
+   "renderer_in_process": {
+    "median": 4.079370988338287,
+    "min": 3.1971717049500774,
+    "max": 4.251440688664697,
+    "values": [
+     3.1971717049500774,
+     4.079370988338287,
+     4.251440688664697,
+     3.914290727576449,
+     4.197704027803572
+    ]
+   }
+  },
+  "median_wall_s": {
+   "spatial-C64": 200.58210774999952,
+   "hybrid-SDS-SH80": 59.34958947599989,
+   "spatial-SDS-SH80": 213.34968241100023
+  },
+  "median_pipeline_s": {
+   "spatial-C64": 199.31947264699966,
+   "hybrid-SDS-SH80": 58.027065175999724,
+   "spatial-SDS-SH80": 212.1065887489999
+  },
+  "median_setup_s": {
+   "spatial-C64": 14.787378102000275,
+   "hybrid-SDS-SH80": 16.669933797999875,
+   "spatial-SDS-SH80": 18.726367897999808
+  },
+  "median_registration_s": {
+   "spatial-C64": 185.9680748610008,
+   "hybrid-SDS-SH80": 37.61744756799999,
+   "spatial-SDS-SH80": 195.26077002399916
+  }
+ },
+ "pooled": {
+  "n_cases": 11,
+  "n_starts": 44,
+  "n_timed_cases": 11,
+  "gpu": "Tesla T4",
+  "gpu_uuid": "c1942277-d10a-49a3-37e4-a58bec8d0a4c",
+  "success": {
+   "spatial-C64": 39,
+   "hybrid-SDS-SH80": 44,
+   "spatial-SDS-SH80": 42
+  },
+  "wide_success": {
+   "spatial-C64": 17,
+   "hybrid-SDS-SH80": 22,
+   "spatial-SDS-SH80": 22
+  },
+  "paired": {
+   "hybrid_vs_spatial": {
+    "gained": 5,
+    "lost": 0
+   },
+   "control_vs_spatial": {
+    "gained": 5,
+    "lost": 2
+   },
+   "hybrid_vs_control": {
+    "gained": 2,
+    "lost": 0
+   }
+  },
+  "speedup": {
+   "hybrid_vs_spatial": {
+    "median": 3.195040954233478,
+    "min": 2.588457770842237,
+    "max": 4.009365393227981,
+    "values": [
+     2.588457770842237,
+     2.9672701695136743,
+     2.8439820046726814,
+     2.996045392427599,
+     3.251556744656491,
+     3.195040954233478,
+     3.1121747764016523,
+     3.7424736181622618,
+     4.009365393227981,
+     3.7328816947068515,
+     3.9847876139466725
+    ]
+   },
+   "control_vs_spatial": {
+    "median": 1.100286278326944,
+    "min": 0.9342651259120077,
+    "max": 1.172598650220061,
+    "values": [
+     1.1245892576465786,
+     1.1033500493819905,
+     1.1513810923501298,
+     1.1183602213379202,
+     1.100286278326944,
+     1.172598650220061,
+     0.988715120039852,
+     0.9342651259120077,
+     0.958688731212137,
+     0.9707139216503168,
+     0.9632383130785994
+    ]
+   },
+   "renderer": {
+    "median": 2.9551915794139427,
+    "min": 2.301691709432729,
+    "max": 4.182134683234109,
+    "values": [
+     2.301691709432729,
+     2.689327989041832,
+     2.4700614102214553,
+     2.6789627664361673,
+     2.9551915794139427,
+     2.724752372547816,
+     3.147696149600919,
+     4.00579398113458,
+     4.182134683234109,
+     3.845501348492619,
+     4.1368657785329574
+    ]
+   },
+   "renderer_registration": {
+    "median": 3.7608559269232336,
+    "min": 2.8348153840826242,
+    "max": 5.469823013877902,
+    "values": [
+     2.8348153840826242,
+     3.3509289871373205,
+     3.1387836442477393,
+     3.5082572240565097,
+     3.7608559269232336,
+     3.427123695441445,
+     4.469737279341725,
+     5.3265347239859775,
+     5.469823013877902,
+     5.02411094594763,
+     5.386875258068703
+    ]
+   },
+   "renderer_search_warm": {
+    "median": 7.469888124674833,
+    "min": 4.770739289016265,
+    "max": 13.948425573804286,
+    "values": [
+     4.770739289016265,
+     6.155344806834283,
+     5.651074576136573,
+     6.600258222663706,
+     7.469888124674833,
+     6.158873962368083,
+     8.972826273317489,
+     11.606834138597243,
+     13.67320874559591,
+     11.168652428036648,
+     13.948425573804286
+    ]
+   },
+   "hybrid_vs_spatial_in_process": {
+    "median": 3.258270354055758,
+    "min": 2.633992484136718,
+    "max": 4.074856829315385,
+    "values": [
+     2.633992484136718,
+     3.019943545606535,
+     2.893439366317513,
+     3.047395337898607,
+     3.3053555854207533,
+     3.258270354055758,
+     3.161498384979101,
+     3.8095031985067713,
+     4.074856829315385,
+     3.798969268451934,
+     4.043352506063773
+    ]
+   },
+   "control_vs_spatial_in_process": {
+    "median": 1.1009778236000691,
+    "min": 0.9338457348932011,
+    "max": 1.1745353197794888,
+    "values": [
+     1.1266461127123133,
+     1.1047887316182103,
+     1.1528404587607266,
+     1.1190763380139435,
+     1.1009778236000691,
+     1.1745353197794888,
+     0.9888422257973369,
+     0.9338457348932011,
+     0.9584649364108208,
+     0.9705383510958786,
+     0.9632295367378336
+    ]
+   },
+   "renderer_in_process": {
+    "median": 3.002199966764658,
+    "min": 2.337905802377984,
+    "max": 4.251440688664697,
+    "values": [
+     2.337905802377984,
+     2.7335032112276814,
+     2.509835029061944,
+     2.7231344586437296,
+     3.002199966764658,
+     2.7740931236256707,
+     3.1971717049500774,
+     4.079370988338287,
+     4.251440688664697,
+     3.914290727576449,
+     4.197704027803572
+    ]
+   }
+  },
+  "median_wall_s": {
+   "spatial-C64": 171.22182462199999,
+   "hybrid-SDS-SH80": 52.65841505100002,
+   "spatial-SDS-SH80": 155.6157047439997
+  },
+  "median_pipeline_s": {
+   "spatial-C64": 169.927841791,
+   "hybrid-SDS-SH80": 51.40985210199983,
+   "spatial-SDS-SH80": 154.34265627199989
+  },
+  "median_setup_s": {
+   "spatial-C64": 13.327755590999914,
+   "hybrid-SDS-SH80": 14.825819589000275,
+   "spatial-SDS-SH80": 16.35417252699972
+  },
+  "median_registration_s": {
+   "spatial-C64": 156.73087277000013,
+   "hybrid-SDS-SH80": 35.85833351699921,
+   "spatial-SDS-SH80": 138.23051662599983
+  }
+ },
+ "per_case": [
+  {
+   "id": "deepfluoro_subject01_009-069",
+   "timing_eligible": true,
+   "speedup": {
+    "hybrid_vs_spatial": 2.588457770842237,
+    "control_vs_spatial": 1.1245892576465786,
+    "renderer": 2.301691709432729,
+    "hybrid_vs_spatial_in_process": 2.633992484136718,
+    "control_vs_spatial_in_process": 1.1266461127123133,
+    "renderer_in_process": 2.337905802377984,
+    "renderer_registration": 2.8348153840826242,
+    "renderer_search_warm": 4.770739289016265
+   },
+   "success": {
+    "spatial-C64": 4,
+    "hybrid-SDS-SH80": 4,
+    "spatial-SDS-SH80": 4
+   },
+   "wall_s": {
+    "spatial-C64": 123.90098512700001,
+    "hybrid-SDS-SH80": 47.866720687,
+    "spatial-SDS-SH80": 110.174434163
+   }
+  },
+  {
+   "id": "deepfluoro_subject02_089-097",
+   "timing_eligible": true,
+   "speedup": {
+    "hybrid_vs_spatial": 2.9672701695136743,
+    "control_vs_spatial": 1.1033500493819905,
+    "renderer": 2.689327989041832,
+    "hybrid_vs_spatial_in_process": 3.019943545606535,
+    "control_vs_spatial_in_process": 1.1047887316182103,
+    "renderer_in_process": 2.7335032112276814,
+    "renderer_registration": 3.3509289871373205,
+    "renderer_search_warm": 6.155344806834283
+   },
+   "success": {
+    "spatial-C64": 4,
+    "hybrid-SDS-SH80": 4,
+    "spatial-SDS-SH80": 4
+   },
+   "wall_s": {
+    "spatial-C64": 142.1685073420001,
+    "hybrid-SDS-SH80": 47.91222208299996,
+    "spatial-SDS-SH80": 128.85167986499994
+   }
+  },
+  {
+   "id": "deepfluoro_subject03_016-017",
+   "timing_eligible": true,
+   "speedup": {
+    "hybrid_vs_spatial": 2.8439820046726814,
+    "control_vs_spatial": 1.1513810923501298,
+    "renderer": 2.4700614102214553,
+    "hybrid_vs_spatial_in_process": 2.893439366317513,
+    "control_vs_spatial_in_process": 1.1528404587607266,
+    "renderer_in_process": 2.509835029061944,
+    "renderer_registration": 3.1387836442477393,
+    "renderer_search_warm": 5.651074576136573
+   },
+   "success": {
+    "spatial-C64": 4,
+    "hybrid-SDS-SH80": 4,
+    "spatial-SDS-SH80": 4
+   },
+   "wall_s": {
+    "spatial-C64": 134.24239518900004,
+    "hybrid-SDS-SH80": 47.202266036999845,
+    "spatial-SDS-SH80": 116.59249581300014
+   }
+  },
+  {
+   "id": "deepfluoro_subject04_016-020",
+   "timing_eligible": true,
+   "speedup": {
+    "hybrid_vs_spatial": 2.996045392427599,
+    "control_vs_spatial": 1.1183602213379202,
+    "renderer": 2.6789627664361673,
+    "hybrid_vs_spatial_in_process": 3.047395337898607,
+    "control_vs_spatial_in_process": 1.1190763380139435,
+    "renderer_in_process": 2.7231344586437296,
+    "renderer_registration": 3.5082572240565097,
+    "renderer_search_warm": 6.600258222663706
+   },
+   "success": {
+    "spatial-C64": 4,
+    "hybrid-SDS-SH80": 4,
+    "spatial-SDS-SH80": 4
+   },
+   "wall_s": {
+    "spatial-C64": 152.397270876,
+    "hybrid-SDS-SH80": 50.86614216900011,
+    "spatial-SDS-SH80": 136.26850094299994
+   }
+  },
+  {
+   "id": "deepfluoro_subject05_014-041",
+   "timing_eligible": true,
+   "speedup": {
+    "hybrid_vs_spatial": 3.251556744656491,
+    "control_vs_spatial": 1.100286278326944,
+    "renderer": 2.9551915794139427,
+    "hybrid_vs_spatial_in_process": 3.3053555854207533,
+    "control_vs_spatial_in_process": 1.1009778236000691,
+    "renderer_in_process": 3.002199966764658,
+    "renderer_registration": 3.7608559269232336,
+    "renderer_search_warm": 7.469888124674833
+   },
+   "success": {
+    "spatial-C64": 4,
+    "hybrid-SDS-SH80": 4,
+    "spatial-SDS-SH80": 4
+   },
+   "wall_s": {
+    "spatial-C64": 171.22182462199999,
+    "hybrid-SDS-SH80": 52.65841505100002,
+    "spatial-SDS-SH80": 155.6157047439997
+   }
+  },
+  {
+   "id": "deepfluoro_subject06_007-008",
+   "timing_eligible": true,
+   "speedup": {
+    "hybrid_vs_spatial": 3.195040954233478,
+    "control_vs_spatial": 1.172598650220061,
+    "renderer": 2.724752372547816,
+    "hybrid_vs_spatial_in_process": 3.258270354055758,
+    "control_vs_spatial_in_process": 1.1745353197794888,
+    "renderer_in_process": 2.7740931236256707,
+    "renderer_registration": 3.427123695441445,
+    "renderer_search_warm": 6.158873962368083
+   },
+   "success": {
+    "spatial-C64": 4,
+    "hybrid-SDS-SH80": 4,
+    "spatial-SDS-SH80": 4
+   },
+   "wall_s": {
+    "spatial-C64": 143.16135159299984,
+    "hybrid-SDS-SH80": 44.807360419999895,
+    "spatial-SDS-SH80": 122.08896161199982
+   }
+  },
+  {
+   "id": "femur_subject01_04-19",
+   "timing_eligible": true,
+   "speedup": {
+    "hybrid_vs_spatial": 3.1121747764016523,
+    "control_vs_spatial": 0.988715120039852,
+    "renderer": 3.147696149600919,
+    "hybrid_vs_spatial_in_process": 3.161498384979101,
+    "control_vs_spatial_in_process": 0.9888422257973369,
+    "renderer_in_process": 3.1971717049500774,
+    "renderer_registration": 4.469737279341725,
+    "renderer_search_warm": 8.972826273317489
+   },
+   "success": {
+    "spatial-C64": 3,
+    "hybrid-SDS-SH80": 4,
+    "spatial-SDS-SH80": 4
+   },
+   "wall_s": {
+    "spatial-C64": 184.70629535699982,
+    "hybrid-SDS-SH80": 59.34958947599989,
+    "spatial-SDS-SH80": 186.81447427400008
+   }
+  },
+  {
+   "id": "femur_subject02_06-17",
+   "timing_eligible": true,
+   "speedup": {
+    "hybrid_vs_spatial": 3.7424736181622618,
+    "control_vs_spatial": 0.9342651259120077,
+    "renderer": 4.00579398113458,
+    "hybrid_vs_spatial_in_process": 3.8095031985067713,
+    "control_vs_spatial_in_process": 0.9338457348932011,
+    "renderer_in_process": 4.079370988338287,
+    "renderer_registration": 5.3265347239859775,
+    "renderer_search_warm": 11.606834138597243
+   },
+   "success": {
+    "spatial-C64": 3,
+    "hybrid-SDS-SH80": 4,
+    "spatial-SDS-SH80": 2
+   },
+   "wall_s": {
+    "spatial-C64": 199.325167901,
+    "hybrid-SDS-SH80": 53.26027334799983,
+    "spatial-SDS-SH80": 213.34968241100023
+   }
+  },
+  {
+   "id": "femur_subject03_09-20",
+   "timing_eligible": true,
+   "speedup": {
+    "hybrid_vs_spatial": 4.009365393227981,
+    "control_vs_spatial": 0.958688731212137,
+    "renderer": 4.182134683234109,
+    "hybrid_vs_spatial_in_process": 4.074856829315385,
+    "control_vs_spatial_in_process": 0.9584649364108208,
+    "renderer_in_process": 4.251440688664697,
+    "renderer_registration": 5.469823013877902,
+    "renderer_search_warm": 13.67320874559591
+   },
+   "success": {
+    "spatial-C64": 3,
+    "hybrid-SDS-SH80": 4,
+    "spatial-SDS-SH80": 4
+   },
+   "wall_s": {
+    "spatial-C64": 243.95122485599995,
+    "hybrid-SDS-SH80": 60.84534606599982,
+    "spatial-SDS-SH80": 254.4634320959999
+   }
+  },
+  {
+   "id": "femur_subject04_08-21",
+   "timing_eligible": true,
+   "speedup": {
+    "hybrid_vs_spatial": 3.7328816947068515,
+    "control_vs_spatial": 0.9707139216503168,
+    "renderer": 3.845501348492619,
+    "hybrid_vs_spatial_in_process": 3.798969268451934,
+    "control_vs_spatial_in_process": 0.9705383510958786,
+    "renderer_in_process": 3.914290727576449,
+    "renderer_registration": 5.02411094594763,
+    "renderer_search_warm": 11.168652428036648
+   },
+   "success": {
+    "spatial-C64": 3,
+    "hybrid-SDS-SH80": 4,
+    "spatial-SDS-SH80": 4
+   },
+   "wall_s": {
+    "spatial-C64": 200.58210774999952,
+    "hybrid-SDS-SH80": 53.733850723000614,
+    "spatial-SDS-SH80": 206.63359541499995
+   }
+  },
+  {
+   "id": "femur_subject05_09-24",
+   "timing_eligible": true,
+   "speedup": {
+    "hybrid_vs_spatial": 3.9847876139466725,
+    "control_vs_spatial": 0.9632383130785994,
+    "renderer": 4.1368657785329574,
+    "hybrid_vs_spatial_in_process": 4.043352506063773,
+    "control_vs_spatial_in_process": 0.9632295367378336,
+    "renderer_in_process": 4.197704027803572,
+    "renderer_registration": 5.386875258068703,
+    "renderer_search_warm": 13.948425573804286
+   },
+   "success": {
+    "spatial-C64": 3,
+    "hybrid-SDS-SH80": 4,
+    "spatial-SDS-SH80": 4
+   },
+   "wall_s": {
+    "spatial-C64": 257.2874191990004,
+    "hybrid-SDS-SH80": 64.56741089499974,
+    "spatial-SDS-SH80": 267.10671254000044
+   }
+  }
+ ]
+}
