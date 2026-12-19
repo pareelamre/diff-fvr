@@ -47,6 +47,10 @@ TRIALS = {('bounded', 1), ('bounded', 2), ('wide', 1), ('wide', 2)}
 FEMUR_SUBJECTS = [f'subject{i:02d}' for i in range(1, 6)]
 VESSEL_SUBJECTS = [f'subject{i:02d}' for i in range(2, 11)]
 SUCCESS_MM = 2.0
+DRAWN = BASE, CONTROL, HYBRID  # arm order in every figure
+NAMES = {BASE: 'Spatial search', CONTROL: 'Spatial-renderer control', HYBRID: 'Fourier-first hybrid'}
+COLORS = {BASE: '#257de0', CONTROL: '#00b894', HYBRID: '#f47230'}
+INK, MUTED, RULE = '#191919', '#666666', '#d4d4d4'
 
 
 def sha256(path):
@@ -425,44 +429,60 @@ def macros(bone, vessels, xvr, xvr_long, agree):
     return m
 
 
-def make_figure(bone, vessels, path):
+def style():
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    blue, orange, ink = '#2a78d6', '#eb6834', '#52514e'
-    plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 7, 'pdf.fonttype': 42,
-                         'axes.spines.top': False, 'axes.spines.right': False, 'axes.linewidth': 0.6})
-    fig, ax = plt.subplots(figsize=(3.45, 1.9))
-    cohorts = (('Pelvis', bone['deepfluoro'], bone['deepfluoro']['speed'], 'o'),
-               ('Femur', bone['femur'], bone['femur']['speed'], 's'),
-               ('Vessels', vessels, vessels['pipeline_ratio'], '^'))
-    # all three hybrids end at 100%: pelvis labelled above, femur below and to the left, vessels below
-    place = {'Pelvis': (3, 'bottom', 'center'), 'Femur': (-4, 'top', 'right'), 'Vessels': (-4, 'top', 'center')}
-    dodge = {'Pelvis': 1.2, 'Femur': -1.2, 'Vessels': 0.0}  # whiskers that share a success level are drawn apart
-    for label, c, ratio, marker in cohorts:
-        y0, y1 = (100 * c['success'][arm] / c['n'] for arm in (BASE, HYBRID))
-        x1 = ratio['median']
-        ax.annotate('', xy=(x1, y1), xytext=(1, y0), arrowprops=dict(arrowstyle='-|>', color=ink, lw=0.5, alpha=0.6))
-        ax.plot([ratio['min'], ratio['max']], [y1 + dodge[label]] * 2, color=orange, lw=0.9, marker='|', ms=3)
-        ax.scatter([1], [y0], marker=marker, s=22, color=blue, zorder=3)
-        ax.scatter([x1], [y1], marker=marker, s=22, color=orange, zorder=3)
-        dy, va, ha = place[label]
-        ax.text(x1, y1 + dy, f'{label}: {c["success"][BASE]}/{c["n"]} → {c["success"][HYBRID]}/{c["n"]}',
-                ha=ha, va=va, fontsize=6, color=ink)
-    ax.set_xscale('log')
-    ax.set_xlim(0.8, 10)
-    ax.set_xticks([1, 2, 5, 10], ['1', '2', '5', '10'])
-    ax.minorticks_off()
-    ax.set_ylim(55, 110)
-    ax.set_yticks([60, 70, 80, 90, 100])
-    ax.set_xlabel('Spatial / hybrid time per case (×)')
-    ax.set_ylabel('Starts below 2 mm (%)')
-    ax.scatter([], [], color=blue, s=14, label='Spatial search (64)')
-    ax.scatter([], [], color=orange, s=14, label='Fourier search + spatial')
-    ax.legend(loc='lower right', frameon=False, fontsize=6)
-    fig.tight_layout(pad=0.3)
+    plt.rcParams.update({'font.family': ['Arial', 'Liberation Sans', 'DejaVu Sans'], 'font.size': 7.5, 'pdf.fonttype': 42,
+                         'mathtext.fontset': 'stixsans', 'axes.spines.top': False, 'axes.spines.right': False,
+                         'axes.linewidth': 0.6, 'xtick.major.width': 0.6, 'ytick.major.width': 0.6,
+                         'xtick.major.size': 2.5, 'ytick.major.size': 2.5, 'axes.edgecolor': MUTED,
+                         'xtick.color': INK, 'ytick.color': INK, 'text.color': INK, 'axes.labelcolor': INK})
+    return plt
+
+
+def save(fig, path):
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path)
+    fig.savefig(path, metadata={'CreationDate': None, 'ModDate': None})
+
+
+def make_figure(bone, vessels, path):
+    """Fig. 2: successes and speedup over spatial search for every arm that a cohort has."""
+    plt = style()
+    fig, (left, right) = plt.subplots(1, 2, figsize=(3.45, 2.0), sharey=True, layout='constrained', width_ratios=(1, 1.25))
+    one = dict(median=1, min=1, max=1)
+    cohorts = (('Pelvis', bone['deepfluoro'], {BASE: one, CONTROL: bone['deepfluoro']['design'], HYBRID: bone['deepfluoro']['speed']}),
+               ('Femur', bone['femur'], {BASE: one, CONTROL: bone['femur']['design'], HYBRID: bone['femur']['speed']}),
+               ('Vessels', vessels, {BASE: one, HYBRID: vessels['pipeline_ratio']}))
+    y, centres = 0.0, []
+    for _, c, speed in cohorts:
+        rows = [a for a in DRAWN if a in speed]
+        centres.append(y + (len(rows) - 1) / 2)
+        for arm in rows:
+            share, ratio = 100 * c['success'][arm] / c['n'], speed[arm]
+            left.barh(y, share, height=0.72, color=COLORS[arm], label=NAMES[arm])
+            left.text(104, y, f'{c["success"][arm]}/{c["n"]}', va='center', fontsize=6.5)
+            right.plot([ratio['min'], ratio['max']], [y, y], color=COLORS[arm], lw=1.6, solid_capstyle='round')
+            right.plot(ratio['median'], y, 'o', ms=5, color=COLORS[arm], mec='white', mew=0.6)
+            right.text(ratio['max'] * 1.1, y, f'{ratio["median"]:.1f}×' if arm != BASE else '1×', va='center', fontsize=6.5)
+            y += 1
+        y += 0.7
+    left.set(xlim=(0, 100), xlabel='Starts below 2 mm (%)')
+    left.set_xticks([0, 50, 100])
+    left.set_yticks(centres, [label for label, _, _ in cohorts])
+    left.tick_params(axis='y', length=0)
+    left.invert_yaxis()
+    right.axvline(1, color=RULE, lw=0.8, zorder=0)
+    right.set_xscale('log')
+    right.set(xlim=(0.8, 13), xlabel='Speedup over spatial search')
+    right.set_xticks([1, 2, 5, 10], ['1×', '2×', '5×', '10×'])
+    right.minorticks_off()
+    right.tick_params(axis='y', length=0)
+    right.spines['left'].set_visible(False)
+    handles = dict(zip(*left.get_legend_handles_labels()[::-1]))
+    fig.legend(handles.values(), handles, loc='outside upper center', ncols=3, frameon=False, fontsize=7, handlelength=1,
+               handletextpad=0.4, columnspacing=1)
+    save(fig, path)
     plt.close(fig)
 
 
