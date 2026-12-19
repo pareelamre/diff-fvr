@@ -1,0 +1,634 @@
+{
+ "schema": "DFVR-EMBC-CAPTURE-FIGURES-1",
+ "inputs": {
+  "numbers": "fd9f5c8c3d787e13f7c59873576b0815659a0ff4fcebf7a24ff2d98f143b6889",
+  "exp67_summary": "3dc16b90159f12532b3e005726a8d59b663b93526e7d6d738286f790614611aa",
+  "bone-capture": "ed0326b5f7935a7d365d2f6957f86e6f888f814cc995697d8bd41cf4e6ec72cc",
+  "vessel-capture-a": "a14d39a252931b1fb9bc652b86e8d5de9ebcf01e9bbc8adc3b655320a7d9b10c",
+  "vessel-capture-b": "cc22113c8334bf616a90cfd79471c3d2782d5c9442078f11f040e71de567dfd3",
+  "vessel-capture-c": "4c7181ac04e58cf94687f710edf9bb7a9e63e3fc3f63d638c3239a345d1b9fa2",
+  "vessel-control-a": "06bbc76c74bcb9af89f8d2a4f08ec9dc88198b3290f69124e148aacfeb389655",
+  "vessel-control-b": "7df04ddcf4ea578e58c76962ce645def5645022e088cb228e152b537df2a9823",
+  "vessel-control-c": "3435a1feb234754db49377af408a1d5be0ecddc3f0512556d91db40e6b5a4701"
+ },
+ "tiers": {
+  "near": [
+   0.02,
+   3
+  ],
+  "bounded": [
+   0.1,
+   8
+  ],
+  "wide": [
+   0.2,
+   18
+  ],
+  "far": [
+   0.3,
+   30
+  ],
+  "far-45": [
+   0.45,
+   45
+  ],
+  "far-60": [
+   0.6,
+   60
+  ]
+ },
+ "capture": {
+  "deepfluoro": {
+   "near": {
+    "hybrid-SDS-SH80": [
+     12,
+     12
+    ],
+    "spatial-C64": [
+     12,
+     12
+    ],
+    "spatial-SDS-SH80": [
+     12,
+     12
+    ]
+   },
+   "bounded": {
+    "hybrid-SDS-SH80": [
+     12,
+     12
+    ],
+    "spatial-C64": [
+     12,
+     12
+    ],
+    "spatial-SDS-SH80": [
+     12,
+     12
+    ]
+   },
+   "wide": {
+    "hybrid-SDS-SH80": [
+     12,
+     12
+    ],
+    "spatial-C64": [
+     12,
+     12
+    ],
+    "spatial-SDS-SH80": [
+     12,
+     12
+    ]
+   },
+   "far": {
+    "hybrid-SDS-SH80": [
+     24,
+     24
+    ],
+    "spatial-C64": [
+     9,
+     12
+    ],
+    "spatial-SDS-SH80": [
+     12,
+     12
+    ],
+    "spatial-C64-matched": [
+     11,
+     24
+    ]
+   },
+   "far-45": {
+    "hybrid-SDS-SH80": [
+     24,
+     24
+    ],
+    "spatial-C64-matched": [
+     7,
+     24
+    ]
+   },
+   "far-60": {
+    "hybrid-SDS-SH80": [
+     18,
+     24
+    ],
+    "spatial-C64-matched": [
+     1,
+     24
+    ]
+   }
+  },
+  "femur": {
+   "near": {
+    "hybrid-SDS-SH80": [
+     10,
+     10
+    ],
+    "spatial-C64": [
+     10,
+     10
+    ],
+    "spatial-SDS-SH80": [
+     9,
+     10
+    ]
+   },
+   "bounded": {
+    "hybrid-SDS-SH80": [
+     10,
+     10
+    ],
+    "spatial-C64": [
+     10,
+     10
+    ],
+    "spatial-SDS-SH80": [
+     9,
+     10
+    ]
+   },
+   "wide": {
+    "hybrid-SDS-SH80": [
+     10,
+     10
+    ],
+    "spatial-C64": [
+     3,
+     10
+    ],
+    "spatial-SDS-SH80": [
+     10,
+     10
+    ]
+   },
+   "far": {
+    "hybrid-SDS-SH80": [
+     20,
+     20
+    ],
+    "spatial-C64": [
+     0,
+     10
+    ],
+    "spatial-SDS-SH80": [
+     10,
+     10
+    ],
+    "spatial-C64-matched": [
+     1,
+     20
+    ]
+   },
+   "far-45": {
+    "hybrid-SDS-SH80": [
+     13,
+     20
+    ],
+    "spatial-C64-matched": [
+     0,
+     20
+    ]
+   },
+   "far-60": {
+    "hybrid-SDS-SH80": [
+     6,
+     20
+    ],
+    "spatial-C64-matched": [
+     0,
+     20
+    ]
+   }
+  },
+  "ljubljana": {
+   "near": {
+    "hybrid-SDS-SH80": [
+     18,
+     18
+    ],
+    "spatial-C64": [
+     18,
+     18
+    ]
+   },
+   "bounded": {
+    "hybrid-SDS-SH80": [
+     18,
+     18
+    ],
+    "spatial-C64": [
+     18,
+     18
+    ]
+   },
+   "wide": {
+    "hybrid-SDS-SH80": [
+     18,
+     18
+    ],
+    "spatial-C64": [
+     8,
+     18
+    ]
+   },
+   "far": {
+    "hybrid-SDS-SH80": [
+     18,
+     18
+    ],
+    "spatial-C64": [
+     3,
+     18
+    ],
+    "spatial-C64-matched": [
+     0,
+     18
+    ]
+   },
+   "far-45": {
+    "hybrid-SDS-SH80": [
+     17,
+     18
+    ]
+   },
+   "far-60": {
+    "hybrid-SDS-SH80": [
+     6,
+     18
+    ]
+   }
+  }
+ },
+ "learned": {
+  "deepfluoro": {
+   "all": {
+    "hybrid-SDS-SH80": [
+     104,
+     104
+    ],
+    "spatial-C64": [
+     81,
+     104
+    ],
+    "spatial-C64-matched": [
+     65,
+     104
+    ],
+    "xvr-single-view": [
+     94,
+     104
+    ]
+   },
+   "native": {
+    "hybrid-SDS-SH80": [
+     52,
+     52
+    ],
+    "spatial-C64": [
+     41,
+     52
+    ],
+    "spatial-C64-matched": [
+     30,
+     52
+    ],
+    "xvr-single-view": [
+     47,
+     52
+    ]
+   },
+   "fourier": {
+    "hybrid-SDS-SH80": [
+     52,
+     52
+    ],
+    "spatial-C64": [
+     40,
+     52
+    ],
+    "spatial-C64-matched": [
+     35,
+     52
+    ],
+    "xvr-single-view": [
+     47,
+     52
+    ]
+   }
+  },
+  "femur": {
+   "all": {
+    "hybrid-SDS-SH80": [
+     60,
+     78
+    ],
+    "spatial-C64": [
+     16,
+     78
+    ],
+    "spatial-C64-matched": [
+     5,
+     78
+    ],
+    "xvr-single-view": [
+     13,
+     78
+    ]
+   },
+   "native": {
+    "hybrid-SDS-SH80": [
+     30,
+     39
+    ],
+    "spatial-C64": [
+     4,
+     39
+    ],
+    "spatial-C64-matched": [
+     0,
+     39
+    ],
+    "xvr-single-view": [
+     7,
+     39
+    ]
+   },
+   "fourier": {
+    "hybrid-SDS-SH80": [
+     30,
+     39
+    ],
+    "spatial-C64": [
+     12,
+     39
+    ],
+    "spatial-C64-matched": [
+     5,
+     39
+    ],
+    "xvr-single-view": [
+     6,
+     39
+    ]
+   }
+  }
+ },
+ "vessel_control": {
+  "subjects": [
+   "subject02",
+   "subject03",
+   "subject04",
+   "subject05",
+   "subject06",
+   "subject07",
+   "subject08",
+   "subject09",
+   "subject10"
+  ],
+  "device": "Tesla T4",
+  "n": 36,
+  "success": {
+   "spatial-C64": 29,
+   "spatial-SDS-SH80": 36,
+   "hybrid-SDS-SH80": 36
+  },
+  "pipeline_ratio": {
+   "median": 7.045785934539985,
+   "min": 6.7081072420310095,
+   "max": 7.254490891016828,
+   "values": [
+    7.083861481610355,
+    6.930834288957392,
+    7.180288633090586,
+    6.917206195578246,
+    6.7081072420310095,
+    7.249884371869399,
+    7.008718822703855,
+    7.254490891016828,
+    7.045785934539985
+   ]
+  },
+  "design": {
+   "median": 1.073475757286355,
+   "min": 1.0655263926150773,
+   "max": 1.084882460153277,
+   "values": [
+    1.0709194005268916,
+    1.0808230132126004,
+    1.0809222975454047,
+    1.0655263926150773,
+    1.0715116940620877,
+    1.0804981742856155,
+    1.084882460153277,
+    1.073475757286355,
+    1.0665230603167335
+   ]
+  },
+  "renderer": {
+   "median": 6.606313727944658,
+   "min": 6.2604144025723665,
+   "max": 6.757945712118823,
+   "values": [
+    6.614747550679444,
+    6.412552475503296,
+    6.642742636909082,
+    6.491820609531438,
+    6.2604144025723665,
+    6.709760871796705,
+    6.460348544775655,
+    6.757945712118823,
+    6.606313727944658
+   ]
+  }
+ },
+ "other_only_successes": 0,
+ "rotation": {
+  "limit_deg": 15.0,
+  "note": "split made after the outcomes were known; exp67 starts only",
+  "below": [
+   188,
+   188
+  ],
+  "above": [
+   122,
+   180
+  ],
+  "median_start_mtre_mm": {
+   "below": 29.158785820007324,
+   "above": 53.35187911987305
+  },
+  "cohorts": {
+   "range/deepfluoro": {
+    "below": [
+     14,
+     14
+    ],
+    "above": [
+     52,
+     58
+    ]
+   },
+   "range/femur": {
+    "below": [
+     11,
+     11
+    ],
+    "above": [
+     28,
+     49
+    ]
+   },
+   "vessel-range/ljubljana": {
+    "below": [
+     10,
+     10
+    ],
+    "above": [
+     31,
+     44
+    ]
+   },
+   "views/deepfluoro": {
+    "below": [
+     104,
+     104
+    ],
+    "above": [
+     0,
+     0
+    ]
+   },
+   "views/femur": {
+    "below": [
+     49,
+     49
+    ],
+    "above": [
+     11,
+     29
+    ]
+   }
+  }
+ },
+ "femur_final_median_mm": 0.7767388820648193,
+ "fig3": {
+  "examples": {
+   "Femur": {
+    "Start": {
+     "mtre_mm": 23.16720144866232,
+     "detector_offset_mm": [
+      34.832683596845534,
+      23.43797222590837
+     ]
+    },
+    "Spatial search": {
+     "mtre_mm": 9.138802207820246,
+     "detector_offset_mm": [
+      7.8942393369362005,
+      10.739601733645454
+     ]
+    },
+    "Fourier-first hybrid": {
+     "mtre_mm": 0.37791289587728927,
+     "detector_offset_mm": [
+      0.4409807758985973,
+      0.45518633580354395
+     ]
+    }
+   },
+   "Vessels": {
+    "Start": {
+     "mtre_mm": 19.84123147928551,
+     "detector_offset_mm": [
+      16.14343011882397,
+      27.261383641343855
+     ]
+    },
+    "Spatial search": {
+     "mtre_mm": 19.923119925919142,
+     "detector_offset_mm": [
+      1.330311989251527,
+      32.156631356517664
+     ]
+    },
+    "Fourier-first hybrid": {
+     "mtre_mm": 0.5273465237172771,
+     "detector_offset_mm": [
+      0.8151688064273444,
+      0.740690419951946
+     ]
+    }
+   }
+  },
+  "best_sample": {
+   "Pelvis": {
+    "depth_mm": 0,
+    "tilt_deg": 0,
+    "score_minus_manual": 0.0
+   },
+   "Femur": {
+    "depth_mm": 8,
+    "tilt_deg": -4,
+    "score_minus_manual": 0.011384129524230957
+   }
+  }
+ },
+ "macros": {
+  "CapAllLowH": "182/182",
+  "CapAllMidH": "54/62",
+  "CapAllTopH": "30/62",
+  "CapPelvisLowH": "60/60",
+  "CapPelvisLowC": "45/48",
+  "CapPelvisLowCtl": "48/48",
+  "CapPelvisMidH": "24/24",
+  "CapPelvisTopH": "18/24",
+  "CapPelvisBoxH": "66/72",
+  "CapPelvisBoxM": "19/72",
+  "LearnPelvisH": "104/104",
+  "LearnPelvisC": "81/104",
+  "LearnPelvisM": "65/104",
+  "LearnPelvisX": "94/104",
+  "LearnPelvisEach": "52/52",
+  "CapFemurLowH": "50/50",
+  "CapFemurLowC": "23/40",
+  "CapFemurLowCtl": "38/40",
+  "CapFemurMidH": "13/20",
+  "CapFemurTopH": "6/20",
+  "CapFemurBoxH": "39/60",
+  "CapFemurBoxM": "1/60",
+  "LearnFemurH": "60/78",
+  "LearnFemurC": "16/78",
+  "LearnFemurM": "5/78",
+  "LearnFemurX": "13/78",
+  "LearnFemurEach": "30/39",
+  "CapVesselLowH": "72/72",
+  "CapVesselLowC": "47/72",
+  "CapVesselMidH": "17/18",
+  "CapVesselTopH": "6/18",
+  "CapVesselBoxH": "18/18",
+  "CapVesselBoxM": "0/18",
+  "LearnAllH": "164/182",
+  "LearnAllC": "97/182",
+  "LearnAllM": "70/182",
+  "LearnAllX": "107/182",
+  "RotBelow": "188/188",
+  "RotAbove": "122/180",
+  "LearnLost": "18",
+  "LearnLostRot": "15--85",
+  "LearnLostInit": "63--224",
+  "LearnLostFar": "14",
+  "LearnLostNear": "2.5--5.8",
+  "LearnOthers": "60/60",
+  "VCtlC": "29/36",
+  "VCtlH": "36/36",
+  "VCtlR": "36/36",
+  "VCtlSpeed": "7.0",
+  "VCtlSpeedRange": "6.7--7.3",
+  "VCtlDesign": "1.1",
+  "VCtlDesignRange": "1.1--1.1",
+  "VCtlRenderer": "6.6",
+  "VCtlRendererRange": "6.3--6.8"
+ }
+}

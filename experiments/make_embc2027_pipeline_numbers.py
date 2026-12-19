@@ -451,9 +451,10 @@ def make_figure(bone, vessels, path):
     plt = style()
     fig, (left, right) = plt.subplots(1, 2, figsize=(3.45, 2.0), sharey=True, layout='constrained', width_ratios=(1, 1.25))
     one = dict(median=1, min=1, max=1)
+    control = {CONTROL: vessels['design']} if 'design' in vessels else {}  # only the rerun has it
     cohorts = (('Pelvis', bone['deepfluoro'], {BASE: one, CONTROL: bone['deepfluoro']['design'], HYBRID: bone['deepfluoro']['speed']}),
                ('Femur', bone['femur'], {BASE: one, CONTROL: bone['femur']['design'], HYBRID: bone['femur']['speed']}),
-               ('Vessels', vessels, {BASE: one, HYBRID: vessels['pipeline_ratio']}))
+               ('Vessels', vessels, {BASE: one, **control, HYBRID: vessels['pipeline_ratio']}))
     y, centres = 0.0, []
     for _, c, speed in cohorts:
         rows = [a for a in DRAWN if a in speed]

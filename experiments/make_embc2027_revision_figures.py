@@ -416,11 +416,39 @@ def landmarks(path, cache):
     return read_tensor(path, cache).double().reshape(-1, 3).numpy()
 
 
-def run(args):
-    numbers = json.loads(NUMBERS.read_text(encoding='utf-8'))
+def example_archives(args, numbers):
+    """The exp66 zip and the vessel evaluation zips behind the reported numbers."""
     exp66 = pinned(args.exp66, numbers['inputs']['exp66']['sha256'])
     vessel_zips = {name: pinned(args.vessel_root / name, digest) for name, digest in numbers['vessels']['archives'].items()
                    if 'pilot' not in name}  # the pilot is development subject01
+    return exp66, vessel_zips
+
+
+def companion_content(args, exp66, vessel_zips):
+    """Fig. 4: the femur and vessel examples with their offsets, and the score slices."""
+    # Fig. 4(a)
+    arms = {a: read_member(exp66, f'full/{FEMUR}/{a}/result.json') for a in (BASE, HYBRID)}
+    cameras = [arms[BASE]['case']['cameras'][v] for v in arms[BASE]['case']['views']]
+    femur = example('Femur', False, {a: r['rows'] for a, r in arms.items()}, landmarks('femur/subject02/fiducials.pt', args.cache),
+                    *[np.reshape(c['pose'], (4, 4)) for c in cameras],
+                    [c['intrinsics'] for c in cameras], True)
+    archive = vessel_zips[f'final/colab/{VESSEL}/evidence.zip']
+    views = [read_tensor(f'ljubljana/{VESSEL}/xrays/{v}.pt', args.cache) for v in ('frontal', 'lateral')]
+    vessel = example('Vessels', True, {a: read_member(archive, f'{VESSEL}/{a}/result.json')['rows'] for a in (BASE, HYBRID)},
+                     landmarks(f'ljubljana/{VESSEL}/fiducials.pt', args.cache),
+                     *[v['pose'][0].double().numpy() for v in views], [v['intrinsics'] for v in views], False)
+    # Fig. 4(b)
+    slices = []
+    for label, dataset, view, digest in LOSS:
+        archive = pinned(args.loss_root / f'kaggle-development-{dataset}/retrieved-v1/evidence.zip', digest)
+        finest = read_member(archive, f'{dataset}/{view}.json')['stages'][-1]
+        slices.append((label, loss_slice(finest['samples'], finest['summary']['reference_score'])))
+    return (femur, vessel), slices
+
+
+def run(args):
+    numbers = json.loads(NUMBERS.read_text(encoding='utf-8'))
+    exp66, vessel_zips = example_archives(args, numbers)
     plt, figures = style(), args.out_dir / 'figures'
     make_figure(numbers['bone'], numbers['vessels'], figures / 'fig2_pipeline.pdf')
 
@@ -450,25 +478,9 @@ def run(args):
     check_totals('Vessels', cohorts['Vessels'][1], numbers['vessels']['success'], numbers['vessels']['n'])
     draw_capture(plt, cohorts, figures / 'fig3_capture.pdf')
 
-    # Fig. 4(a)
-    arms = {a: read_member(exp66, f'full/{FEMUR}/{a}/result.json') for a in (BASE, HYBRID)}
-    cameras = [arms[BASE]['case']['cameras'][v] for v in arms[BASE]['case']['views']]
-    femur = example('Femur', False, {a: r['rows'] for a, r in arms.items()}, landmarks('femur/subject02/fiducials.pt', args.cache),
-                    *[np.reshape(c['pose'], (4, 4)) for c in cameras],
-                    [c['intrinsics'] for c in cameras], True)
-    archive = vessel_zips[f'final/colab/{VESSEL}/evidence.zip']
-    views = [read_tensor(f'ljubljana/{VESSEL}/xrays/{v}.pt', args.cache) for v in ('frontal', 'lateral')]
-    vessel = example('Vessels', True, {a: read_member(archive, f'{VESSEL}/{a}/result.json')['rows'] for a in (BASE, HYBRID)},
-                     landmarks(f'ljubljana/{VESSEL}/fiducials.pt', args.cache),
-                     *[v['pose'][0].double().numpy() for v in views], [v['intrinsics'] for v in views], False)
+    (femur, vessel), slices = companion_content(args, exp66, vessel_zips)
     draw_examples(plt, (femur[0], vessel[0]), figures / 'fig4a_examples.pdf')
 
-    # Fig. 4(b)
-    slices = []
-    for label, dataset, view, digest in LOSS:
-        archive = pinned(args.loss_root / f'kaggle-development-{dataset}/retrieved-v1/evidence.zip', digest)
-        finest = read_member(archive, f'{dataset}/{view}.json')['stages'][-1]
-        slices.append((label, loss_slice(finest['samples'], finest['summary']['reference_score'])))
     draw_loss(plt, slices, figures / 'fig4b_loss.pdf')
 
     evidence = dict(
