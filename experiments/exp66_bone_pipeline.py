@@ -25,6 +25,8 @@ from pathlib import Path  # noqa: E402
 import statistics  # noqa: E402
 import sys  # noqa: E402
 
+from experiments import exp67_capture_studies as exp67  # noqa: E402 - standard library only at import
+
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = 'DFVR-EXP66-BONE-PIPELINE-1'
 PLAN = 'docs/plans/2026-12-15-exp66-bone-pipeline.md'
@@ -103,6 +105,8 @@ def exp54_protocol():
     P = protocol(False)
     if P['sha256'] != EXP54_PROTOCOL_SHA256:
         raise ValueError('exp54 protocol differs from the one exp54 recorded')
+    if exp67.active_study():
+        return exp67.configure(P, exp67.active_study())
     if os.environ.get('DFVR_EXP66_CAPTURE') == '1':
         bounded, wide = P['tiers']
         P['tiers'] = [('near', 0.02, 3.0, *bounded[3:]), bounded, wide, ('far', 0.30, 30.0, *wide[3:])]
@@ -116,10 +120,13 @@ def exp54_protocol():
     return P
 
 
-def start_seeds(case, tier_index, init_index):
-    """exp54's seeds for one start of a bone case (exp54 worker: seed_base = case['seed'], index from the subject)."""
+def start_seeds(case, tier_index, init_index, study=None):
+    """exp54's seeds for one start of a bone case (exp54 worker: seed_base = case['seed'], index from the subject).
+    `study`: the exp67 settings of the running protocol, which continue the sweep's tiers."""
     offset = int(case['subject'].removeprefix('subject')) * 100 + tier_index * 20 + init_index
-    if os.environ.get('DFVR_EXP66_CAPTURE') == '1':
+    if study:
+        offset = exp67.seed_offset(case['subject'], tier_index, init_index, study)
+    elif os.environ.get('DFVR_EXP66_CAPTURE') == '1':
         offset += 10000
     return dict(start=case['seed'] + offset, candidates=case['seed'] + 3000 + offset)
 
@@ -185,7 +192,7 @@ def worker(a):
     if dataset not in ('deepfluoro', 'femur'):  # exp54's bone path: no micro-batching, seed_base = case['seed']
         raise ValueError('exp66 runs bone cases only')
     with stage('input_validation'):
-        case = load_case(dataset, a.case_id)
+        case, learned = exp67.view_case(a.case_id) if exp67.active_study() == 'views' else (load_case(dataset, a.case_id), {})
         folder = a.data_root / dataset / case['subject']
         verify_development_inputs(a.data_root, dataset, case['subject'], case['views'])
         inputs = {n: sha(folder / n) for n in input_names(case)}
@@ -212,7 +219,7 @@ def worker(a):
             pou.to_precision(torch.bfloat16)
             latA, latB = pou.cache_diffdrr_geometry(dA, P['height']), pou.cache_diffdrr_geometry(dB, P['height'])
     with stage('spectral_setup'):
-        if a.arm != 'spatial-C64':  # exp54's search resolution: the same loader and preprocessing at H/2
+        if a.arm not in exp67.SPATIAL_ARMS:  # exp54's search resolution: the same loader and preprocessing at H/2
             H_s = P['height'] // S['height_div']
             unused_pa, xA_s, dA_s, intrA_s = _load_deepfluoro_view(subject, str(folder), vA, H=H_s, device=device, already_linearized=linear)
             unused_pb, xB_s, dB_s, intrB_s = _load_deepfluoro_view(subject, str(folder), vB, H=H_s, device=device, already_linearized=linear)
@@ -249,7 +256,7 @@ def worker(a):
 
         def spatial(dT):
             return nano(nanoA, nanoB, iso, dT, centre, centreB)
-        if a.arm == 'spatial-C64':
+        if a.arm in exp67.SPATIAL_ARMS:
             theta, loss = timed('spatial_search_s', lambda: _optimize_multistart_topk(spatial, seeds, xA, xB, P['steps']['spatial'], **lr))
             return _se3_exp(theta[:1]) @ centre, float(loss[0]), details, dict(spatial=len(seeds))
         if a.arm == 'hybrid-SDS-SH80':
@@ -276,18 +283,18 @@ def worker(a):
                       refined=min(len(screened), P['polish']['survivors']), spectral_renders=pool.renders)
         return _se3_exp(polished.theta[:1]) @ centre, float(polished.losses[0]), details, counts
 
-    starts = planned_starts(P, a.smoke)
-    learned = {}
+    starts = exp67.arm_starts(P, a.arm, a.smoke)
     if 'learned_roster_sha256' in P:
         learned = json.loads((ROOT / 'docs/plans/2026-12-19-xvr-biplanar-starts.json').read_bytes())['starts'][case['id']]
     rows = []
     with (a.output / 'trials.jsonl').open('x', encoding='utf-8') as journal:
-        for tier_index, (tier, rlim, tlim, sr, st) in enumerate(P['tiers']):
+        for tier_index, (tier, rlim, tlim, _, _) in enumerate(P['tiers']):
+            box_deg, box_mm, keep_start = exp67.candidate_box(P, a.arm, tier)
             for init_index in range(P['inits_per_tier']):
                 if (tier, init_index + 1) not in starts:
                     continue
                 with stage('start_generation'):  # exp54's starts and candidate seeds
-                    seed = start_seeds(case, tier_index, init_index)
+                    seed = start_seeds(case, tier_index, init_index, P.get('exp67'))
                     rng = np.random.default_rng(seed['start'])
                     delta = np.concatenate([rng.uniform(-rlim, rlim, (1, 3)), rng.uniform(-tlim, tlim, (1, 3))], axis=1)
                     perturb = torch.tensor(delta, device=device, dtype=torch.float32)
@@ -301,9 +308,10 @@ def worker(a):
                         if not math.isclose(measured, archived['init_mtre_mm'], rel_tol=0, abs_tol=.02):
                             raise ValueError('Archived XVR prediction differs in the biplanar frame')
                         delta = initial.detach().cpu().numpy()
-                    seeds = (_sample_multistart_theta(P['candidates'], device, seed['candidates'], sr, st, keep_zero=tier == 'bounded')
-                             if a.arm == 'spatial-C64' else None)
+                    seeds = (_sample_multistart_theta(P['candidates'], device, seed['candidates'], box_deg, box_mm, keep_zero=keep_start)
+                             if a.arm in exp67.SPATIAL_ARMS else None)
                     row = dict(case_id=case['id'], arm=a.arm, tier=tier, init_idx=init_index + 1, seeds=seed, initial_delta=delta.tolist(),
+                               candidate_box=[box_deg, box_mm, keep_start] if a.arm in exp67.SPATIAL_ARMS else None,
                                init_mtre_mm=float(_compute_mtre(RigidTransform(initial), poseA, fids)))
                 try:
                     with stage('registration'):
@@ -576,7 +584,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest='command', required=True)
     w = sub.add_parser('worker')
     w.add_argument('--case-id', required=True)
-    w.add_argument('--arm', choices=ARMS, required=True)
+    w.add_argument('--arm', choices=(*ARMS, exp67.MATCHED), required=True)
     w.add_argument('--data-root', type=Path, required=True)
     w.add_argument('--output', type=Path, required=True)
     w.add_argument('--smoke', action='store_true', help='the first start only, with the full protocol')
@@ -593,8 +601,8 @@ def main(argv=None):
     g.add_argument('--source-sha256', required=True, help="the launch's source archive digest (launch-status.json)")
     g.add_argument('--out', type=Path, required=True)
     a = p.parse_args(argv)
-    if a.command == 'worker' and a.case_id not in cases():
-        p.error('case outside the exp66 cohort')
+    if a.command == 'worker' and a.case_id not in (exp67.study_cases(exp67.active_study()) if exp67.active_study() else cases()):
+        p.error('case outside the cohort of this experiment')
     dict(worker=worker, run=run, aggregate=aggregate)[a.command](a)
 
 

@@ -12,6 +12,7 @@ import random
 import subprocess
 import sys
 
+from experiments import exp67_capture_studies as exp67
 from experiments.vessel_pipeline import ARMS, CONTROL
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -31,12 +32,14 @@ def write(path,value):
 
 
 def protocol_identity(parameters):
-    return hashlib.sha256((sha(ROOT/PLAN)+parameters['sha256']).encode()).hexdigest()
+    return hashlib.sha256((exp67.text_digest(PLAN)+parameters['sha256']).encode()).hexdigest()
 
 
 def registration_protocol():
     from experiments.exp54_success_levers import protocol
     P = protocol(False)
+    if exp67.active_study():
+        return exp67.configure(P, exp67.active_study())
     if os.environ.get('DFVR_VESSEL_CAPTURE') == '1':
         bounded, wide = P['tiers']
         P['tiers'] = [('near', 0.02, 3.0, *bounded[3:]), bounded, wide, ('far', 0.30, 30.0, *wide[3:])]
@@ -91,7 +94,7 @@ def worker(a):
             pou.to_precision(torch.bfloat16)
             latA=pou.cache_diffdrr_geometry(dA,(metaA['height'],metaA['width']))
             latB=pou.cache_diffdrr_geometry(dB,(metaB['height'],metaB['width']))
-        if a.arm != 'spatial-C64':
+        if a.arm not in exp67.SPATIAL_ARMS:
             grid=rotation_grid(S['rotation_deg'],S['step_deg'],device=device)
     def spatial(dT,centre,centreB):
         return dA(RigidTransform(dT@centre)),dB(RigidTransform(dT@centreB))
@@ -103,7 +106,7 @@ def worker(a):
         def timed(name,fn):
             sync();t=time.perf_counter();v=fn();sync();details[name]=time.perf_counter()-t;return v
         spat=lambda dT:spatial(dT,centre,centreB)
-        if a.arm=='spatial-C64':
+        if a.arm in exp67.SPATIAL_ARMS:
             theta,loss=timed('spatial_search_s',lambda:_optimize_multistart_microbatched(spat,seeds,xA,xB,
                 P['steps']['spatial'],micro_batch=L['micro_batch'],**lr))
             return _se3_exp(theta[:1])@centre,float(loss[0]),details
@@ -134,22 +137,26 @@ def worker(a):
             P['polish']['schedule'],micro_batch=L['micro_batch'],**pol_lr))
         details['candidate_counts']=dict(spectral=len(pool.theta),screened=min(len(pool.theta),P['candidates']),polish=min(len(screened),P['polish']['survivors']))
         return _se3_exp(polished.theta[:1])@centre,float(polished.losses[0]),details
-    rows=[];index=int(a.subject.removeprefix('subject'));base_seed=case_seed('ljubljana',a.subject,case['views'])
+    rows=[];starts=exp67.arm_starts(P,a.arm,a.smoke);index=int(a.subject.removeprefix('subject'));base_seed=case_seed('ljubljana',a.subject,case['views'])
     with (a.output/'trials.jsonl').open('x') as journal:
-        for tier_index,(tier,rlim,tlim,sr,st) in enumerate(P['tiers']):
+        for tier_index,(tier,rlim,tlim,_,_) in enumerate(P['tiers']):
+            sr,st,keep_start=exp67.candidate_box(P,a.arm,tier)
             for init_index in range(P['inits_per_tier']):
+                if (tier,init_index+1) not in starts:continue
                 with stage('start_generation'):
-                    offset=index*100+tier_index*20+init_index+P.get('capture_seed_offset',0)
+                    offset=(exp67.seed_offset(a.subject,tier_index,init_index,P['exp67']) if 'exp67' in P
+                            else index*100+tier_index*20+init_index+P.get('capture_seed_offset',0))
                     rng=np.random.default_rng(base_seed+offset)
                     delta=np.concatenate([rng.uniform(-rlim,rlim,(1,3)),rng.uniform(-tlim,tlim,(1,3))],axis=1)
                     perturb=torch.tensor(delta,device=device,dtype=torch.float32)
                     initial=convert(perturb[:,:3],perturb[:,3:],parameterization='euler_angles',convention='ZYX').matrix@poseA.matrix
-                    seed_recipe=dict(candidates=P['candidates'],seed=base_seed+3000+offset,rotation_deg=sr,translation_mm=st,keep_zero=tier=='bounded')
-                    seeds=(_sample_multistart_theta(P['candidates'],device,seed_recipe['seed'],sr,st,keep_zero=tier=='bounded')
-                           if a.arm=='spatial-C64' else None)
+                    seed_recipe=dict(candidates=P['candidates'],seed=base_seed+3000+offset,rotation_deg=sr,translation_mm=st,keep_zero=keep_start)
+                    seeds=(_sample_multistart_theta(P['candidates'],device,seed_recipe['seed'],sr,st,keep_zero=keep_start)
+                           if a.arm in exp67.SPATIAL_ARMS else None)
                     row=dict(subject=a.subject,tier=tier,init_idx=init_index+1,
                         initial_sha256=hashlib.sha256(initial.detach().cpu().numpy().tobytes()).hexdigest(),
                         candidate_recipe_sha256=hashlib.sha256(json.dumps(seed_recipe,sort_keys=True).encode()).hexdigest(),
+                        candidate_box=[sr,st,keep_start] if a.arm in exp67.SPATIAL_ARMS else None,
                         initial_delta=delta.tolist(),initial_mtre_mm=_compute_mtre(RigidTransform(initial),poseA,fids))
                 try:
                     with stage('registration_search_and_refinement'):
@@ -168,7 +175,7 @@ def worker(a):
     import importlib.metadata
     software={n:importlib.metadata.version(n) for n in ('torch','triton','diffdrr','nanodrr','numpy')}
     software.update(python=sys.version,cuda=torch.version.cuda)
-    write(a.output/'result.json',dict(schema=SCHEMA,subject=a.subject,arm=a.arm,rows=rows,stages=stages,pipeline_s=elapsed,
+    write(a.output/'result.json',dict(schema=SCHEMA,subject=a.subject,arm=a.arm,smoke=a.smoke,rows=rows,stages=stages,pipeline_s=elapsed,
         protocol_sha256=protocol_sha,source_archive_sha256=os.environ.get('DFVR_SOURCE_SHA256'),input_sha256=inputs,
         gpu_uuid=str(torch.cuda.get_device_properties(0).uuid),gpu_name=torch.cuda.get_device_name(0),protocol=P,
         geometry=[metaA,metaB],software=software,status='complete' if all(r['status']=='complete' for r in rows) else 'completed_with_failures',
@@ -232,8 +239,9 @@ def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('mode',choices=('run','worker'))
     p.add_argument('--subject',choices=tuple(f'subject{i:02}' for i in range(1,11)),required=True)
     p.add_argument('--data-root',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
-    p.add_argument('--arm',choices=(*ARMS, CONTROL));p.add_argument('--gpu-index',type=int,default=0)
+    p.add_argument('--arm',choices=(*ARMS, CONTROL, exp67.MATCHED));p.add_argument('--gpu-index',type=int,default=0)
     p.add_argument('--matched-control',action='store_true')
+    p.add_argument('--smoke',action='store_true',help='worker: the first start only')
     a=p.parse_args(argv)
     if a.mode=='worker' and a.arm is None:p.error('Worker requires an arm')
     (worker if a.mode=='worker' else run)(a)
