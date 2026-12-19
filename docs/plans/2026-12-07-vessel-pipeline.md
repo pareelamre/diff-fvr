@@ -1,0 +1,31 @@
+# Direct complete vessel pipeline comparison — 7 December 2026
+
+Frozen before any new outcome. Owner requests complete pipeline timing on vessels, authorizes existing Kaggle/Colab capacity and chaining sessions. No purchase, unrelated session cancellation or external message is authorized.
+
+## Question and cohort
+
+Compare directly measured spatial-C64 against hybrid-SDS-SH80 (spectral candidate search, Fourier screen, successive-halving spatial refinement). Use all ten previously exposed Ljubljana cerebral DSA subjects, frontal/lateral acquired views, and the same four frozen exp54 starts per subject (two bounded, two wide). There is no learned XVR initializer. Initialization uses reference-centred synthetic perturbations and known relative biplanar geometry; this remains a development registration experiment, not autonomous clinical initialization or untouched generalization.
+
+The corrected exp37 adapter keeps exact x0 negation, actual rectangular-detector spacing, trilinear DiffDRR, and no reference-informed sign search. Exclude maximum-intensity projection files. Inputs are catalog-hash-verified at revision7a46053f. Frozen starts/cloud seeds reuse exp54/52 and case_seed. Every native/hybrid pair must match input digests, initial-pose digests, native random-cloud recipe and initial-pose digests, protocol and physical GPU. Synthetic starts and relative geometry are fixed inputs; reference poses/fiducials must never choose a returned candidate or stop optimization.
+
+## Fixed algorithms
+
+Reuse exp54 full numerical protocol:64 native candidates,50 spatial steps, microbatch4; Fourier4x4x4@64 BF16 spectra, padding2; spectral343-rotation grid (+/-15 degrees in5-degree increments),up to256 deduplicated candidates,up to64 passed to35-step Fourier screening, top8 retained, native polish8x20/4x20/2x40. Reuse the existing fixed Adam/clamp/schedule helpers. No recentring, learned training, wider search, added survivors, accuracy-based rerun or alternative policy selection.
+
+Use the existing host-build renderer from the merged baseline af4d936. Claude's later optional GPU streaming-build change is not needed for this protocol and is not imported. The measured result therefore includes the actual host FFT/lattice setup cost rather than silently switching construction strategies.
+
+## Direct timing boundary
+
+Primary complete pipeline cost is external profiled process start through exit, one fresh process per subject/arm, covering imports, CUDA context, catalog verification, CT/X-ray input loading, preprocessing, spatial renderer setup, Fourier/spectral setup when used, start generation, four registrations, pose output, quality evaluation and result serialization. Inputs must already be locally staged and hash verified; network/download/environment installation is separately measured preparation, not included in the comparable algorithm time. Data are never decoded on the laptop.
+
+Record an internal pipeline wall from module entry through the last trial, disjoint top-level stage sums, unattributed residual and process-launch/finalization overhead. Record per-trial synchronized spectral search, Fourier screen and spatial refinement. Use no discarded warmup: compilation and FFT planning in the first trial are charged. Every arm receives fresh Triton/CUDA/Inductor cache directories. OS file-cache warmth is not forcibly reset; native/hybrid order reverses with subject parity to reduce order confounding. Both processes run sequentially on the same exclusive T4. Subjects execute sequentially, with one active worker per whole host; the second GPU of a T4x2 host is deliberately unused to avoid shared-CPU/FFT/compilation contention. Different subjects may use different physical GPUs/providers; comparisons and timing ratios are computed within subject/device only.
+
+## Outcomes and admission
+
+Success is final fiducial mTRE<2mm, retain all80 arm-trial slots including explicit failures. Full-cohort summaries require all20 subject/arm executions and ten complete matched pairs; missing subjects remain not-run, never omitted from denominators. Report per-subject success, median and tail errors, worker wall, internal/stage time, sampled process-tree CPU RSS/GPU peak and all statuses. Report median within-subject native/hybrid direct total-time ratios and their range; no chained historical ratios and no cross-device pooled time ratio. Repeated starts are not40 independent patients. A failed runtime or telemetry check invalidates a timing comparison while preserving partial numerical rows.
+
+One5400-second worker bound per subject/arm; each subject pair is an atomic chaining unit. First subject pair is the execution/resource pilot. Continue unchanged only if process/GPU telemetry, complete four-view trial roster, numerical finiteness, paired inputs/starts, source identity and timing closure pass, and conservative projected remaining workload fits existing quota and the provider session reserve. No success-rate threshold is used for admission. One pilot-subject shard and three remaining three-subject shards run sequentially on GPU0, with explicit per-subject failure/not-run outcomes and owned process-tree timeout cleanup. Record actual spectral/screen/polish candidate counts;256 and64 are caps, as in exp54. The hybrid records the common start/random-cloud recipe but generates only the spectral cloud it actually consumes. Runtime exceptions invalidate direct speed ratios and all-trial error medians while preserving every denominator slot. Record package versions and the same combined plan+parameter hash in telemetry and worker results. Preserve runtime and per-shard exports. No main launch before local tests and the policy-routed source/measurement review are resolved.
+
+## Reuse review
+
+exp54 cannot be timed unchanged: it shares setup and warmup across many policies, runs unused recentering arms and imports a frozen vessel baseline. The new worker calls the reviewed native/spatial, spectral-pool, screening and halving helpers directly, builds only its arm's representations and reruns the baseline. Numerical helper snapshots are recorded in docs/reviews/2026-12-07-vessel-reuse-source.json; the merged corrected adapter and baseline renderer remain fixed.

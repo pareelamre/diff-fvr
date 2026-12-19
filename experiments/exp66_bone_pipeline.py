@@ -103,19 +103,33 @@ def exp54_protocol():
     P = protocol(False)
     if P['sha256'] != EXP54_PROTOCOL_SHA256:
         raise ValueError('exp54 protocol differs from the one exp54 recorded')
+    if os.environ.get('DFVR_EXP66_CAPTURE') == '1':
+        bounded, wide = P['tiers']
+        P['tiers'] = [('near', 0.02, 3.0, *bounded[3:]), bounded, wide, ('far', 0.30, 30.0, *wide[3:])]
+        P['capture_seed_offset'] = 10000
+    elif os.environ.get('DFVR_EXP66_XVR') == '1':
+        starts = ROOT / 'docs/plans/2026-12-19-xvr-biplanar-starts.json'
+        _, wide = P['tiers']
+        P['tiers'] = [('native', *wide[1:]), ('fourier', *wide[1:])]
+        P['inits_per_tier'] = 1
+        P['learned_roster_sha256'] = hashlib.sha256(starts.read_bytes()).hexdigest()
     return P
 
 
 def start_seeds(case, tier_index, init_index):
     """exp54's seeds for one start of a bone case (exp54 worker: seed_base = case['seed'], index from the subject)."""
     offset = int(case['subject'].removeprefix('subject')) * 100 + tier_index * 20 + init_index
+    if os.environ.get('DFVR_EXP66_CAPTURE') == '1':
+        offset += 10000
     return dict(start=case['seed'] + offset, candidates=case['seed'] + 3000 + offset)
 
 
 def protocol_identity(parameters):
     """The plan (line endings normalized, as the payload archive stores it) and exp54's protocol, together."""
     plan = hashlib.sha256((ROOT / PLAN).read_bytes().replace(b'\r\n', b'\n')).hexdigest()
-    return hashlib.sha256((plan + parameters['sha256']).encode()).hexdigest()
+    extra = json.dumps([parameters['tiers'], parameters['capture_seed_offset']]) if 'capture_seed_offset' in parameters else ''
+    extra += parameters.get('learned_roster_sha256', '')
+    return hashlib.sha256((plan + parameters['sha256'] + extra).encode()).hexdigest()
 
 
 def planned_starts(P, smoke):
@@ -263,6 +277,9 @@ def worker(a):
         return _se3_exp(polished.theta[:1]) @ centre, float(polished.losses[0]), details, counts
 
     starts = planned_starts(P, a.smoke)
+    learned = {}
+    if 'learned_roster_sha256' in P:
+        learned = json.loads((ROOT / 'docs/plans/2026-12-19-xvr-biplanar-starts.json').read_bytes())['starts'][case['id']]
     rows = []
     with (a.output / 'trials.jsonl').open('x', encoding='utf-8') as journal:
         for tier_index, (tier, rlim, tlim, sr, st) in enumerate(P['tiers']):
@@ -275,6 +292,15 @@ def worker(a):
                     delta = np.concatenate([rng.uniform(-rlim, rlim, (1, 3)), rng.uniform(-tlim, tlim, (1, 3))], axis=1)
                     perturb = torch.tensor(delta, device=device, dtype=torch.float32)
                     initial = convert(perturb[:, :3], perturb[:, 3:], parameterization='euler_angles', convention='ZYX').matrix @ poseA.matrix
+                    if learned:
+                        archived = learned[tier]
+                        if archived['view'] != vA:
+                            raise ValueError('XVR prediction does not belong to the first acquired view')
+                        initial = torch.tensor(archived['initial_pose'],device=device,dtype=torch.float32).reshape(1,4,4)
+                        measured = _compute_mtre(RigidTransform(initial),poseA,fids)
+                        if not math.isclose(measured, archived['init_mtre_mm'], rel_tol=0, abs_tol=.02):
+                            raise ValueError('Archived XVR prediction differs in the biplanar frame')
+                        delta = initial.detach().cpu().numpy()
                     seeds = (_sample_multistart_theta(P['candidates'], device, seed['candidates'], sr, st, keep_zero=tier == 'bounded')
                              if a.arm == 'spatial-C64' else None)
                     row = dict(case_id=case['id'], arm=a.arm, tier=tier, init_idx=init_index + 1, seeds=seed, initial_delta=delta.tolist(),

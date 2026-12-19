@@ -16,7 +16,7 @@ from experiments.exp66_bone_pipeline import ARM_TIMEOUT_S, ARMS, DFVIEWS, FEMUR_
 from experiments.remote_exp64 import MAX_SESSION_S, check_launch, source_archive, write_kernel
 
 CPU_TESTS = ('test_exp66_bone_pipeline.py', 'test_spectral_search.py', 'test_success_search.py', 'test_refinement_policies.py',
-             'test_process_resources.py')
+             'test_process_resources.py', 'test_capture_range_followup.py')
 EXTRAS = ['outputs/coverage-20261130/acquisition-v4/catalog.json', 'outputs/coverage-20261130/acquisition-v4/roster.json', PLAN,
           DFVIEWS, *(f'tests/{t}' for t in CPU_TESTS)]
 EXTRA_PIP = ['psutil==5.9.5']  # run_profiled; as in exp64
@@ -92,7 +92,8 @@ try:
         needed |= {f"{roster[case]['dataset']}/{roster[case]['subject']}/{n}" for n in input_names(roster[case])}
     for path in sorted(needed): fetch(catalog[path], data)
     status['inputs_fetched'] = len(needed)
-    gpu_env = dict(env, CUDA_VISIBLE_DEVICES='0', DFVR_SOURCE_SHA256=META['archive_sha256'])
+    gpu_env = dict(env, CUDA_VISIBLE_DEVICES='0', DFVR_SOURCE_SHA256=META['archive_sha256'],
+                   DFVR_EXP66_CAPTURE='1' if META.get('capture') else '0', DFVR_EXP66_XVR='1' if META.get('xvr') else '0')
     def exp66(stage, case_ids, extra=()):
         cmd = [sys.executable, '-u', '-m', 'experiments.exp66_bone_pipeline', 'run', *[x for c in case_ids for x in ('--case-id', c)],
                '--data-root', str(data), '--output', str(results / stage), '--cache-root', str(caches / stage), *extra]
@@ -129,14 +130,19 @@ def smoke_cases():
     return [FEMUR_CASES[0], cases()[0]]
 
 
-def build(out, user, slug, session_limit_s, allow_dirty=False):
+def build(out, user, slug, session_limit_s, allow_dirty=False, capture=False, xvr=False):
     from experiments.remote_exp52_53 import PIP, PIP_NODEPS
     check_launch(slug, RESULTS, session_limit_s, CASE_RESERVE_S)
-    raw, files, origin = source_archive(allow_dirty=allow_dirty, extras=EXTRAS)
+    if capture and xvr:
+        raise ValueError('Capture sweep and learned starts require separate runs')
+    roster = 'docs/plans/2026-12-19-xvr-biplanar-starts.json'
+    raw, files, origin = source_archive(allow_dirty=allow_dirty, extras=EXTRAS + ([roster] if xvr else []))
+    selected = sorted(json.loads(Path(roster).read_text())['starts']) if xvr else cases()
+    smoke = selected[:1] if xvr else smoke_cases()
     meta = dict(results=RESULTS, archive_sha256=hashlib.sha256(raw).hexdigest(), origin=origin, files=files, pip_nodeps=PIP_NODEPS,
-                pip_list=PIP + EXTRA_PIP, cpu_tests=list(CPU_TESTS), cases=cases(), smoke=smoke_cases(), session_limit_s=session_limit_s,
+                pip_list=PIP + EXTRA_PIP, cpu_tests=list(CPU_TESTS), cases=selected, smoke=smoke, session_limit_s=session_limit_s,
                 case_reserve_s=CASE_RESERVE_S, root='/tmp/dfvr-src-exp66', work='/kaggle/working', data='/tmp/dfvr-data',
-                caches='/tmp/dfvr-caches-exp66')
+                caches='/tmp/dfvr-caches-exp66', capture=capture, xvr=xvr)
     header = f"import base64,json\nSOURCE=base64.b64decode('{base64.b64encode(raw).decode()}')\nMETA=json.loads({json.dumps(json.dumps(meta))})\n"
     code = header + BODY
     compile(code, f'{slug}.py', 'exec')
@@ -152,8 +158,10 @@ def main():
     p.add_argument('--slug', required=True)
     p.add_argument('--session-limit-s', type=int, default=MAX_SESSION_S, help='host session limit, at most 12 h')
     p.add_argument('--allow-dirty', action='store_true', help='development only: the receipt then lists the dirty paths')
+    p.add_argument('--capture', action='store_true', help='run eight new starts per specimen across four tiers')
+    p.add_argument('--xvr', action='store_true', help='use the two archived XVR predictions on each matched pair')
     a = p.parse_args()
-    receipt = build(a.out, a.user, a.slug, a.session_limit_s, a.allow_dirty)
+    receipt = build(a.out, a.user, a.slug, a.session_limit_s, a.allow_dirty, a.capture, a.xvr)
     print(json.dumps({k: receipt[k] for k in ('cases', 'smoke', 'archive_sha256', 'kernel_sha256', 'origin')}, indent=1))
 
 
