@@ -1,0 +1,54 @@
+{
+ "archive_sha256": "6265d1d5c5813313b71d2201113e4753be9e31ae50d7eef7c5ce74ff2c674c1c",
+ "origin": {
+  "origin": "9c2b970a8daa46edfba122e8060912307df7ed1d",
+  "dirty": []
+ },
+ "cases": [
+  "deepfluoro_subject01_009-069",
+  "deepfluoro_subject02_089-097",
+  "deepfluoro_subject03_016-017",
+  "deepfluoro_subject04_016-020",
+  "deepfluoro_subject05_014-041",
+  "deepfluoro_subject06_007-008",
+  "femur_subject01_04-19",
+  "femur_subject02_06-17",
+  "femur_subject03_09-20",
+  "femur_subject04_08-21",
+  "femur_subject05_09-24"
+ ],
+ "started": 1797374228.4315565,
+ "full": {
+  "deepfluoro_subject01_009-069": 0,
+  "deepfluoro_subject02_089-097": 0,
+  "deepfluoro_subject03_016-017": 0,
+  "deepfluoro_subject04_016-020": 0,
+  "deepfluoro_subject05_014-041": 0,
+  "deepfluoro_subject06_007-008": 0,
+  "femur_subject01_04-19": 0,
+  "femur_subject02_06-17": 0,
+  "femur_subject03_09-20": 0,
+  "femur_subject04_08-21": 0,
+  "femur_subject05_09-24": 0
+ },
+ "not_run": [],
+ "snapshot": "13cd2925cb1528dcfa483e0725ff0ac3f2ceab19",
+ "hardware": "0, Tesla T4, GPU-c1942277-d10a-49a3-37e4-a58bec8d0a4c, 15360 MiB, 580.178.04\n1, Tesla T4, GPU-c6654c86-ae74-2d57-d54f-a13672bff71c, 15360 MiB, 580.178.04\n",
+ "inputs_fetched": 66,
+ "smoke": 0,
+ "wall_s": 4859.175427675247,
+ "case_status": {
+  "deepfluoro_subject01_009-069": "complete",
+  "deepfluoro_subject02_089-097": "complete",
+  "deepfluoro_subject03_016-017": "complete",
+  "deepfluoro_subject04_016-020": "complete",
+  "deepfluoro_subject05_014-041": "complete",
+  "deepfluoro_subject06_007-008": "complete",
+  "femur_subject01_04-19": "complete",
+  "femur_subject02_06-17": "complete",
+  "femur_subject03_09-20": "complete",
+  "femur_subject04_08-21": "complete",
+  "femur_subject05_09-24": "complete"
+ },
+ "ok": true
+}

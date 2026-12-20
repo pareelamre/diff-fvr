@@ -1,0 +1,124 @@
+{
+ "archive_sha256": "0da382253e498b8d28963b19e801f70c5d80615bb7fceb0104642ac232e01f29",
+ "origin": {
+  "origin": "1e0aab5c6a7456941b6c8727b70ce97ab15245cb",
+  "dirty": []
+ },
+ "tasks": [
+  [
+   "vessel-range",
+   "subject02"
+  ],
+  [
+   "vessel-range",
+   "subject03"
+  ],
+  [
+   "vessel-range",
+   "subject04"
+  ],
+  [
+   "vessel-range",
+   "subject05"
+  ],
+  [
+   "vessel-range",
+   "subject06"
+  ],
+  [
+   "vessel-range",
+   "subject07"
+  ],
+  [
+   "vessel-range",
+   "subject08"
+  ],
+  [
+   "vessel-range",
+   "subject09"
+  ],
+  [
+   "vessel-range",
+   "subject10"
+  ],
+  [
+   "range",
+   "deepfluoro_subject01_009-069"
+  ],
+  [
+   "range",
+   "deepfluoro_subject02_089-097"
+  ],
+  [
+   "range",
+   "deepfluoro_subject03_016-017"
+  ],
+  [
+   "range",
+   "deepfluoro_subject04_016-020"
+  ],
+  [
+   "range",
+   "deepfluoro_subject05_014-041"
+  ],
+  [
+   "range",
+   "deepfluoro_subject06_007-008"
+  ],
+  [
+   "range",
+   "femur_subject01_04-19"
+  ],
+  [
+   "range",
+   "femur_subject02_06-17"
+  ],
+  [
+   "range",
+   "femur_subject03_09-20"
+  ],
+  [
+   "range",
+   "femur_subject04_08-21"
+  ],
+  [
+   "range",
+   "femur_subject05_09-24"
+  ]
+ ],
+ "started": 1797709445.4988961,
+ "smoke": {
+  "range/deepfluoro_subject01_009-069": 0,
+  "range/femur_subject01_04-19": 0,
+  "vessel-range/subject02": 0
+ },
+ "full": {
+  "vessel-range/subject03": 0,
+  "vessel-range/subject02": 0,
+  "vessel-range/subject04": 0,
+  "vessel-range/subject05": 0,
+  "vessel-range/subject06": 0,
+  "vessel-range/subject07": 0,
+  "vessel-range/subject08": 0,
+  "vessel-range/subject09": 0,
+  "range/deepfluoro_subject01_009-069": 0,
+  "range/deepfluoro_subject02_089-097": 0,
+  "vessel-range/subject10": 0,
+  "range/deepfluoro_subject03_016-017": 0,
+  "range/deepfluoro_subject04_016-020": 0,
+  "range/deepfluoro_subject05_014-041": 0,
+  "range/deepfluoro_subject06_007-008": 0,
+  "range/femur_subject01_04-19": 0,
+  "range/femur_subject02_06-17": 0,
+  "range/femur_subject03_09-20": 0,
+  "range/femur_subject04_08-21": 0,
+  "range/femur_subject05_09-24": 0
+ },
+ "not_run": [],
+ "snapshot": "1a631ebfa4de7ae81c0435ff8806ef1e2648b2f7",
+ "hardware": "0, Tesla T4, GPU-2762eedf-103e-1f4b-e2d4-024e16e754be, 15360 MiB, 580.178.04\n1, Tesla T4, GPU-8e1b7169-eabf-83dc-6f6f-4775384eac1a, 15360 MiB, 580.178.04\n",
+ "inputs_fetched": 120,
+ "preparation_s": 129.62789750099182,
+ "wall_s": 12461.637557506561,
+ "ok": true
+}

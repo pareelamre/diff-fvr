@@ -94,12 +94,12 @@ def summary(arm='cached', steps=500, subject='subject02', **changes):
     rows = [dict(step=i + 1, seconds=0.5, metrics=dict(loss=0.1), image_loss_gradient_norm=1.0, backend=backend, backward=backward)
             for i in range(steps)]
     value = dict(schema=SCHEMA, seed=SEED, status='complete', dataset='femur', subject=subject, arm=arm, repeat=0,
-                 phase='main' if steps == 500 else 'pilot', steps=steps, foundation_sha256=FOUNDATION_SHA256,
+                 phase={32: 'pilot', 500: 'main', 2000: 'long'}[steps], steps=steps, foundation_sha256=FOUNDATION_SHA256,
                  warp_sha256=subject_identity('femur', subject)['warp_sha256'], rows=rows,
                  counts=dict(target=steps, prediction=steps, model=steps), image_to_pose_probe=dict(connected=True, norm=1.0),
                  warmup_optimizer_steps=[1.0], finite=True, kept_positive=True, parameters_changed=True,
-                 config=dict(batch_size=16, n_total_itrs=500, n_warmup_itrs=10, n_grad_accum_itrs=1, n_samples=500, lr=.001,
-                             weight_ncc=1., weight_geo=.01, weight_dice=0., weight_haus=0.),
+                 config=dict(batch_size=16, n_total_itrs=2000 if steps == 2000 else 500, n_warmup_itrs=10, n_grad_accum_itrs=1,
+                             n_samples=500, lr=.001, weight_ncc=1., weight_geo=.01, weight_dice=0., weight_haus=0.),
                  imports_start=dict(diffdrr_files={'a.py': '1'}), imports_end=dict(diffdrr_files={'a.py': '1'}),
                  diffdrr_source={'a.py': '1'}, gpu_uuid='GPU-1', setup_s=20.0, training_loop_s=250.0, checkpoint_sha256='c' * 64)
     if arm == 'fourier2':
@@ -453,6 +453,72 @@ class Subject01Rows(unittest.TestCase):  # R8
                 lanes = self.lanes()
                 mutate(lanes)
                 subject01_rows(lanes)
+
+
+class LongBudget(unittest.TestCase):  # R9: exp65 reruns the nine patients with 2000-update initializers
+    PATHS = dict(data_root='/d', upstream='/u', foundation='/f.pth', warp='/w.txt', private_root='/p', archive_sha='a' * 64)
+
+    def job(self, arm='cached', steps=2000):
+        return dict(dataset='femur', subject='subject02', arm=arm, steps=steps)
+
+    def test_worker_budgets(self):
+        """Each budget names its phase and the cosine schedule length; 2000 updates need a 2000-update schedule, because
+        XVR's WarmupCosineSchedule raises the learning rate again after t_total. 32 and 500 keep their recorded schedule."""
+        from experiments.exp50_fourier_training_speed import BUDGETS
+        self.assertEqual(BUDGETS, {32: ('pilot', 500), 500: ('main', 500), 2000: ('long', 2000)})
+
+    def test_2000_update_jobs_validate(self):
+        from experiments.exp64_nine_patients import validate_training
+        for arm in ('cached', 'fourier2'):
+            value = summary(arm, 2000)
+            validate_training(value, value['rows'], *receipts(), self.job(arm), pid=7)
+
+    def test_2000_updates_reject_the_500_update_schedule_or_phase(self):
+        from experiments.exp64_nine_patients import validate_training
+        value = summary('cached', 2000, config=dict(summary()['config']))
+        with self.assertRaisesRegex(ValueError, 'recipe'):
+            validate_training(value, value['rows'], *receipts(), self.job(), pid=7)
+        value = summary('cached', 2000, phase='main')
+        with self.assertRaisesRegex(ValueError, 'identity'):
+            validate_training(value, value['rows'], *receipts(), self.job(), pid=7)
+        value = summary('cached', 500)
+        with self.assertRaisesRegex(ValueError, 'identity'):
+            validate_training(value, value['rows'], *receipts(), self.job(steps=2000), pid=7)
+
+    def test_command_timeout_and_unknown_budget(self):
+        from experiments.exp64_nine_patients import TRAIN_TIMEOUT_S, training_command
+        text = ' '.join(training_command(self.job(), Path('/o/x'), Path('/o/x-env.json'), self.PATHS))
+        for piece in ('--steps 2000', '--phase long', '--subject subject02', '--arm cached'):
+            self.assertIn(piece, text)
+        self.assertGreaterEqual(TRAIN_TIMEOUT_S[2000], 3 * TRAIN_TIMEOUT_S[500])  # 4x the updates of a ~520 s native run
+        with self.assertRaisesRegex(ValueError, 'outside the plan'):
+            training_command(self.job(steps=1000), Path('/o/x'), Path('/o/x-env.json'), self.PATHS)
+
+    def test_registration_checks_the_training_budget(self):
+        from experiments.exp64_nine_patients import checkpoints
+        training, unused_result, unused_rows = patient_record()
+        training['steps'] = 2000
+        for job in training['jobs']:
+            job['checkpoint'] = f"/p/{job['arm']}/checkpoint.pt"
+        self.assertEqual(set(checkpoints(training, 'deepfluoro', 'subject03', False, steps=2000)), {'native', 'fourier'})
+        with self.assertRaisesRegex(ValueError, 'budget'):
+            checkpoints(training, 'deepfluoro', 'subject03', False)
+        training['steps'] = 32
+        checkpoints(training, 'deepfluoro', 'subject03', True, steps=2000)  # smoke runs train 32 updates whatever the budget
+
+    def test_aggregation_checks_the_training_budget(self):
+        from experiments.exp64_nine_patients import load_patient
+        training, result, journal = patient_record()
+        training['steps'], result['training_steps'] = 2000, 2000
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = write_patient(Path(tmp), training, result, journal)
+            self.assertEqual(load_patient(folder, steps=2000)[0], ('deepfluoro', 'subject03'))
+            with self.assertRaisesRegex(ValueError, '500-update'):
+                load_patient(folder)
+        training, result, journal = patient_record()
+        training['steps'], result['training_steps'] = 2000, 500
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(ValueError, 'registration'):
+            load_patient(write_patient(Path(tmp), training, result, journal), steps=2000)
 
 
 if __name__ == '__main__':

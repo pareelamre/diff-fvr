@@ -17,6 +17,9 @@ from experiments.fourier_training_speed import ARMS,pilot_roster,main_roster,adm
 PLAN='docs/plans/2026-12-04-fourier-training-speed.md'
 SCHEMA='DFVR-FOURIER-TRAINING-SPEED-1'
 SEED=20261205
+# updates -> (phase, XVR n_total_itrs). 32 and 500 keep the recorded schedule. 2000 updates (exp65) need a 2000-update
+# schedule: XVR's WarmupCosineSchedule raises the learning rate again once the step passes t_total.
+BUDGETS={32:('pilot',500),500:('main',500),2000:('long',2000)}
 
 
 def worker(args):
@@ -37,6 +40,8 @@ def worker(args):
     from experiments.localization_evidence import imported_sources
     from src.fvr.xvr_learning import ContrastDecomposedPoUFVR
     from uuid import UUID
+    if BUDGETS[args.steps][0]!=args.phase:
+        raise ValueError(f'Phase {args.phase} does not name the {args.steps}-update budget')
     started=time.perf_counter();root=Path(__file__).resolve().parents[1];args.output.mkdir(parents=True,exist_ok=False)
     value=dict(schema=SCHEMA,dataset=args.dataset,subject=args.subject,arm=args.arm,repeat=args.repeat,phase=args.phase,steps=args.steps,status='failed',source_archive_sha256=args.archive_sha,seed=SEED,rows=[])
     def sha_tensor(t):return hashlib.sha256(t.detach().cpu().contiguous().numpy().tobytes()).hexdigest()
@@ -59,7 +64,7 @@ def worker(args):
         private.mkdir(parents=True,exist_ok=False)
         sync();setup_begin=time.perf_counter();safe=private/'safe-foundation.pt';safe_foundation_checkpoint(args.foundation,safe)
         folder=args.data_root/args.dataset/args.subject;profile=PROFILES[args.dataset];seed()
-        config=dict(volpath=str(folder/'volume.nii.gz'),maskpath=None,outpath=str(args.output),model_name='resnet34',pretrained=False,norm_layer='groupnorm',orientation='AP',reverse_x_axis=False,lr=.001,batch_size=16,n_total_itrs=500,n_warmup_itrs=10,n_grad_accum_itrs=1,n_samples=500,num_workers=0,ckptpath=str(safe),warp=str(args.warp),weight_ncc=1.,weight_geo=.01,weight_dice=0.,weight_haus=0.,p_augmentation=.333)
+        config=dict(volpath=str(folder/'volume.nii.gz'),maskpath=None,outpath=str(args.output),model_name='resnet34',pretrained=False,norm_layer='groupnorm',orientation='AP',reverse_x_axis=False,lr=.001,batch_size=16,n_total_itrs=BUDGETS[args.steps][1],n_warmup_itrs=10,n_grad_accum_itrs=1,n_samples=500,num_workers=0,ckptpath=str(safe),warp=str(args.warp),weight_ncc=1.,weight_geo=.01,weight_dice=0.,weight_haus=0.,p_augmentation=.333)
         for k in ('alphamin','alphamax','betamin','betamax','gammamin','gammamax','txmin','txmax','tymin','tymax','tzmin','tzmax','sdd','height','delx'):config[k]=profile[k]
         trainer=module.Trainer(**config);trainer.lossfn=getattr(trainer.lossfn,'_orig_mod',trainer.lossfn)
         volume,_,w2g,offset=trainer.load(None,torch.float32,torch.device('cuda'));native=trainer.render_samples
@@ -227,6 +232,6 @@ def controller(args):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--worker',action='store_true');p.add_argument('--dataset',choices=('deepfluoro','femur'));p.add_argument('--arm',choices=ARMS);p.add_argument('--repeat',type=int,choices=(0,1));p.add_argument('--phase',choices=('pilot','main'));p.add_argument('--steps',type=int,choices=(32,500))
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--worker',action='store_true');p.add_argument('--dataset',choices=('deepfluoro','femur'));p.add_argument('--arm',choices=ARMS);p.add_argument('--repeat',type=int,choices=(0,1));p.add_argument('--phase',choices=sorted({v[0] for v in BUDGETS.values()}));p.add_argument('--steps',type=int,choices=sorted(BUDGETS))
     for key in ('data-root','upstream','foundation','warp','output','archive','prepared','private-root'):p.add_argument('--'+key,type=Path)
     p.add_argument('--archive-sha');p.add_argument('--snapshot');p.add_argument('--subject',default='subject01');args=p.parse_args();worker(args) if args.worker else controller(args)

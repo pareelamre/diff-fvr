@@ -1,0 +1,283 @@
+{
+  "schema": "DFVR-EMBC-REVISION-FIGURES-1",
+  "inputs": {
+    "numbers": "dd644bb1cc3eb483e707beb3209ccbb72994173861c39e9b66145be67ab7828b",
+    "gradients": "d03aac73e96b901135655b081ab82072fe74e466a72e48b07d83b6c670923bfd",
+    "exp66": "9730e76b33b94c8930d486d2db26e03a7d37007c81f02c825bead4d42fbcacee",
+    "stage": "292d040d19c3789e558a54a73cf89055d59fc3e005cb0326333564d92e58691e",
+    "vessels": {
+      "final/colab/subject02/evidence.zip": "2dff77b28e65a42398e4fd7bec1475081a2d4c8762c82dd81f1e603cfaf362c5",
+      "final/colab/subject03/evidence.zip": "10e9a0a16b8468ef81b6113dde1ad8bb12849fd8aa002139864aa7532013b286",
+      "collected/a/evidence.zip": "7a445d76c3169231bfc6d0074c583de7d832c93f3eeaefe5b1ca94897e1d151a",
+      "collected/b/evidence.zip": "5c1a423a826f2083381c64461a4e0a70f47993a5c00809035b4aa908b6aa5325",
+      "collected/c/evidence.zip": "61cdceafe1414fd0ad0baab3e780c7fe9a4de63c2c10dc387cf67b615cc66a70"
+    },
+    "loss": {
+      "deepfluoro": "8215c39fd590a77c6eefe8aaf508b4b3675b5db92ef7c86c4c992af4e6650051",
+      "femur": "53e22ffb7ebe42f9fc58596e87ff2f4f09c43242433b3a4fbc0cbb311f8196ae"
+    }
+  },
+  "fig1": {
+    "case": "deepfluoro_subject01_009-069",
+    "start": "first wide",
+    "initial_mm": 31.711894989013672,
+    "final_mm": 1.2055692672729492,
+    "candidates": {
+      "spectral": 158,
+      "screened": 64,
+      "refined": 8,
+      "spectral_renders": 861
+    },
+    "stage_s": {
+      "spectral_candidate_search_s": 0.790758234000009,
+      "screen_s": 3.401966248000008,
+      "spatial_refinement_s": 2.9936994649999633
+    },
+    "femur_rotation_cosine": 0.4463114270270803
+  },
+  "fig3": {
+    "Pelvis": [
+      {
+        "low": 0,
+        "high": 5,
+        "n": 0,
+        "success": {
+          "spatial-C64": 0,
+          "hybrid-SDS-SH80": 0,
+          "spatial-SDS-SH80": 0
+        }
+      },
+      {
+        "low": 5,
+        "high": 10,
+        "n": 5,
+        "success": {
+          "spatial-C64": 5,
+          "hybrid-SDS-SH80": 5,
+          "spatial-SDS-SH80": 5
+        }
+      },
+      {
+        "low": 10,
+        "high": 20,
+        "n": 13,
+        "success": {
+          "spatial-C64": 13,
+          "hybrid-SDS-SH80": 13,
+          "spatial-SDS-SH80": 13
+        }
+      },
+      {
+        "low": 20,
+        "high": 45,
+        "n": 6,
+        "success": {
+          "spatial-C64": 6,
+          "hybrid-SDS-SH80": 6,
+          "spatial-SDS-SH80": 6
+        }
+      },
+      {
+        "low": 45,
+        "high": null,
+        "n": 0,
+        "success": {
+          "spatial-C64": 0,
+          "hybrid-SDS-SH80": 0,
+          "spatial-SDS-SH80": 0
+        }
+      }
+    ],
+    "Femur": [
+      {
+        "low": 0,
+        "high": 5,
+        "n": 0,
+        "success": {
+          "spatial-C64": 0,
+          "hybrid-SDS-SH80": 0,
+          "spatial-SDS-SH80": 0
+        }
+      },
+      {
+        "low": 5,
+        "high": 10,
+        "n": 7,
+        "success": {
+          "spatial-C64": 7,
+          "hybrid-SDS-SH80": 7,
+          "spatial-SDS-SH80": 5
+        }
+      },
+      {
+        "low": 10,
+        "high": 20,
+        "n": 10,
+        "success": {
+          "spatial-C64": 6,
+          "hybrid-SDS-SH80": 10,
+          "spatial-SDS-SH80": 10
+        }
+      },
+      {
+        "low": 20,
+        "high": 45,
+        "n": 3,
+        "success": {
+          "spatial-C64": 2,
+          "hybrid-SDS-SH80": 3,
+          "spatial-SDS-SH80": 3
+        }
+      },
+      {
+        "low": 45,
+        "high": null,
+        "n": 0,
+        "success": {
+          "spatial-C64": 0,
+          "hybrid-SDS-SH80": 0,
+          "spatial-SDS-SH80": 0
+        }
+      }
+    ],
+    "Vessels": [
+      {
+        "low": 0,
+        "high": 5,
+        "n": 0,
+        "success": {
+          "spatial-C64": 0,
+          "hybrid-SDS-SH80": 0
+        }
+      },
+      {
+        "low": 5,
+        "high": 10,
+        "n": 10,
+        "success": {
+          "spatial-C64": 9,
+          "hybrid-SDS-SH80": 10
+        }
+      },
+      {
+        "low": 10,
+        "high": 20,
+        "n": 20,
+        "success": {
+          "spatial-C64": 15,
+          "hybrid-SDS-SH80": 20
+        }
+      },
+      {
+        "low": 20,
+        "high": 45,
+        "n": 6,
+        "success": {
+          "spatial-C64": 5,
+          "hybrid-SDS-SH80": 6
+        }
+      },
+      {
+        "low": 45,
+        "high": null,
+        "n": 0,
+        "success": {
+          "spatial-C64": 0,
+          "hybrid-SDS-SH80": 0
+        }
+      }
+    ]
+  },
+  "wide": {
+    "Pelvis": {
+      "n": 12,
+      "success": {
+        "spatial-C64": 12,
+        "hybrid-SDS-SH80": 12,
+        "spatial-SDS-SH80": 12
+      }
+    },
+    "Femur": {
+      "n": 10,
+      "success": {
+        "spatial-C64": 5,
+        "hybrid-SDS-SH80": 10,
+        "spatial-SDS-SH80": 10
+      }
+    },
+    "Vessels": {
+      "n": 18,
+      "success": {
+        "spatial-C64": 11,
+        "hybrid-SDS-SH80": 18
+      }
+    }
+  },
+  "fig4a": {
+    "Femur": {
+      "Start": {
+        "mtre_mm": 23.16720144866232,
+        "detector_offset_mm": [
+          34.832683596845534,
+          23.43797222590837
+        ]
+      },
+      "Spatial search": {
+        "mtre_mm": 9.138802207820246,
+        "detector_offset_mm": [
+          7.8942393369362005,
+          10.739601733645454
+        ]
+      },
+      "Fourier-first hybrid": {
+        "mtre_mm": 0.37791289587728927,
+        "detector_offset_mm": [
+          0.4409807758985973,
+          0.45518633580354395
+        ]
+      }
+    },
+    "Vessels": {
+      "Start": {
+        "mtre_mm": 19.84123147928551,
+        "detector_offset_mm": [
+          16.14343011882397,
+          27.261383641343855
+        ]
+      },
+      "Spatial search": {
+        "mtre_mm": 19.923119925919142,
+        "detector_offset_mm": [
+          1.330311989251527,
+          32.156631356517664
+        ]
+      },
+      "Fourier-first hybrid": {
+        "mtre_mm": 0.5273465237172771,
+        "detector_offset_mm": [
+          0.8151688064273444,
+          0.740690419951946
+        ]
+      }
+    }
+  },
+  "fig4b": {
+    "slice": "depth translation by camera-x rotation, finest level, score minus the manual pose score",
+    "views": {
+      "Pelvis": "000",
+      "Femur": "08"
+    },
+    "best_sample": {
+      "Pelvis": {
+        "depth_mm": 0,
+        "tilt_deg": 0,
+        "score_minus_manual": 0.0
+      },
+      "Femur": {
+        "depth_mm": 8,
+        "tilt_deg": -4,
+        "score_minus_manual": 0.011384129524230957
+      }
+    }
+  }
+}
