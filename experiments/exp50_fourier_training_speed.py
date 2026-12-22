@@ -12,7 +12,7 @@ import statistics
 import sys
 import time
 from experiments.learning_protocol import write_new,json_safe
-from experiments.fourier_training_speed import ARMS,pilot_roster,main_roster,admit,SpeedRenderAdapter,state_digest,comparisons,prepared_speed_commands
+from experiments.fourier_training_speed import ARMS,POSE_ARM,pilot_roster,main_roster,admit,render_counts,SpeedRenderAdapter,state_digest,comparisons,prepared_speed_commands
 
 PLAN='docs/plans/2026-12-04-fourier-training-speed.md'
 SCHEMA='DFVR-FOURIER-TRAINING-SPEED-1'
@@ -42,6 +42,7 @@ def worker(args):
     from uuid import UUID
     if BUDGETS[args.steps][0]!=args.phase:
         raise ValueError(f'Phase {args.phase} does not name the {args.steps}-update budget')
+    pose_only=args.arm==POSE_ARM
     started=time.perf_counter();root=Path(__file__).resolve().parents[1];args.output.mkdir(parents=True,exist_ok=False)
     value=dict(schema=SCHEMA,dataset=args.dataset,subject=args.subject,arm=args.arm,repeat=args.repeat,phase=args.phase,steps=args.steps,status='failed',source_archive_sha256=args.archive_sha,seed=SEED,rows=[])
     def sha_tensor(t):return hashlib.sha256(t.detach().cpu().contiguous().numpy().tobytes()).hexdigest()
@@ -66,6 +67,7 @@ def worker(args):
         folder=args.data_root/args.dataset/args.subject;profile=PROFILES[args.dataset];seed()
         config=dict(volpath=str(folder/'volume.nii.gz'),maskpath=None,outpath=str(args.output),model_name='resnet34',pretrained=False,norm_layer='groupnorm',orientation='AP',reverse_x_axis=False,lr=.001,batch_size=16,n_total_itrs=BUDGETS[args.steps][1],n_warmup_itrs=10,n_grad_accum_itrs=1,n_samples=500,num_workers=0,ckptpath=str(safe),warp=str(args.warp),weight_ncc=1.,weight_geo=.01,weight_dice=0.,weight_haus=0.,p_augmentation=.333)
         for k in ('alphamin','alphamax','betamin','betamax','gammamin','gammamax','txmin','txmax','tymin','tymax','tzmin','tzmax','sdd','height','delx'):config[k]=profile[k]
+        if pose_only:config.update(weight_ncc=0.,geodesic_only=True)  # XVR's own pose-only step: 0.01 d(pose,prediction), no predicted-pose render
         trainer=module.Trainer(**config);trainer.lossfn=getattr(trainer.lossfn,'_orig_mod',trainer.lossfn)
         volume,_,w2g,offset=trainer.load(None,torch.float32,torch.device('cuda'));native=trainer.render_samples
         subject=read(str(folder/'volume.nii.gz'),orientation='AP');expected=make_training_drr(subject,profile).cuda()
@@ -84,7 +86,8 @@ def worker(args):
             value['fourier_config']=dict(blocks=[blocks]*3,block_res=64,pad_mult=fourier.pad_mult,spectra_real_imag_dtype=str(fourier.F_blk_ri_0.dtype))
         contrast=[None];density_count=[0]
         def density(vol,c):contrast[0]=float(c);density_count[0]+=1;return cache(vol,c) if cache else transform_hu_to_density(vol,c)
-        adapter=SpeedRenderAdapter(native,(lambda matrices,c:fourier.forward_from_lattice(matrices,lattice,contrast=c)) if fourier else None,lambda:contrast[0])
+        adapter=SpeedRenderAdapter(native,(lambda matrices,c:fourier.forward_from_lattice(matrices,lattice,contrast=c)) if fourier else None,lambda:contrast[0],predicts=not pose_only)
+        intervals=('target','model') if pose_only else ('target','model','prediction')
         events={k:torch.cuda.Event(enable_timing=True) for k in ('target_start','target_end','model_start','model_end','prediction_start','prediction_end','end')}
         probe_needed=[True];image_grad=[None]
         def capture_image_grad(g):image_grad[0]=g.detach()
@@ -136,22 +139,23 @@ def worker(args):
                 write_new(args.output/f'update-{step+1:04d}-started.json',dict(step=step+1))
                 before_backend=dict(backend);before_backward=dict(backward);image_grad[0]=None
                 assert_runtime(identity['reproducibility']);sync();begin=time.perf_counter();log,_,_=trainer.step(step,None);events['end'].record();sync();elapsed=time.perf_counter()-begin
-                row=dict(step=step+1,seconds=elapsed,metrics={k:float(v) for k,v in log.items()},gpu_intervals_s={k:events[k+'_start'].elapsed_time(events[k+'_end'])/1000 for k in ('target','model','prediction')},gpu_after_prediction_s=events['prediction_end'].elapsed_time(events['end'])/1000)
+                row=dict(step=step+1,seconds=elapsed,metrics={k:float(v) for k,v in log.items()},gpu_intervals_s={k:events[k+'_start'].elapsed_time(events[k+'_end'])/1000 for k in intervals},**{f'gpu_after_{intervals[-1]}_s':events[intervals[-1]+'_end'].elapsed_time(events['end'])/1000})
                 row.update(backend={k:backend[k]-before_backend[k] for k in backend},backward={k:backward[k]-before_backward[k] for k in backward},image_loss_gradient_norm=float(image_grad[0].norm()) if image_grad[0] is not None else None)
                 value['rows'].append(row);journal.write(json.dumps(json_safe(row),allow_nan=False)+'\n');journal.flush()
                 if not all(math.isfinite(v) for v in row['metrics'].values()):raise ValueError('Nonfinite measured step')
-                if row['image_loss_gradient_norm'] is None or not math.isfinite(row['image_loss_gradient_norm']):raise ValueError('Image-loss gradient missing/nonfinite')
+                if not pose_only and (row['image_loss_gradient_norm'] is None or not math.isfinite(row['image_loss_gradient_norm'])):raise ValueError('Image-loss gradient missing/nonfinite')
                 if fourier and (row['backend']!=dict(triton_slice=1,triton_warp=1,torch_slice=0,torch_warp=0) or row['backward']!=dict(triton_slice_backward=1,triton_warp_backward=1)):raise ValueError('Per-update Fourier dispatch differs')
-                if adapter.counts!=dict(target=step+1,prediction=step+1) or model_calls[0]!=step+1 or density_count[0]!=step+1:raise ValueError('Incomplete real training dispatch')
-                if adapter.target_contrast!=contrast[0] or adapter.prediction_contrast!=contrast[0] or not torch.equal(adapter.world2grid,w2g.matrix) or not torch.equal(adapter.prediction_world2grid,w2g.matrix):raise ValueError('Actual contrast/geometry differs')
+                if adapter.counts!=render_counts(args.arm,step+1) or model_calls[0]!=step+1 or density_count[0]!=step+1:raise ValueError('Incomplete real training dispatch')
+                if adapter.target_contrast!=contrast[0] or not torch.equal(adapter.world2grid,w2g.matrix):raise ValueError('Actual target contrast/geometry differs')
+                if not pose_only and (adapter.prediction_contrast!=contrast[0] or not torch.equal(adapter.prediction_world2grid,w2g.matrix)):raise ValueError('Actual contrast/geometry differs')
                 positive=positive and bool(adapter.target[2].any());require_disjoint(adapter.pose,poses.matrix)
                 for t in (*adapter.target,observed_input[0]):stream.update(bytes.fromhex(sha_tensor(t)))
                 pose_stream.update(bytes.fromhex(sha_tensor(adapter.pose)));pose_stream.update(repr(contrast[0]).encode())
-                prediction_stream.update(bytes.fromhex(sha_tensor(adapter.prediction_pose)))
+                if not pose_only:prediction_stream.update(bytes.fromhex(sha_tensor(adapter.prediction_pose)))
                 if step+1 in (100,250,args.steps):history.append(dict(step=step+1,validation=validate()))
                 if step==0 or step+1==args.steps or (step+1)%100==0:print(args.dataset,args.arm,args.phase,args.repeat,step+1,round(elapsed,4),flush=True)
             sync();loop_s=time.perf_counter()-loop_begin
-            value.update(training_loop_s=loop_s,steady_step_s=statistics.median(r['seconds'] for r in value['rows'][10:]),history=history,pose_contrast_sha256=pose_stream.hexdigest(),input_sha256=stream.hexdigest(),prediction_pose_sha256=prediction_stream.hexdigest())
+            value.update(training_loop_s=loop_s,steady_step_s=statistics.median(r['seconds'] for r in value['rows'][10:]),history=history,pose_contrast_sha256=pose_stream.hexdigest(),input_sha256=stream.hexdigest(),prediction_pose_sha256=None if pose_only else prediction_stream.hexdigest())
             write_new(args.output/'completed-loop.json',json_safe({k:value[k] for k in ('training_loop_s','steady_step_s','history','pose_contrast_sha256','input_sha256','prediction_pose_sha256')}))
         trainer.render_samples=native;acquired=[];trainer.model.eval()
         for view in pinned['views']:
@@ -232,6 +236,6 @@ def controller(args):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--worker',action='store_true');p.add_argument('--dataset',choices=('deepfluoro','femur'));p.add_argument('--arm',choices=ARMS);p.add_argument('--repeat',type=int,choices=(0,1));p.add_argument('--phase',choices=sorted({v[0] for v in BUDGETS.values()}));p.add_argument('--steps',type=int,choices=sorted(BUDGETS))
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--worker',action='store_true');p.add_argument('--dataset',choices=('deepfluoro','femur'));p.add_argument('--arm',choices=ARMS+(POSE_ARM,));p.add_argument('--repeat',type=int,choices=(0,1));p.add_argument('--phase',choices=sorted({v[0] for v in BUDGETS.values()}));p.add_argument('--steps',type=int,choices=sorted(BUDGETS))
     for key in ('data-root','upstream','foundation','warp','output','archive','prepared','private-root'):p.add_argument('--'+key,type=Path)
     p.add_argument('--archive-sha');p.add_argument('--snapshot');p.add_argument('--subject',default='subject01');args=p.parse_args();worker(args) if args.worker else controller(args)

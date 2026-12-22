@@ -234,27 +234,34 @@ def check_launch(slug, results, session_limit_s, reserve_s):
 
 
 def build(out, user, slug, kernel, steps, results, attempt, session_limit_s, allow_dirty=False):
-    from experiments.exp64_nine_patients import HF_REPO, HF_REVISION, KERNELS, ROSTER, TRAIN_TIMEOUT_S, check_roster, load_catalog
-    from experiments.learning_protocol import EXP64_ROSTER, FOUNDATION_REVISION, FOUNDATION_SHA256, XVR_REVISION
-    from experiments.remote_exp52_53 import PIP, PIP_NODEPS, XVR_COMMIT
+    from experiments.exp64_nine_patients import KERNELS, TRAIN_TIMEOUT_S
     if kernel not in KERNELS or steps not in TRAIN_TIMEOUT_S or steps == 32:
         raise ValueError('Kernel or training budget outside the plan')
-    check_launch(slug, results, session_limit_s, NEW_PATIENT_RESERVE_S)
+    return assemble(out, user, slug, kernel, KERNELS[kernel], steps, results, attempt, session_limit_s, NEW_PATIENT_RESERVE_S,
+                    allow_dirty=allow_dirty)
+
+
+def assemble(out, user, slug, kernel, patients, steps, results, attempt, session_limit_s, reserve_s, extras=EXTRAS, cpu_tests=CPU_TESTS,
+             body=BODY, allow_dirty=False):
+    """Write the private kernel folder that runs ``body`` for ``patients``; returns its receipt."""
+    from experiments.exp64_nine_patients import HF_REPO, HF_REVISION, ROSTER, check_roster, load_catalog
+    from experiments.learning_protocol import EXP64_ROSTER, FOUNDATION_REVISION, FOUNDATION_SHA256, XVR_REVISION
+    from experiments.remote_exp52_53 import PIP, PIP_NODEPS, XVR_COMMIT
+    check_launch(slug, results, session_limit_s, reserve_s)
     if XVR_COMMIT != XVR_REVISION:
         raise ValueError('Pinned XVR revisions differ')
     check_roster(json.loads(ROSTER.read_text(encoding='utf-8')), load_catalog())
-    raw, files, origin = source_archive(allow_dirty=allow_dirty)
-    patients = KERNELS[kernel]
+    raw, files, origin = source_archive(allow_dirty=allow_dirty, extras=extras)
     smoke = [next(p for p in patients if p[0] == d) for d in ('deepfluoro', 'femur') if any(p[0] == d for p in patients)]
     meta = dict(kernel=kernel, steps=steps, results=results, attempt=attempt, archive_sha256=hashlib.sha256(raw).hexdigest(),
                 origin=origin, files=files, pip_nodeps=PIP_NODEPS, pip_list=PIP + EXTRA_PIP, xvr_commit=XVR_COMMIT, hf_repo=HF_REPO,
                 hf_revision=HF_REVISION, roster=EXP64_ROSTER, foundation_revision=FOUNDATION_REVISION,
-                foundation_sha256=FOUNDATION_SHA256, cpu_tests=list(CPU_TESTS), patients=[list(p) for p in patients],
-                smoke=[list(p) for p in smoke], session_limit_s=session_limit_s, new_patient_reserve_s=NEW_PATIENT_RESERVE_S,
+                foundation_sha256=FOUNDATION_SHA256, cpu_tests=list(cpu_tests), patients=[list(p) for p in patients],
+                smoke=[list(p) for p in smoke], session_limit_s=session_limit_s, new_patient_reserve_s=reserve_s,
                 root='/tmp/dfvr-src-exp64', work='/kaggle/working', data='/tmp/dfvr-data', upstream='/tmp/xvr-pinned',
                 private='/tmp/dfvr-private', caches='/tmp/dfvr-caches')
     header = f"import base64,json\nSOURCE=base64.b64decode('{base64.b64encode(raw).decode()}')\nMETA=json.loads({json.dumps(json.dumps(meta))})\n"
-    code = header + BODY
+    code = header + body
     compile(code, f'{slug}.py', 'exec')
     receipt = dict({k: v for k, v in meta.items() if k != 'files'}, kernel_sha256=write_kernel(out, user, slug, code), files=len(files))
     (out / 'source-receipt.json').write_text(json.dumps(receipt, indent=1))

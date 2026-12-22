@@ -102,6 +102,12 @@ def summary(arm='cached', steps=500, subject='subject02', **changes):
                              n_samples=500, lr=.001, weight_ncc=1., weight_geo=.01, weight_dice=0., weight_haus=0.),
                  imports_start=dict(diffdrr_files={'a.py': '1'}), imports_end=dict(diffdrr_files={'a.py': '1'}),
                  diffdrr_source={'a.py': '1'}, gpu_uuid='GPU-1', setup_s=20.0, training_loop_s=250.0, checkpoint_sha256='c' * 64)
+    if arm == 'pose':  # exp68: XVR's geodesic_only step has no predicted-pose render, no image gradient and no image term
+        value['counts']['prediction'] = 0
+        del value['image_to_pose_probe']
+        value['config'].update(weight_ncc=0., geodesic_only=True)
+        for row in rows:
+            row.update(image_loss_gradient_norm=None, metrics=dict(mncc=0.0, dgeo=40.0, loss=0.4, kept=1.0))
     if arm == 'fourier2':
         value['fourier_config'] = dict(blocks=[2] * 3, block_res=64, pad_mult=2, spectra_real_imag_dtype='torch.float32')
     value.update(changes)
@@ -155,6 +161,41 @@ class Training(unittest.TestCase):  # R3
             validate_training(value, value['rows'], *receipts(pid=8), self.job(), pid=7)
         with self.assertRaisesRegex(ValueError, 'cold'):
             validate_training(value, value['rows'], *receipts(cache_files={'x': '1'}), self.job(), pid=7)
+
+    def test_pose_only_job_validates_and_fails_closed(self):
+        """exp68: the pose-only job is accepted only if no update rendered or differentiated a predicted image."""
+        from experiments.exp64_nine_patients import training_command, validate_training
+        job = self.job('pose', 2000)
+        for steps in (32, 2000):
+            value = summary('pose', steps)
+            validate_training(value, value['rows'], *receipts(), self.job('pose', steps), pid=7)
+        text = ' '.join(training_command(job, Path('/o/x'), Path('/o/x-env.json'), LongBudget.PATHS))
+        self.assertIn('--arm pose ', text)
+        base = summary('pose', 2000)
+
+        def changed_row(**values):
+            return [*base['rows'][:7], dict(base['rows'][7], **values), *base['rows'][8:]]
+        metrics = base['rows'][7]['metrics']
+        cases = {'image term kept': dict(config=dict(base['config'], weight_ncc=1.)),
+                 'not the pose-only mode': dict(config={k: v for k, v in base['config'].items() if k != 'geodesic_only'}),
+                 'another pose weight': dict(config=dict(base['config'], weight_geo=1.)),
+                 'prediction rendered': dict(counts=dict(target=2000, prediction=2000, model=2000)),
+                 'image gradient seen': dict(rows=changed_row(image_loss_gradient_norm=0.1)),
+                 'image similarity logged': dict(rows=changed_row(metrics=dict(metrics, mncc=0.5))),
+                 'loss is not the pose term': dict(rows=changed_row(metrics=dict(metrics, loss=0.9))),
+                 'more than the pose term with a blank sample': dict(rows=changed_row(metrics=dict(metrics, kept=0.9375, loss=0.43))),
+                 'Fourier backend used': dict(rows=changed_row(backend=dict(triton_slice=1, triton_warp=0, torch_slice=0, torch_warp=0))),
+                 'nonfinite update': dict(rows=changed_row(metrics=dict(metrics, dgeo=float('nan'))))}
+        for name, change in cases.items():
+            value = dict(base, **change)
+            with self.subTest(name), self.assertRaises(ValueError):
+                validate_training(value, value['rows'], *receipts(), job, pid=7)
+        partly_blank = dict(base, rows=changed_row(metrics=dict(metrics, kept=0.9375, loss=0.39)))
+        validate_training(partly_blank, partly_blank['rows'], *receipts(), job, pid=7)  # XVR leaves blank samples out of the loss
+        value = summary('cached', 2000)
+        value['config']['geodesic_only'] = True
+        with self.assertRaisesRegex(ValueError, 'recipe'):  # an image-trained arm must not be a pose-only run
+            validate_training(value, value['rows'], *receipts(), self.job('cached', 2000), pid=7)
 
     def test_order_is_counterbalanced_and_command_carries_subject(self):
         from experiments.exp64_nine_patients import training_command, training_order
@@ -505,6 +546,25 @@ class LongBudget(unittest.TestCase):  # R9: exp65 reruns the nine patients with 
             checkpoints(training, 'deepfluoro', 'subject03', False)
         training['steps'] = 32
         checkpoints(training, 'deepfluoro', 'subject03', True, steps=2000)  # smoke runs train 32 updates whatever the budget
+
+    def test_other_initializers_load_only_when_named(self):
+        """exp68 registers and loads one pose-only network; the default stays exp64's native and Fourier pair."""
+        from experiments.exp64_nine_patients import checkpoints, initializer_order, load_patient
+        pose = {'pose': 'pose'}
+        training, result, journal = patient_record()
+        training['jobs'] = [dict(training['jobs'][0], arm='pose', checkpoint='/p/pose/checkpoint.pt')]
+        rows = [dict(r, initializer='pose') for r in result['rows'] if r['initializer'] == 'native']
+        result.update(rows=rows, checkpoints=dict(pose='a' * 64))
+        self.assertEqual(list(checkpoints(training, 'deepfluoro', 'subject03', False, initializers=pose)), ['pose'])
+        with self.assertRaisesRegex(ValueError, 'arm'):
+            checkpoints(training, 'deepfluoro', 'subject03', False)
+        self.assertEqual(initializer_order('deepfluoro', 'subject03', '000', pose), ['pose'])
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = write_patient(Path(tmp), training, result, rows)
+            unused_key, loaded, times, unused_setup, unused_meta = load_patient(folder, initializers=pose)
+            self.assertEqual((len(loaded), times), (10, dict(pose=500.0)))
+            with self.assertRaises(ValueError):
+                load_patient(folder)
 
     def test_aggregation_checks_the_training_budget(self):
         from experiments.exp64_nine_patients import load_patient

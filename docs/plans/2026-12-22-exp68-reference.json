@@ -1,0 +1,155 @@
+{
+ "2000": {
+  "deepfluoro/subject02": {
+   "initial_model_sha256": "bff00d63191aff22dcaa073fbe22a9c1cc1745d1897ede981b4afffa3698d98a",
+   "initial_optimizer_sha256": "2d3d194bfbe256e3ef63b8f622abd96b51c86b987caf9b87b60f3b211b156bd3",
+   "initial_scheduler_sha256": "d0a1fa16a505b2bf7386a89604b0e87231e51bcd61a54be72b43ff28db66c05d",
+   "input_sha256": "6d6d185de31998d54080d1f4cd8039a5f782d23347b002b0fe32563df298cdee",
+   "pose_contrast_sha256": "440450ca82a490f00370bf57f2e88f468a40eded421df14631f59f2d9c3abf5f",
+   "recipe_sha256": "6e2a49e691873e2164b1c159232ca43d756e86ef03d275c348a529228cd779f4",
+   "software_sha256": "1baea6f7fd757c16521801f22ef182d08492121d3e4b4783e51ee958643eaf4b",
+   "validation_sha256": "cef49ccd491b7a544005122164d085c2fc828ab298c560618451468f59c8a62c54f16d9a7414f028e6bbdd00ca849c998e65ed6628ec508bb74c5bdf5efdad7a",
+   "volume_sha256": "183eb80e9bdc38fc149860c80c59d1ef88a4b93025120b6b003b2c1c7eac7ee4"
+  },
+  "deepfluoro/subject03": {
+   "initial_model_sha256": "bff00d63191aff22dcaa073fbe22a9c1cc1745d1897ede981b4afffa3698d98a",
+   "initial_optimizer_sha256": "2d3d194bfbe256e3ef63b8f622abd96b51c86b987caf9b87b60f3b211b156bd3",
+   "initial_scheduler_sha256": "d0a1fa16a505b2bf7386a89604b0e87231e51bcd61a54be72b43ff28db66c05d",
+   "input_sha256": "33d9b455406b8872dde072e59c67db148875e50358d1cfa4b718fd63e814c788",
+   "pose_contrast_sha256": "440450ca82a490f00370bf57f2e88f468a40eded421df14631f59f2d9c3abf5f",
+   "recipe_sha256": "6e2a49e691873e2164b1c159232ca43d756e86ef03d275c348a529228cd779f4",
+   "software_sha256": "1baea6f7fd757c16521801f22ef182d08492121d3e4b4783e51ee958643eaf4b",
+   "validation_sha256": "cef49ccd491b7a544005122164d085c2fc828ab298c560618451468f59c8a62c73081ea572c6eac33ab017d0496e44e364fb30e9ac4c3531b0c538b20d0d2bf1",
+   "volume_sha256": "a12f62f0306ff2e6a28c4779aa559dfdd86716af6e02eb4682c64614c5671cd4"
+  },
+  "deepfluoro/subject04": {
+   "initial_model_sha256": "bff00d63191aff22dcaa073fbe22a9c1cc1745d1897ede981b4afffa3698d98a",
+   "initial_optimizer_sha256": "2d3d194bfbe256e3ef63b8f622abd96b51c86b987caf9b87b60f3b211b156bd3",
+   "initial_scheduler_sha256": "d0a1fa16a505b2bf7386a89604b0e87231e51bcd61a54be72b43ff28db66c05d",
+   "input_sha256": "84b6494b64e83d943275b02a9d8a341d8335cc62b4416b9537a748a3bfd13ee0",
+   "pose_contrast_sha256": "440450ca82a490f00370bf57f2e88f468a40eded421df14631f59f2d9c3abf5f",
+   "recipe_sha256": "6e2a49e691873e2164b1c159232ca43d756e86ef03d275c348a529228cd779f4",
+   "software_sha256": "1baea6f7fd757c16521801f22ef182d08492121d3e4b4783e51ee958643eaf4b",
+   "validation_sha256": "cef49ccd491b7a544005122164d085c2fc828ab298c560618451468f59c8a62c2f526d4f77c83cb6075c232b291ad15f4403402d961017b02145d6537cd94084",
+   "volume_sha256": "978cc306c7c2e463b24d7853a93b47eb1142f7d24f8aa0aa497c9f89446281ea"
+  },
+  "deepfluoro/subject05": {
+   "initial_model_sha256": "bff00d63191aff22dcaa073fbe22a9c1cc1745d1897ede981b4afffa3698d98a",
+   "initial_optimizer_sha256": "2d3d194bfbe256e3ef63b8f622abd96b51c86b987caf9b87b60f3b211b156bd3",
+   "initial_scheduler_sha256": "d0a1fa16a505b2bf7386a89604b0e87231e51bcd61a54be72b43ff28db66c05d",
+   "input_sha256": "83d0d20b3c7424fdd2edc4d199287d7fe7bac723cf092896238dab2646b8e391",
+   "pose_contrast_sha256": "440450ca82a490f00370bf57f2e88f468a40eded421df14631f59f2d9c3abf5f",
+   "recipe_sha256": "6e2a49e691873e2164b1c159232ca43d756e86ef03d275c348a529228cd779f4",
+   "software_sha256": "1baea6f7fd757c16521801f22ef182d08492121d3e4b4783e51ee958643eaf4b",
+   "validation_sha256": "cef49ccd491b7a544005122164d085c2fc828ab298c560618451468f59c8a62c525b0eb41c6c086a6d98ac61667e854e7b8ce1d63b002e4c535df4e75161abcb",
+   "volume_sha256": "2182b62d7b97be666bf08f8ea5efa7a26c750671bd9aa3e195afd29adfedd60c"
+  },
+  "deepfluoro/subject06": {
+   "initial_model_sha256": "bff00d63191aff22dcaa073fbe22a9c1cc1745d1897ede981b4afffa3698d98a",
+   "initial_optimizer_sha256": "2d3d194bfbe256e3ef63b8f622abd96b51c86b987caf9b87b60f3b211b156bd3",
+   "initial_scheduler_sha256": "d0a1fa16a505b2bf7386a89604b0e87231e51bcd61a54be72b43ff28db66c05d",
+   "input_sha256": "0d69130908e07780b72598ebfceffefa2d167902f51e516957686130ed7a4c3c",
+   "pose_contrast_sha256": "440450ca82a490f00370bf57f2e88f468a40eded421df14631f59f2d9c3abf5f",
+   "recipe_sha256": "6e2a49e691873e2164b1c159232ca43d756e86ef03d275c348a529228cd779f4",
+   "software_sha256": "1baea6f7fd757c16521801f22ef182d08492121d3e4b4783e51ee958643eaf4b",
+   "validation_sha256": "cef49ccd491b7a544005122164d085c2fc828ab298c560618451468f59c8a62c19f53126d37b5cfd9122122eb6eba09a77ebce8fa6b476c2e15b0c9237a4fa3e",
+   "volume_sha256": "33970bc945c45fc682ed7c8ddb5e8a44e7ce1434554a1f9c9fff7d09833a68a1"
+  },
+  "femur/subject02": {
+   "initial_model_sha256": "bff00d63191aff22dcaa073fbe22a9c1cc1745d1897ede981b4afffa3698d98a",
+   "initial_optimizer_sha256": "2d3d194bfbe256e3ef63b8f622abd96b51c86b987caf9b87b60f3b211b156bd3",
+   "initial_scheduler_sha256": "d0a1fa16a505b2bf7386a89604b0e87231e51bcd61a54be72b43ff28db66c05d",
+   "input_sha256": "cf8a2976b359ee1e0d33013745295703d78a0c532ec18c14b1ebb2c50792463f",
+   "pose_contrast_sha256": "c293aa1254be7e73e7f6966e49d9fab01b97fa33869bf777e25a327dca290941",
+   "recipe_sha256": "893da8280a31c1a8d400996004a4ff250f0d6b0759d0a6baccde21fb3222d9f6",
+   "software_sha256": "1baea6f7fd757c16521801f22ef182d08492121d3e4b4783e51ee958643eaf4b",
+   "validation_sha256": "e8368790235e456e3b232ef0a65ac6c41d2de9ec131fcfa9770686a9af7d0eca2febda918c262f730b7fa6871314b78d27e1ac3fc8e196d2dfb327201c57c077",
+   "volume_sha256": "e0cfeeec547c8ec6b7d41b8273c19a0ff5cb94b77ee51b2714e4009fcde8b463"
+  },
+  "femur/subject03": {
+   "initial_model_sha256": "bff00d63191aff22dcaa073fbe22a9c1cc1745d1897ede981b4afffa3698d98a",
+   "initial_optimizer_sha256": "2d3d194bfbe256e3ef63b8f622abd96b51c86b987caf9b87b60f3b211b156bd3",
+   "initial_scheduler_sha256": "d0a1fa16a505b2bf7386a89604b0e87231e51bcd61a54be72b43ff28db66c05d",
+   "input_sha256": "30eb459e8632c498be1eb41df7683efb084333cce8d7045334c00f666f729d01",
+   "pose_contrast_sha256": "c293aa1254be7e73e7f6966e49d9fab01b97fa33869bf777e25a327dca290941",
+   "recipe_sha256": "893da8280a31c1a8d400996004a4ff250f0d6b0759d0a6baccde21fb3222d9f6",
+   "software_sha256": "1baea6f7fd757c16521801f22ef182d08492121d3e4b4783e51ee958643eaf4b",
+   "validation_sha256": "e8368790235e456e3b232ef0a65ac6c41d2de9ec131fcfa9770686a9af7d0ecadcce96dd3d2b253376848c4591812e8d9b9f200b07624fb75b4e0568f8d8a6ee",
+   "volume_sha256": "b68a0b653438c1cb893c5c091efadb589a889327ffcf2371550f5991de6c45de"
+  },
+  "femur/subject04": {
+   "initial_model_sha256": "bff00d63191aff22dcaa073fbe22a9c1cc1745d1897ede981b4afffa3698d98a",
+   "initial_optimizer_sha256": "2d3d194bfbe256e3ef63b8f622abd96b51c86b987caf9b87b60f3b211b156bd3",
+   "initial_scheduler_sha256": "d0a1fa16a505b2bf7386a89604b0e87231e51bcd61a54be72b43ff28db66c05d",
+   "input_sha256": "4944fa66b93a90a7fc802270cd92f398c2ab66bbf80c49226be51fd5c419f796",
+   "pose_contrast_sha256": "c293aa1254be7e73e7f6966e49d9fab01b97fa33869bf777e25a327dca290941",
+   "recipe_sha256": "893da8280a31c1a8d400996004a4ff250f0d6b0759d0a6baccde21fb3222d9f6",
+   "software_sha256": "1baea6f7fd757c16521801f22ef182d08492121d3e4b4783e51ee958643eaf4b",
+   "validation_sha256": "e8368790235e456e3b232ef0a65ac6c41d2de9ec131fcfa9770686a9af7d0eca964cb69188fa175897268eb57ea3a6816da75968a18f45bd553443a16edeb233",
+   "volume_sha256": "8a20d681b5f66166cc8a4fa8f5fddbc8c0d7a8d815af56bb14d463db86e69047"
+  },
+  "femur/subject05": {
+   "initial_model_sha256": "bff00d63191aff22dcaa073fbe22a9c1cc1745d1897ede981b4afffa3698d98a",
+   "initial_optimizer_sha256": "2d3d194bfbe256e3ef63b8f622abd96b51c86b987caf9b87b60f3b211b156bd3",
+   "initial_scheduler_sha256": "d0a1fa16a505b2bf7386a89604b0e87231e51bcd61a54be72b43ff28db66c05d",
+   "input_sha256": "ba6ca398c66244336ba82cac79b1c06b32514f9958f20a819e144c6d8b4d6a64",
+   "pose_contrast_sha256": "c293aa1254be7e73e7f6966e49d9fab01b97fa33869bf777e25a327dca290941",
+   "recipe_sha256": "893da8280a31c1a8d400996004a4ff250f0d6b0759d0a6baccde21fb3222d9f6",
+   "software_sha256": "1baea6f7fd757c16521801f22ef182d08492121d3e4b4783e51ee958643eaf4b",
+   "validation_sha256": "e8368790235e456e3b232ef0a65ac6c41d2de9ec131fcfa9770686a9af7d0eca629c8b04b8f854e6fd7be7015f24f6ff6a241ad4b5186b33275cc29ac8df9709",
+   "volume_sha256": "8bb51b56e30df9e20e204c38829b6796da53325cc695653d6b14214431927f99"
+  }
+ },
+ "32": {
+  "deepfluoro/subject02": {
+   "initial_model_sha256": "bff00d63191aff22dcaa073fbe22a9c1cc1745d1897ede981b4afffa3698d98a",
+   "initial_optimizer_sha256": "2d3d194bfbe256e3ef63b8f622abd96b51c86b987caf9b87b60f3b211b156bd3",
+   "initial_scheduler_sha256": "c1474e2e7b5f99f7826400f167aee8ab81b9fe48fbf7de69e73763ab69ed7f80",
+   "input_sha256": "40e455e97f4b8b0188500d065f2ed6a9ef6b62079e6f84cf850f4f597fe07851",
+   "pose_contrast_sha256": "6783829988ec255941b2897782c376d035d86a874414d7e5b051dc3b5b024c99",
+   "recipe_sha256": "fe594d7a56d8d9f8af254246d8c736148cb0dc592e9354d4df98afb33c91ca55",
+   "software_sha256": "1baea6f7fd757c16521801f22ef182d08492121d3e4b4783e51ee958643eaf4b",
+   "validation_sha256": "cef49ccd491b7a544005122164d085c2fc828ab298c560618451468f59c8a62c54f16d9a7414f028e6bbdd00ca849c998e65ed6628ec508bb74c5bdf5efdad7a",
+   "volume_sha256": "183eb80e9bdc38fc149860c80c59d1ef88a4b93025120b6b003b2c1c7eac7ee4"
+  },
+  "femur/subject02": {
+   "initial_model_sha256": "bff00d63191aff22dcaa073fbe22a9c1cc1745d1897ede981b4afffa3698d98a",
+   "initial_optimizer_sha256": "2d3d194bfbe256e3ef63b8f622abd96b51c86b987caf9b87b60f3b211b156bd3",
+   "initial_scheduler_sha256": "c1474e2e7b5f99f7826400f167aee8ab81b9fe48fbf7de69e73763ab69ed7f80",
+   "input_sha256": "8c6d9c1ce581eead30416840e9b4938eb38ba585c5fdab60db82a0bfacacf887",
+   "pose_contrast_sha256": "b7b2329428ec9a6abf6dafb3e6cceceaeb8b6111a409170a7d1da04077d84f13",
+   "recipe_sha256": "e94c1b6209fc855da6cd66392764e285c6de80f460842e4e80b93a33fab8f45f",
+   "software_sha256": "1baea6f7fd757c16521801f22ef182d08492121d3e4b4783e51ee958643eaf4b",
+   "validation_sha256": "e8368790235e456e3b232ef0a65ac6c41d2de9ec131fcfa9770686a9af7d0eca2febda918c262f730b7fa6871314b78d27e1ac3fc8e196d2dfb327201c57c077",
+   "volume_sha256": "e0cfeeec547c8ec6b7d41b8273c19a0ff5cb94b77ee51b2714e4009fcde8b463"
+  },
+  "femur/subject05": {
+   "initial_model_sha256": "bff00d63191aff22dcaa073fbe22a9c1cc1745d1897ede981b4afffa3698d98a",
+   "initial_optimizer_sha256": "2d3d194bfbe256e3ef63b8f622abd96b51c86b987caf9b87b60f3b211b156bd3",
+   "initial_scheduler_sha256": "c1474e2e7b5f99f7826400f167aee8ab81b9fe48fbf7de69e73763ab69ed7f80",
+   "input_sha256": "18c90969727d600e4421a1071d04a6afdac7538de63384a3bb219e638e8e92df",
+   "pose_contrast_sha256": "b7b2329428ec9a6abf6dafb3e6cceceaeb8b6111a409170a7d1da04077d84f13",
+   "recipe_sha256": "e94c1b6209fc855da6cd66392764e285c6de80f460842e4e80b93a33fab8f45f",
+   "software_sha256": "1baea6f7fd757c16521801f22ef182d08492121d3e4b4783e51ee958643eaf4b",
+   "validation_sha256": "e8368790235e456e3b232ef0a65ac6c41d2de9ec131fcfa9770686a9af7d0eca629c8b04b8f854e6fd7be7015f24f6ff6a241ad4b5186b33275cc29ac8df9709",
+   "volume_sha256": "8bb51b56e30df9e20e204c38829b6796da53325cc695653d6b14214431927f99"
+  }
+ },
+ "archives": {
+  "outputs/refinement-budget-20261205/nine-patients-2000/colab-b/exp65-results.zip": "6d454cb37936d014bb2842f0d8aedec292e3822d7fc61af52c87fb7c50f27e5c",
+  "outputs/refinement-budget-20261205/nine-patients-2000/kaggle-a/exp65-results.zip": "7d1985d0e48eb7d03b9efc2cb0b2e040651d418a12583fcf07dc472959552cc0"
+ },
+ "plan": "docs/plans/2026-12-22-exp68-pose-only-control.md",
+ "protocol_sha256": {
+  "deepfluoro/subject02": "f186a154d1f025deccf45f60cb6bf929720b96882e6b3490fc8892e8255b4389",
+  "deepfluoro/subject03": "11fde6e18c8803211acc063e7f87ffc14d3695f2d8a8f42b75b19aa1ccbd11be",
+  "deepfluoro/subject04": "5049a210668494cbbfea6de147714226765dac05ca0e63156a2d0d6428724cf9",
+  "deepfluoro/subject05": "dce1275638017201f00747d7dbcb0eeb1b2a84b0179610c352bc2e7a9006b260",
+  "deepfluoro/subject06": "cecc47903ea05e4b8b8ccc57707bc96b5be43d16db5915a7d673e0d423415645",
+  "femur/subject02": "bcafe78292242d51a27a9136943a2e8f98352d9b69e7af903074910f09dfe0cd",
+  "femur/subject03": "1669aaab9d302834c654df6ca54b96e831a4f348f4ae65087eaf01b81f26013f",
+  "femur/subject04": "bc70de268d90f12b306c4f89dcb6d0e44f8143df8fcfbb4c7449356c5de2c016",
+  "femur/subject05": "53b3bceae4dfda26bd2e0878038833df2e80f9bbacd386226693c151166118d6"
+ },
+ "schema": "DFVR-EXP68-POSE-ONLY-1"
+}
