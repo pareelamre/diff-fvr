@@ -47,7 +47,7 @@ No TeX is installed locally; the draft PDFs were compiled with TeX Live on a Col
 ## Author checklist before submission
 
 - [ ] Co-author names, affiliations, corresponding author (placeholders in `main.tex`).
-- [ ] Concurrent-submission check against *Array* ARRAY-D-26-08644 (IEEE and Elsevier policies); approve the overlap wording in the Discussion. See `docs/embc2027/embc_vs_array_scope.md`.
+- [ ] Concurrent-submission check against *Array* ARRAY-D-26-08644 (IEEE and Elsevier policies); approve the overlap wording in the Discussion. The scope note is not included in the current version of this repository.
 - [ ] AI-assistance disclosure: tools, versions, affected sections (placeholder in Acknowledgment).
 - [ ] Dataset licenses: DeepFluoro CC BY-NC 4.0; Femur and Ljubljana CC BY-NC-ND 4.0. The draft shows no dataset images. If acquired images are added (for example the *Array* overview panels), confirm that Rob Grupp's DeepFluoro permission extends to this IEEE paper, and avoid derivatives of the ND-licensed sets.
 - [ ] Final PDF check in the official EMBC template and IEEE PDF eXpress if required.
