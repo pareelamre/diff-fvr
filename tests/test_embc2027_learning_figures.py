@@ -1,0 +1,131 @@
+"""Selection, exclusion and counting checks behind the learning-centred EMBC 2027 figures (synthetic inputs). covers: R1, R2, R3"""
+import unittest
+
+import numpy as np
+
+from experiments import make_embc2027_learning_figures as lf
+
+H, C, M = lf.HYBRID, lf.BASE, lf.MATCHED
+SHARED = lf.SHARED_WITH_ARRAY
+KEY = ('femur', 'subject02')
+
+
+def run(native=10.0, fourier=5.0, source='a', key=KEY, streams=('s', 's')):
+    return dict(key=key, source=source, arms={
+        'native': dict(training_s=native, samples=streams[0]), 'fourier': dict(training_s=fourier, samples=streams[1])})
+
+
+REPORTED = {KEY: dict(archive_sha256='a', training_s=dict(native=10.0, fourier=5.0))}
+
+
+class Select(unittest.TestCase):
+    def test_takes_the_run_behind_the_reported_times(self):
+        superseded = run(native=11.0, source='b')
+        self.assertEqual(lf.select_runs([superseded, run()], REPORTED), {KEY: run()['arms']})
+
+    def test_refuses_no_match_and_two_matches(self):
+        for found in ([], [run(native=11.0)], [run(source='b')], [run(), run()]):
+            with self.assertRaisesRegex(ValueError, 'femur subject02'):
+                lf.select_runs(found, REPORTED)
+
+    def test_refuses_arms_trained_on_different_samples(self):
+        with self.assertRaisesRegex(ValueError, 'samples'):
+            lf.select_runs([run(streams=('s', 't'))], REPORTED)
+
+
+def row(case='femur_subject02_06-17', tier='native', init=30.0, xvr=5.0, dataset='femur', study='views', **arms):
+    return dict(study=study, dataset=dataset, case_id=case, tier=tier, init_mtre_mm=init, xvr_single_view_mtre_mm=xvr,
+                arms={a: dict(success=ok) for a, ok in arms.items()})
+
+
+class Exclude(unittest.TestCase):
+    def pair(self):
+        return [row(SHARED, t, dataset='deepfluoro', **{H: True, C: True, M: True}) for t in ('native', 'fourier')]
+
+    def test_drops_both_starts_of_the_shared_pair_only(self):
+        other = row(**{H: True, C: False, M: False})
+        self.assertEqual(lf.without_shared(self.pair() + [other]), [other])
+
+    def test_refuses_when_the_pair_is_not_there_exactly_once_per_initializer(self):
+        for rows in ([], self.pair()[:1], self.pair() + self.pair()[:1]):
+            with self.assertRaisesRegex(ValueError, SHARED):
+                lf.without_shared(rows)
+
+
+class Bins(unittest.TestCase):
+    def test_counts_every_start_once_with_its_own_denominator(self):
+        rows = [row(init=0.0, xvr=1.0, **{H: True, C: True, M: False}), row(init=20.0, **{H: True, C: False, M: False}),
+                row(init=500.0, **{H: False, C: False, M: False})]
+        bins = lf.error_bins(rows, (0, 20, 40, np.inf))
+        self.assertEqual([b['n'] for b in bins], [1, 1, 1])
+        self.assertEqual([b['success'][H] for b in bins], [1, 1, 0])
+        self.assertEqual([b['success'][lf.XVR] for b in bins], [1, 0, 0])
+
+    def test_refuses_a_start_outside_the_bins(self):
+        with self.assertRaisesRegex(ValueError, 'outside'):
+            lf.error_bins([row(init=50.0, **{H: True, C: True, M: True})], (0, 20, 40))
+
+
+class Cost(unittest.TestCase):
+    def log(self, prediction):
+        n = 40
+        return dict(seconds=np.full(n, 1.0), target=np.full(n, 0.4), network=np.full(n, 0.01), prediction=np.full(n, prediction))
+
+    def test_rest_is_the_median_of_each_update_s_remainder(self):
+        log = self.log(0.3)
+        log['seconds'], log['prediction'] = np.tile([1.0, 1.2, 1.4], 14)[:40], np.tile([0.3, 0.1, 0.2], 14)[:40]  # remainders 0.29, 0.69, 0.79
+        self.assertAlmostEqual(lf.update_cost([log])['rest'], 0.69)
+
+    def test_segments_sum_to_the_update_and_skip_the_first_updates(self):
+        slow = self.log(0.3)
+        slow['prediction'][:lf.SKIP] = 0.9
+        cost = lf.update_cost([slow, slow, slow])
+        self.assertAlmostEqual(cost['prediction'], 0.3)
+        self.assertAlmostEqual(sum(cost[k] for k in lf.SEGMENTS), cost['update'])
+
+
+class Curve(unittest.TestCase):
+    def test_time_is_cumulative_and_the_value_a_running_median(self):
+        logs = [dict(seconds=np.full(200, 2.0), pose=np.r_[np.full(199, 5.0), 1000.0]) for _ in range(3)]
+        minutes, mid, low, high = lf.curve(logs)
+        self.assertAlmostEqual(minutes[-1], 200 * 2.0 / 60)
+        self.assertTrue(np.all(np.diff(minutes) > 0))
+        self.assertTrue(np.allclose(mid, 5.0) and np.allclose(low, 5.0) and np.allclose(high, 5.0))
+
+
+class Gate(unittest.TestCase):
+    def native(self, n):
+        rows = [dict(rotation_cosine=0.4, translation_cosine=-0.5)] * n
+        other = dict(blocks=2, precision='bfloat16', rows=[])
+        return dict(datasets=[dict(dataset='femur', qualification=dict(configurations=[other, dict(blocks=2, precision='float32', rows=rows)]))])
+
+    def test_keeps_the_sign_and_requires_every_probe(self):
+        self.assertEqual(lf.gate(self.native(lf.rf.PROBES)), dict(femur=(0.4, -0.5)))
+        with self.assertRaisesRegex(ValueError, 'probes'):
+            lf.gate(self.native(lf.rf.PROBES - 1))
+
+
+class Failures(unittest.TestCase):
+    def errors(self, lost=(True, True), other=True):
+        far = [dict(dataset='femur', subject='subject04', ok=not gone, init_mm=60.0 + 40 * n, rotation_deg=15.4 + 60 * n) for n, gone in enumerate(lost)]
+        return far + [dict(dataset='femur', subject='subject05', ok=other, init_mm=92.6, rotation_deg=24.6),
+                      dict(dataset='deepfluoro', subject='subject02', ok=True, init_mm=10.0, rotation_deg=3.0)]
+
+    def test_reports_the_errors_of_the_lost_specimen_and_the_largest_recovered_ones(self):
+        self.assertEqual(lf.failures(self.errors()), dict(
+            LearnLost='2', LearnLostInit='60--100', LearnLostRot='15--75', LearnKept='2/2', LearnKeptInit='93', LearnKeptRot='25'))
+
+    def test_refuses_when_the_failures_are_not_exactly_the_starts_of_femur04(self):
+        for errors in (self.errors(lost=(True, False)), self.errors(other=False)):
+            with self.assertRaisesRegex(ValueError, 'Femur04'):
+                lf.failures(errors)
+
+
+class Closer(unittest.TestCase):
+    def test_counts_views_and_specimens_where_fourier_training_starts_closer(self):
+        starts = {('femur', 'subject02', '06'): (30.0, 20.0), ('femur', 'subject02', '07'): (30.0, 10.0), ('femur', 'subject03', '01'): (10.0, 20.0)}
+        self.assertEqual(lf.closer(starts), dict(views=(2, 3), specimens=(1, 2), median=(30.0, 20.0)))
+
+
+if __name__ == '__main__':
+    unittest.main()

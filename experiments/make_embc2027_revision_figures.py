@@ -230,9 +230,9 @@ def draw_pipeline(plt, s, image, row, points):
         ax.axis('off')
 
 
-def draw_caching(s, stage):
-    s.title(0.02, 1.87, 'b', 'Two cached spectra give any bone contrast')
-    y, side = 2.22, 0.64
+def draw_caching(s, stage, top=1.87):
+    s.title(0.02, top, 'b', 'Two cached spectra give any bone contrast')
+    y, side = top + 0.35, 0.64
     tiles = [(0.02, stage['slices'][0], 'CT'), (0.90, stage['slices'][1], 'Base $B_0$'),
              (1.62, stage['slices'][2], 'Bone $B_1$'),
              *[(3.06 + 0.70 * n, stage['contrast'][n], f'$c={c}$') for n, c in enumerate((1, 5, 10))]]
@@ -250,9 +250,9 @@ def draw_caching(s, stage):
            r'+c\,\mathcal{P}_\theta(B_1)\}/V(c)$', ha='center', fontsize=7)
 
 
-def draw_gradients(s, cosine):
-    s.title(5.33, 1.87, 'c', 'Pose-gradient check')
-    ax = s.axes(5.36, 2.18, 0.82, 0.70)
+def draw_gradients(s, cosine, top=1.87):
+    s.title(5.33, top, 'c', 'Pose-gradient check')
+    ax = s.axes(5.36, top + 0.31, 0.82, 0.70)
     angle = np.arccos(cosine)
     for a, color in ((0, COLORS[BASE]), (angle, COLORS[HYBRID])):
         ax.annotate('', xy=(np.cos(a), np.sin(a)), xytext=(0, 0),
@@ -265,7 +265,7 @@ def draw_gradients(s, cosine):
     ax.set(xlim=(-0.05, 1.12), ylim=(-0.2, 1.05), aspect='equal')
     ax.axis('off')
     for k, line in enumerate(('Rotation gradients', 'disagree, yet', 'Fourier-trained', 'XVR matched native', 'training (Table I)')):
-        s.text(6.26, 2.21 + 0.13 * k, line, fontsize=7)
+        s.text(6.26, top + 0.34 + 0.13 * k, line, fontsize=7)
 
 
 def draw_method(plt, stage, row, points, cosine, path):
