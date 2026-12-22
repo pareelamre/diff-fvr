@@ -30,10 +30,27 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      # docs/ also holds research notes; publish only the site's own files.
+      - name: Stage site files
+        env:
+          SITE_DIR: ${{ runner.temp }}/site
+        run: |
+          set -euo pipefail
+          rm -rf "$SITE_DIR"
+          mkdir -p "$SITE_DIR"
+          for f in index.html spine_registration_simulator.html METHOD_NAMING.md; do
+            if [ ! -f "docs/$f" ] || [ -L "docs/$f" ]; then
+              echo "::error::docs/$f is missing or a link; nothing was deployed"
+              exit 1
+            fi
+            cp "docs/$f" "$SITE_DIR/$f"
+          done
+          ls -l "$SITE_DIR"
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: 'docs/'
+          path: ${{ runner.temp }}/site
 
       - name: Deploy to GitHub Pages
         id: deployment
