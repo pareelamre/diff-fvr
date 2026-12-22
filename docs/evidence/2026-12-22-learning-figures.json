@@ -1,0 +1,1507 @@
+{
+ "schema": "DFVR-EMBC-LEARNING-FIGURES-1",
+ "inputs": {
+  "exp67_summary": "3dc16b90159f12532b3e005726a8d59b663b93526e7d6d738286f790614611aa",
+  "exp67_views": "843ba3f3b954db2eda99e8a7b65d961f1c6c8fbe19b280099361bad35f55017c",
+  "stage": "292d040d19c3789e558a54a73cf89055d59fc3e005cb0326333564d92e58691e",
+  "gradients": "d03aac73e96b901135655b081ab82072fe74e466a72e48b07d83b6c670923bfd",
+  "training": {
+   "500": {
+    "kaggle-a/exp64-results.zip": "3104746e54f5be98eb53a2297ebba02f397ce0049f5f8f03a8ed8eb966f0203b",
+    "kaggle-b/exp64-results.zip": "b81625aaee8dbded3fc738031b07a78779460aa997b806557fb0fd50ae4c5b31",
+    "kaggle-b-attempt3/exp64-results.zip": "288faa4946b19cfb5ddb9845a4aa75d2db8b89fd9a1c39041dd6834e4c14bb67"
+   },
+   "2000": {
+    "kaggle-a/exp65-results.zip": "7d1985d0e48eb7d03b9efc2cb0b2e040651d418a12583fcf07dc472959552cc0",
+    "colab-b/exp65-results.zip": "6d454cb37936d014bb2842f0d8aedec292e3822d7fc61af52c87fb7c50f27e5c"
+   }
+  },
+  "bone-capture": "ed0326b5f7935a7d365d2f6957f86e6f888f814cc995697d8bd41cf4e6ec72cc",
+  "vessel-capture-a": "a14d39a252931b1fb9bc652b86e8d5de9ebcf01e9bbc8adc3b655320a7d9b10c",
+  "vessel-capture-b": "cc22113c8334bf616a90cfd79471c3d2782d5c9442078f11f040e71de567dfd3",
+  "vessel-capture-c": "4c7181ac04e58cf94687f710edf9bb7a9e63e3fc3f63d638c3239a345d1b9fa2",
+  "vessel-control-a": "06bbc76c74bcb9af89f8d2a4f08ec9dc88198b3290f69124e148aacfeb389655",
+  "vessel-control-b": "7df04ddcf4ea578e58c76962ce645def5645022e088cb228e152b537df2a9823",
+  "vessel-control-c": "3435a1feb234754db49377af408a1d5be0ecddc3f0512556d91db40e6b5a4701"
+ },
+ "excluded": {
+  "case": "deepfluoro_subject03_010-016",
+  "starts": 2,
+  "reason": "identical to a pair of the related Array manuscript",
+  "outcomes": {
+   "native": {
+    "hybrid-SDS-SH80": true,
+    "spatial-C64": true,
+    "spatial-C64-matched": true,
+    "xvr-single-view": true
+   },
+   "fourier": {
+    "hybrid-SDS-SH80": true,
+    "spatial-C64": true,
+    "spatial-C64-matched": true,
+    "xvr-single-view": true
+   }
+  }
+ },
+ "omitted": "pelvic starts around the reference pose, which the Array manuscript evaluates",
+ "update_cost_s": {
+  "native": {
+   "update": 1.005647867499988,
+   "target": 0.37581141662597656,
+   "network": 0.013267055988311767,
+   "prediction": 0.3780942535400391,
+   "rest": 0.244660466002053
+  },
+  "fourier": {
+   "update": 0.5401225079999676,
+   "target": 0.3758697052001953,
+   "network": 0.01325055980682373,
+   "prediction": 0.0071823358535766605,
+   "rest": 0.14376959361640732
+  }
+ },
+ "gate_cosines": {
+  "deepfluoro": [
+   0.7573897828797644,
+   0.8082338036745159
+  ],
+  "femur": [
+   0.4463114270270803,
+   -0.48974623192540623
+  ]
+ },
+ "pose_error_ratio_per_update": {
+  "low": 0.8826107063878748,
+  "high": 1.0524774349468253
+ },
+ "training": {
+  "500": {
+   "deepfluoro subject02": {
+    "native": {
+     "training_s": 523.2579850160001,
+     "held_out_mm": 26.4110164642334
+    },
+    "fourier": {
+     "training_s": 295.76380932999996,
+     "held_out_mm": 17.296142578125
+    }
+   },
+   "deepfluoro subject03": {
+    "native": {
+     "training_s": 527.9700313010003,
+     "held_out_mm": 27.916316986083984
+    },
+    "fourier": {
+     "training_s": 300.098145424,
+     "held_out_mm": 19.033634185791016
+    }
+   },
+   "deepfluoro subject04": {
+    "native": {
+     "training_s": 532.9353692889999,
+     "held_out_mm": 28.001619338989258
+    },
+    "fourier": {
+     "training_s": 303.11811679500033,
+     "held_out_mm": 22.933584213256836
+    }
+   },
+   "deepfluoro subject05": {
+    "native": {
+     "training_s": 529.6032227920005,
+     "held_out_mm": 19.985919952392578
+    },
+    "fourier": {
+     "training_s": 299.40355333800017,
+     "held_out_mm": 16.505115509033203
+    }
+   },
+   "deepfluoro subject06": {
+    "native": {
+     "training_s": 520.4915000169995,
+     "held_out_mm": 22.60424041748047
+    },
+    "fourier": {
+     "training_s": 293.09598974600067,
+     "held_out_mm": 15.910926818847656
+    }
+   },
+   "femur subject02": {
+    "native": {
+     "training_s": 538.099187116,
+     "held_out_mm": 24.026317596435547
+    },
+    "fourier": {
+     "training_s": 303.47603263300016,
+     "held_out_mm": 24.57393455505371
+    }
+   },
+   "femur subject03": {
+    "native": {
+     "training_s": 544.5490485589999,
+     "held_out_mm": 30.079694747924805
+    },
+    "fourier": {
+     "training_s": 308.44247511599974,
+     "held_out_mm": 25.70440101623535
+    }
+   },
+   "femur subject04": {
+    "native": {
+     "training_s": 535.2260387700003,
+     "held_out_mm": 40.076683044433594
+    },
+    "fourier": {
+     "training_s": 301.7183291510005,
+     "held_out_mm": 24.51209831237793
+    }
+   },
+   "femur subject05": {
+    "native": {
+     "training_s": 540.5889090340006,
+     "held_out_mm": 32.084007263183594
+    },
+    "fourier": {
+     "training_s": 307.2941478499997,
+     "held_out_mm": 25.77411651611328
+    }
+   }
+  },
+  "2000": {
+   "deepfluoro subject02": {
+    "native": {
+     "training_s": 2040.6803821,
+     "held_out_mm": 16.362497329711914
+    },
+    "fourier": {
+     "training_s": 1116.9165761090003,
+     "held_out_mm": 14.148550033569336
+    }
+   },
+   "deepfluoro subject03": {
+    "native": {
+     "training_s": 2055.816403217,
+     "held_out_mm": 18.32792091369629
+    },
+    "fourier": {
+     "training_s": 1127.752516043999,
+     "held_out_mm": 14.349869728088379
+    }
+   },
+   "deepfluoro subject04": {
+    "native": {
+     "training_s": 2068.124384332001,
+     "held_out_mm": 16.913084030151367
+    },
+    "fourier": {
+     "training_s": 1133.3511988830014,
+     "held_out_mm": 14.636299133300781
+    }
+   },
+   "deepfluoro subject05": {
+    "native": {
+     "training_s": 2057.687020530999,
+     "held_out_mm": 12.641104698181152
+    },
+    "fourier": {
+     "training_s": 1126.9901712360006,
+     "held_out_mm": 10.768321990966797
+    }
+   },
+   "deepfluoro subject06": {
+    "native": {
+     "training_s": 2032.0916109229984,
+     "held_out_mm": 12.286832809448242
+    },
+    "fourier": {
+     "training_s": 1111.8062134549982,
+     "held_out_mm": 12.785928726196289
+    }
+   },
+   "femur subject02": {
+    "native": {
+     "training_s": 2029.920895831,
+     "held_out_mm": 15.943893432617188
+    },
+    "fourier": {
+     "training_s": 1105.6429506309996,
+     "held_out_mm": 13.18779182434082
+    }
+   },
+   "femur subject03": {
+    "native": {
+     "training_s": 2052.3229207589993,
+     "held_out_mm": 17.29146385192871
+    },
+    "fourier": {
+     "training_s": 1112.0359275829996,
+     "held_out_mm": 10.918134689331055
+    }
+   },
+   "femur subject04": {
+    "native": {
+     "training_s": 2029.9474111759992,
+     "held_out_mm": 11.033790588378906
+    },
+    "fourier": {
+     "training_s": 1106.798103014,
+     "held_out_mm": 8.30362319946289
+    }
+   },
+   "femur subject05": {
+    "native": {
+     "training_s": 2095.304281642002,
+     "held_out_mm": 16.216632843017578
+    },
+    "fourier": {
+     "training_s": 1147.534261883,
+     "held_out_mm": 9.92121696472168
+    }
+   }
+  }
+ },
+ "view_starts_mm": {
+  "500": {
+   "deepfluoro subject02 000": [
+    57.82053756713867,
+    42.717002868652344
+   ],
+   "deepfluoro subject02 005": [
+    13.129254341125488,
+    4.48384952545166
+   ],
+   "deepfluoro subject02 010": [
+    57.537635803222656,
+    53.20475387573242
+   ],
+   "deepfluoro subject02 015": [
+    82.60362243652344,
+    51.11956024169922
+   ],
+   "deepfluoro subject02 020": [
+    101.55008697509766,
+    77.08556365966797
+   ],
+   "deepfluoro subject02 025": [
+    23.947580337524414,
+    20.17608642578125
+   ],
+   "deepfluoro subject02 030": [
+    11.743351936340332,
+    25.553733825683594
+   ],
+   "deepfluoro subject02 035": [
+    59.88166427612305,
+    43.24003601074219
+   ],
+   "deepfluoro subject02 040": [
+    35.345298767089844,
+    19.397974014282227
+   ],
+   "deepfluoro subject02 045": [
+    52.58198928833008,
+    51.23752212524414
+   ],
+   "deepfluoro subject02 050": [
+    28.927242279052734,
+    32.46110153198242
+   ],
+   "deepfluoro subject02 055": [
+    10.391322135925293,
+    15.670419692993164
+   ],
+   "deepfluoro subject02 060": [
+    23.003828048706055,
+    14.59895133972168
+   ],
+   "deepfluoro subject02 065": [
+    15.439866065979004,
+    7.740718841552734
+   ],
+   "deepfluoro subject02 070": [
+    46.168453216552734,
+    49.10317611694336
+   ],
+   "deepfluoro subject02 075": [
+    5.3742241859436035,
+    14.673556327819824
+   ],
+   "deepfluoro subject02 080": [
+    11.798495292663574,
+    25.72677230834961
+   ],
+   "deepfluoro subject02 085": [
+    7.901635646820068,
+    5.245266914367676
+   ],
+   "deepfluoro subject02 090": [
+    99.14363098144531,
+    71.20343017578125
+   ],
+   "deepfluoro subject02 095": [
+    79.7326889038086,
+    36.56618881225586
+   ],
+   "deepfluoro subject02 100": [
+    10.540264129638672,
+    18.034345626831055
+   ],
+   "deepfluoro subject03 000": [
+    13.356038093566895,
+    5.514410018920898
+   ],
+   "deepfluoro subject03 005": [
+    9.543651580810547,
+    13.394731521606445
+   ],
+   "deepfluoro subject03 010": [
+    18.85654640197754,
+    11.618500709533691
+   ],
+   "deepfluoro subject03 015": [
+    35.601959228515625,
+    22.55796241760254
+   ],
+   "deepfluoro subject03 020": [
+    19.935962677001953,
+    8.99787425994873
+   ],
+   "deepfluoro subject04 000": [
+    72.71951293945312,
+    70.01429748535156
+   ],
+   "deepfluoro subject04 005": [
+    8.182395935058594,
+    10.310551643371582
+   ],
+   "deepfluoro subject04 010": [
+    18.836673736572266,
+    39.00437545776367
+   ],
+   "deepfluoro subject04 015": [
+    9.22126579284668,
+    15.063937187194824
+   ],
+   "deepfluoro subject04 020": [
+    25.411903381347656,
+    47.2789421081543
+   ],
+   "deepfluoro subject04 025": [
+    66.77104949951172,
+    47.4994010925293
+   ],
+   "deepfluoro subject04 030": [
+    72.737060546875,
+    63.190982818603516
+   ],
+   "deepfluoro subject04 035": [
+    43.37278747558594,
+    39.616127014160156
+   ],
+   "deepfluoro subject04 040": [
+    68.10393524169922,
+    53.27407455444336
+   ],
+   "deepfluoro subject04 045": [
+    49.009586334228516,
+    45.45457458496094
+   ],
+   "deepfluoro subject05 000": [
+    4.683825492858887,
+    20.117023468017578
+   ],
+   "deepfluoro subject05 005": [
+    7.563138961791992,
+    6.616905689239502
+   ],
+   "deepfluoro subject05 010": [
+    26.368711471557617,
+    35.29975128173828
+   ],
+   "deepfluoro subject05 015": [
+    10.082228660583496,
+    7.338651657104492
+   ],
+   "deepfluoro subject05 020": [
+    10.93026351928711,
+    18.693931579589844
+   ],
+   "deepfluoro subject05 025": [
+    10.018716812133789,
+    17.25409507751465
+   ],
+   "deepfluoro subject05 030": [
+    39.76127243041992,
+    37.5058708190918
+   ],
+   "deepfluoro subject05 035": [
+    14.112076759338379,
+    21.803773880004883
+   ],
+   "deepfluoro subject05 040": [
+    8.337445259094238,
+    11.901884078979492
+   ],
+   "deepfluoro subject05 045": [
+    6.063321113586426,
+    5.951231479644775
+   ],
+   "deepfluoro subject05 050": [
+    21.89946937561035,
+    37.66490936279297
+   ],
+   "deepfluoro subject06 000": [
+    34.33161544799805,
+    32.76531982421875
+   ],
+   "deepfluoro subject06 005": [
+    16.856229782104492,
+    8.419055938720703
+   ],
+   "deepfluoro subject06 010": [
+    21.44856071472168,
+    7.228383541107178
+   ],
+   "deepfluoro subject06 015": [
+    21.515796661376953,
+    28.09393882751465
+   ],
+   "deepfluoro subject06 020": [
+    20.226551055908203,
+    10.746758460998535
+   ],
+   "femur subject02 04": [
+    84.11685180664062,
+    52.73130416870117
+   ],
+   "femur subject02 06": [
+    61.01492691040039,
+    43.70511245727539
+   ],
+   "femur subject02 07": [
+    80.33523559570312,
+    50.61897277832031
+   ],
+   "femur subject02 08": [
+    74.85367584228516,
+    72.30902862548828
+   ],
+   "femur subject02 11": [
+    84.32636260986328,
+    27.68667221069336
+   ],
+   "femur subject02 12": [
+    128.3687286376953,
+    86.3305435180664
+   ],
+   "femur subject02 13": [
+    105.3502197265625,
+    55.86454391479492
+   ],
+   "femur subject02 14": [
+    104.18779754638672,
+    25.98240089416504
+   ],
+   "femur subject02 15": [
+    59.890296936035156,
+    20.544281005859375
+   ],
+   "femur subject02 16": [
+    78.3296890258789,
+    41.03779983520508
+   ],
+   "femur subject02 17": [
+    29.65974235534668,
+    11.671480178833008
+   ],
+   "femur subject03 09": [
+    48.54964065551758,
+    18.10459327697754
+   ],
+   "femur subject03 10": [
+    52.89788818359375,
+    15.68729305267334
+   ],
+   "femur subject03 13": [
+    60.0206413269043,
+    36.28762435913086
+   ],
+   "femur subject03 14": [
+    48.42112350463867,
+    13.545944213867188
+   ],
+   "femur subject03 15": [
+    53.430152893066406,
+    11.92992115020752
+   ],
+   "femur subject03 16": [
+    42.56666564941406,
+    15.06640625
+   ],
+   "femur subject03 17": [
+    86.19283294677734,
+    43.2476806640625
+   ],
+   "femur subject03 18": [
+    67.31666564941406,
+    42.80136489868164
+   ],
+   "femur subject03 19": [
+    73.31246185302734,
+    49.49106979370117
+   ],
+   "femur subject03 20": [
+    20.697067260742188,
+    30.523767471313477
+   ],
+   "femur subject04 08": [
+    159.72071838378906,
+    140.17405700683594
+   ],
+   "femur subject04 09": [
+    165.2694549560547,
+    127.02074432373047
+   ],
+   "femur subject04 12": [
+    135.26861572265625,
+    105.44316864013672
+   ],
+   "femur subject04 15": [
+    157.5567169189453,
+    133.09103393554688
+   ],
+   "femur subject04 16": [
+    216.415771484375,
+    197.77352905273438
+   ],
+   "femur subject04 17": [
+    80.55084228515625,
+    78.74588012695312
+   ],
+   "femur subject04 18": [
+    105.51316833496094,
+    101.82588195800781
+   ],
+   "femur subject04 20": [
+    95.39384460449219,
+    97.55767059326172
+   ],
+   "femur subject04 21": [
+    104.06204223632812,
+    107.95634460449219
+   ],
+   "femur subject05 09": [
+    21.41717529296875,
+    38.19376754760742
+   ],
+   "femur subject05 13": [
+    43.09159851074219,
+    75.26020050048828
+   ],
+   "femur subject05 16": [
+    62.74138641357422,
+    118.68119049072266
+   ],
+   "femur subject05 18": [
+    146.6368865966797,
+    139.44775390625
+   ],
+   "femur subject05 19": [
+    125.74028778076172,
+    174.2864532470703
+   ],
+   "femur subject05 20": [
+    95.57099151611328,
+    134.7071075439453
+   ],
+   "femur subject05 21": [
+    130.78045654296875,
+    149.28591918945312
+   ],
+   "femur subject05 22": [
+    87.29948425292969,
+    86.32355499267578
+   ],
+   "femur subject05 24": [
+    95.71768951416016,
+    78.95125579833984
+   ]
+  },
+  "2000": {
+   "deepfluoro subject02 000": [
+    33.01502990722656,
+    39.412086486816406
+   ],
+   "deepfluoro subject02 005": [
+    17.16131591796875,
+    13.939851760864258
+   ],
+   "deepfluoro subject02 010": [
+    35.60774230957031,
+    50.812644958496094
+   ],
+   "deepfluoro subject02 015": [
+    62.867706298828125,
+    60.875797271728516
+   ],
+   "deepfluoro subject02 020": [
+    83.2294692993164,
+    79.20413970947266
+   ],
+   "deepfluoro subject02 025": [
+    12.16617202758789,
+    16.387420654296875
+   ],
+   "deepfluoro subject02 030": [
+    14.715007781982422,
+    19.24668312072754
+   ],
+   "deepfluoro subject02 035": [
+    32.38645553588867,
+    38.191497802734375
+   ],
+   "deepfluoro subject02 040": [
+    21.896642684936523,
+    22.926057815551758
+   ],
+   "deepfluoro subject02 045": [
+    69.99922180175781,
+    61.8890495300293
+   ],
+   "deepfluoro subject02 050": [
+    33.82228088378906,
+    40.299659729003906
+   ],
+   "deepfluoro subject02 055": [
+    16.34918975830078,
+    15.097012519836426
+   ],
+   "deepfluoro subject02 060": [
+    50.86741638183594,
+    52.37819290161133
+   ],
+   "deepfluoro subject02 065": [
+    4.035956382751465,
+    1.5615121126174927
+   ],
+   "deepfluoro subject02 070": [
+    27.031673431396484,
+    23.93836784362793
+   ],
+   "deepfluoro subject02 075": [
+    9.424761772155762,
+    4.439001083374023
+   ],
+   "deepfluoro subject02 080": [
+    10.248672485351562,
+    9.816339492797852
+   ],
+   "deepfluoro subject02 085": [
+    32.317501068115234,
+    8.87428092956543
+   ],
+   "deepfluoro subject02 090": [
+    63.0483512878418,
+    74.94691467285156
+   ],
+   "deepfluoro subject02 095": [
+    71.6355972290039,
+    62.480201721191406
+   ],
+   "deepfluoro subject02 100": [
+    11.882288932800293,
+    6.863832473754883
+   ],
+   "deepfluoro subject03 000": [
+    10.466700553894043,
+    4.197231292724609
+   ],
+   "deepfluoro subject03 005": [
+    5.187895774841309,
+    25.19689178466797
+   ],
+   "deepfluoro subject03 010": [
+    61.63164520263672,
+    41.46990966796875
+   ],
+   "deepfluoro subject03 015": [
+    58.0645637512207,
+    58.1204719543457
+   ],
+   "deepfluoro subject03 020": [
+    10.655990600585938,
+    21.2587890625
+   ],
+   "deepfluoro subject04 000": [
+    80.5522689819336,
+    70.81307220458984
+   ],
+   "deepfluoro subject04 005": [
+    29.214921951293945,
+    6.218352317810059
+   ],
+   "deepfluoro subject04 010": [
+    30.275753021240234,
+    16.942832946777344
+   ],
+   "deepfluoro subject04 015": [
+    7.878574371337891,
+    7.168990135192871
+   ],
+   "deepfluoro subject04 020": [
+    41.3807487487793,
+    39.47016525268555
+   ],
+   "deepfluoro subject04 025": [
+    47.696495056152344,
+    36.39912796020508
+   ],
+   "deepfluoro subject04 030": [
+    50.884132385253906,
+    38.53718566894531
+   ],
+   "deepfluoro subject04 035": [
+    24.04265785217285,
+    29.74260139465332
+   ],
+   "deepfluoro subject04 040": [
+    39.02669906616211,
+    41.25742721557617
+   ],
+   "deepfluoro subject04 045": [
+    36.217742919921875,
+    25.847248077392578
+   ],
+   "deepfluoro subject05 000": [
+    7.628624439239502,
+    6.190725326538086
+   ],
+   "deepfluoro subject05 005": [
+    16.947284698486328,
+    10.728872299194336
+   ],
+   "deepfluoro subject05 010": [
+    31.33956527709961,
+    32.183589935302734
+   ],
+   "deepfluoro subject05 015": [
+    25.64776039123535,
+    6.073648929595947
+   ],
+   "deepfluoro subject05 020": [
+    8.20316219329834,
+    16.175312042236328
+   ],
+   "deepfluoro subject05 025": [
+    9.415793418884277,
+    9.084152221679688
+   ],
+   "deepfluoro subject05 030": [
+    32.35248565673828,
+    25.108989715576172
+   ],
+   "deepfluoro subject05 035": [
+    22.764751434326172,
+    21.883588790893555
+   ],
+   "deepfluoro subject05 040": [
+    6.377594470977783,
+    5.642185688018799
+   ],
+   "deepfluoro subject05 045": [
+    2.7597131729125977,
+    12.005797386169434
+   ],
+   "deepfluoro subject05 050": [
+    44.31568908691406,
+    48.297176361083984
+   ],
+   "deepfluoro subject06 000": [
+    6.193721294403076,
+    4.059236526489258
+   ],
+   "deepfluoro subject06 005": [
+    7.474140167236328,
+    13.54785442352295
+   ],
+   "deepfluoro subject06 010": [
+    9.721805572509766,
+    6.564652442932129
+   ],
+   "deepfluoro subject06 015": [
+    22.98436737060547,
+    22.733531951904297
+   ],
+   "deepfluoro subject06 020": [
+    24.36815643310547,
+    11.586199760437012
+   ],
+   "femur subject02 04": [
+    57.70831298828125,
+    40.649654388427734
+   ],
+   "femur subject02 06": [
+    56.63074493408203,
+    44.88555145263672
+   ],
+   "femur subject02 07": [
+    58.496402740478516,
+    57.305484771728516
+   ],
+   "femur subject02 08": [
+    73.0907974243164,
+    60.70975112915039
+   ],
+   "femur subject02 11": [
+    57.839420318603516,
+    50.89744186401367
+   ],
+   "femur subject02 12": [
+    66.68219757080078,
+    60.12289810180664
+   ],
+   "femur subject02 13": [
+    62.00008773803711,
+    61.53182601928711
+   ],
+   "femur subject02 14": [
+    55.019596099853516,
+    45.7324333190918
+   ],
+   "femur subject02 15": [
+    28.169200897216797,
+    56.04869079589844
+   ],
+   "femur subject02 16": [
+    11.15758991241455,
+    32.452266693115234
+   ],
+   "femur subject02 17": [
+    23.50326919555664,
+    8.387272834777832
+   ],
+   "femur subject03 09": [
+    24.82281494140625,
+    13.339972496032715
+   ],
+   "femur subject03 10": [
+    26.92817497253418,
+    16.356569290161133
+   ],
+   "femur subject03 13": [
+    35.22506332397461,
+    11.095072746276855
+   ],
+   "femur subject03 14": [
+    29.102649688720703,
+    3.3304429054260254
+   ],
+   "femur subject03 15": [
+    15.921809196472168,
+    13.055365562438965
+   ],
+   "femur subject03 16": [
+    16.280200958251953,
+    13.669657707214355
+   ],
+   "femur subject03 17": [
+    31.48602294921875,
+    3.6878819465637207
+   ],
+   "femur subject03 18": [
+    26.14788246154785,
+    8.614648818969727
+   ],
+   "femur subject03 19": [
+    12.929791450500488,
+    30.154836654663086
+   ],
+   "femur subject03 20": [
+    6.8935546875,
+    16.6210880279541
+   ],
+   "femur subject04 08": [
+    159.8119659423828,
+    160.6349334716797
+   ],
+   "femur subject04 09": [
+    133.91558837890625,
+    135.46078491210938
+   ],
+   "femur subject04 12": [
+    120.1761245727539,
+    114.92501831054688
+   ],
+   "femur subject04 15": [
+    128.9693145751953,
+    121.18901062011719
+   ],
+   "femur subject04 16": [
+    166.37307739257812,
+    224.28915405273438
+   ],
+   "femur subject04 17": [
+    149.16958618164062,
+    81.40557098388672
+   ],
+   "femur subject04 18": [
+    173.60336303710938,
+    86.67308807373047
+   ],
+   "femur subject04 20": [
+    165.65869140625,
+    67.30500793457031
+   ],
+   "femur subject04 21": [
+    174.46820068359375,
+    63.384395599365234
+   ],
+   "femur subject05 09": [
+    16.986053466796875,
+    15.582313537597656
+   ],
+   "femur subject05 13": [
+    12.985763549804688,
+    20.21605682373047
+   ],
+   "femur subject05 16": [
+    35.91724395751953,
+    18.279953002929688
+   ],
+   "femur subject05 18": [
+    52.243377685546875,
+    16.31692886352539
+   ],
+   "femur subject05 19": [
+    77.39085388183594,
+    44.999874114990234
+   ],
+   "femur subject05 20": [
+    79.90106201171875,
+    75.67882537841797
+   ],
+   "femur subject05 21": [
+    92.55667877197266,
+    64.4369125366211
+   ],
+   "femur subject05 22": [
+    62.292762756347656,
+    32.793846130371094
+   ],
+   "femur subject05 24": [
+    44.776123046875,
+    28.034317016601562
+   ]
+  }
+ },
+ "learned": {
+  "deepfluoro": {
+   "all": {
+    "hybrid-SDS-SH80": [
+     102,
+     102
+    ],
+    "spatial-C64": [
+     79,
+     102
+    ],
+    "spatial-C64-matched": [
+     63,
+     102
+    ],
+    "xvr-single-view": [
+     92,
+     102
+    ]
+   },
+   "native": {
+    "hybrid-SDS-SH80": [
+     51,
+     51
+    ],
+    "spatial-C64": [
+     40,
+     51
+    ],
+    "spatial-C64-matched": [
+     29,
+     51
+    ],
+    "xvr-single-view": [
+     46,
+     51
+    ]
+   },
+   "fourier": {
+    "hybrid-SDS-SH80": [
+     51,
+     51
+    ],
+    "spatial-C64": [
+     39,
+     51
+    ],
+    "spatial-C64-matched": [
+     34,
+     51
+    ],
+    "xvr-single-view": [
+     46,
+     51
+    ]
+   }
+  },
+  "femur": {
+   "all": {
+    "hybrid-SDS-SH80": [
+     60,
+     78
+    ],
+    "spatial-C64": [
+     16,
+     78
+    ],
+    "spatial-C64-matched": [
+     5,
+     78
+    ],
+    "xvr-single-view": [
+     13,
+     78
+    ]
+   },
+   "native": {
+    "hybrid-SDS-SH80": [
+     30,
+     39
+    ],
+    "spatial-C64": [
+     4,
+     39
+    ],
+    "spatial-C64-matched": [
+     0,
+     39
+    ],
+    "xvr-single-view": [
+     7,
+     39
+    ]
+   },
+   "fourier": {
+    "hybrid-SDS-SH80": [
+     30,
+     39
+    ],
+    "spatial-C64": [
+     12,
+     39
+    ],
+    "spatial-C64-matched": [
+     5,
+     39
+    ],
+    "xvr-single-view": [
+     6,
+     39
+    ]
+   }
+  }
+ },
+ "bins": {
+  "Pelvis": [
+   {
+    "low": 0,
+    "high": 20,
+    "n": 45,
+    "success": {
+     "xvr-single-view": 43,
+     "spatial-C64": 45,
+     "spatial-C64-matched": 44,
+     "hybrid-SDS-SH80": 45
+    }
+   },
+   {
+    "low": 20,
+    "high": 40,
+    "n": 33,
+    "success": {
+     "xvr-single-view": 31,
+     "spatial-C64": 32,
+     "spatial-C64-matched": 17,
+     "hybrid-SDS-SH80": 33
+    }
+   },
+   {
+    "low": 40,
+    "high": 80,
+    "n": 22,
+    "success": {
+     "xvr-single-view": 17,
+     "spatial-C64": 2,
+     "spatial-C64-matched": 2,
+     "hybrid-SDS-SH80": 22
+    }
+   },
+   {
+    "low": 80,
+    "high": null,
+    "n": 2,
+    "success": {
+     "xvr-single-view": 1,
+     "spatial-C64": 0,
+     "spatial-C64-matched": 0,
+     "hybrid-SDS-SH80": 2
+    }
+   }
+  ],
+  "Femur": [
+   {
+    "low": 0,
+    "high": 20,
+    "n": 20,
+    "success": {
+     "xvr-single-view": 2,
+     "spatial-C64": 11,
+     "spatial-C64-matched": 5,
+     "hybrid-SDS-SH80": 20
+    }
+   },
+   {
+    "low": 20,
+    "high": 40,
+    "n": 14,
+    "success": {
+     "xvr-single-view": 4,
+     "spatial-C64": 5,
+     "spatial-C64-matched": 0,
+     "hybrid-SDS-SH80": 14
+    }
+   },
+   {
+    "low": 40,
+    "high": 80,
+    "n": 27,
+    "success": {
+     "xvr-single-view": 7,
+     "spatial-C64": 0,
+     "spatial-C64-matched": 0,
+     "hybrid-SDS-SH80": 25
+    }
+   },
+   {
+    "low": 80,
+    "high": null,
+    "n": 17,
+    "success": {
+     "xvr-single-view": 0,
+     "spatial-C64": 0,
+     "spatial-C64-matched": 0,
+     "hybrid-SDS-SH80": 1
+    }
+   }
+  ]
+ },
+ "bins_note": "edges chosen after the outcomes were known",
+ "capture": {
+  "femur": {
+   "near": {
+    "hybrid-SDS-SH80": [
+     10,
+     10
+    ],
+    "spatial-C64": [
+     10,
+     10
+    ],
+    "spatial-SDS-SH80": [
+     9,
+     10
+    ]
+   },
+   "bounded": {
+    "hybrid-SDS-SH80": [
+     10,
+     10
+    ],
+    "spatial-C64": [
+     10,
+     10
+    ],
+    "spatial-SDS-SH80": [
+     9,
+     10
+    ]
+   },
+   "wide": {
+    "hybrid-SDS-SH80": [
+     10,
+     10
+    ],
+    "spatial-C64": [
+     3,
+     10
+    ],
+    "spatial-SDS-SH80": [
+     10,
+     10
+    ]
+   },
+   "far": {
+    "hybrid-SDS-SH80": [
+     20,
+     20
+    ],
+    "spatial-C64": [
+     0,
+     10
+    ],
+    "spatial-SDS-SH80": [
+     10,
+     10
+    ],
+    "spatial-C64-matched": [
+     1,
+     20
+    ]
+   },
+   "far-45": {
+    "hybrid-SDS-SH80": [
+     13,
+     20
+    ],
+    "spatial-C64-matched": [
+     0,
+     20
+    ]
+   },
+   "far-60": {
+    "hybrid-SDS-SH80": [
+     6,
+     20
+    ],
+    "spatial-C64-matched": [
+     0,
+     20
+    ]
+   }
+  },
+  "ljubljana": {
+   "near": {
+    "hybrid-SDS-SH80": [
+     18,
+     18
+    ],
+    "spatial-C64": [
+     18,
+     18
+    ]
+   },
+   "bounded": {
+    "hybrid-SDS-SH80": [
+     18,
+     18
+    ],
+    "spatial-C64": [
+     18,
+     18
+    ]
+   },
+   "wide": {
+    "hybrid-SDS-SH80": [
+     18,
+     18
+    ],
+    "spatial-C64": [
+     8,
+     18
+    ]
+   },
+   "far": {
+    "hybrid-SDS-SH80": [
+     18,
+     18
+    ],
+    "spatial-C64": [
+     3,
+     18
+    ],
+    "spatial-C64-matched": [
+     0,
+     18
+    ]
+   },
+   "far-45": {
+    "hybrid-SDS-SH80": [
+     17,
+     18
+    ]
+   },
+   "far-60": {
+    "hybrid-SDS-SH80": [
+     6,
+     18
+    ]
+   }
+  }
+ },
+ "vessel_control": {
+  "subjects": [
+   "subject02",
+   "subject03",
+   "subject04",
+   "subject05",
+   "subject06",
+   "subject07",
+   "subject08",
+   "subject09",
+   "subject10"
+  ],
+  "device": "Tesla T4",
+  "n": 36,
+  "success": {
+   "spatial-C64": 29,
+   "spatial-SDS-SH80": 36,
+   "hybrid-SDS-SH80": 36
+  },
+  "pipeline_ratio": {
+   "median": 7.045785934539985,
+   "min": 6.7081072420310095,
+   "max": 7.254490891016828,
+   "values": [
+    7.083861481610355,
+    6.930834288957392,
+    7.180288633090586,
+    6.917206195578246,
+    6.7081072420310095,
+    7.249884371869399,
+    7.008718822703855,
+    7.254490891016828,
+    7.045785934539985
+   ]
+  },
+  "design": {
+   "median": 1.073475757286355,
+   "min": 1.0655263926150773,
+   "max": 1.084882460153277,
+   "values": [
+    1.0709194005268916,
+    1.0808230132126004,
+    1.0809222975454047,
+    1.0655263926150773,
+    1.0715116940620877,
+    1.0804981742856155,
+    1.084882460153277,
+    1.073475757286355,
+    1.0665230603167335
+   ]
+  },
+  "renderer": {
+   "median": 6.606313727944658,
+   "min": 6.2604144025723665,
+   "max": 6.757945712118823,
+   "values": [
+    6.614747550679444,
+    6.412552475503296,
+    6.642742636909082,
+    6.491820609531438,
+    6.2604144025723665,
+    6.709760871796705,
+    6.460348544775655,
+    6.757945712118823,
+    6.606313727944658
+   ]
+  }
+ },
+ "example": {
+  "case": "femur_subject02_06-17",
+  "initializer": "fourier",
+  "rule": "median initial error of the femur starts from the Fourier-trained network",
+  "mtre_mm": {
+   "XVR prediction": 44.88558212995365,
+   "XVR's refinement": 1.1367584564050157,
+   "Spatial search": 15.441049642319985,
+   "Fourier-first": 0.38710197768816285
+  }
+ },
+ "macros": {
+  "ShortCloser": "62 of 91",
+  "ShortCloserSpecimens": "6 of 9",
+  "ShortStartNative": "48.5",
+  "ShortStartFourier": "37.5",
+  "ShortHeldNative": "27.9",
+  "ShortHeldFourier": "22.9",
+  "ShortHeldCloser": "8 of 9",
+  "LongCloser": "64 of 91",
+  "LongCloserSpecimens": "7 of 9",
+  "LongStartNative": "32.3",
+  "LongStartFourier": "25.8",
+  "LongHeldNative": "16.2",
+  "LongHeldFourier": "12.8",
+  "LongHeldCloser": "8 of 9",
+  "CostNativeTarget": "376",
+  "CostNativeNetwork": "13",
+  "CostNativePrediction": "378",
+  "CostNativeRest": "245",
+  "CostNativeUpdate": "1006",
+  "CostFourierTarget": "376",
+  "CostFourierNetwork": "13",
+  "CostFourierPrediction": "7",
+  "CostFourierRest": "144",
+  "CostFourierUpdate": "540",
+  "PoseShareFirst": "73",
+  "PoseShareLast": "46",
+  "LearnH": "162/180",
+  "LearnPelvisH": "102/102",
+  "LearnPelvisNativeH": "51/51",
+  "LearnPelvisFourierH": "51/51",
+  "LearnFemurH": "60/78",
+  "LearnFemurNativeH": "30/39",
+  "LearnFemurFourierH": "30/39",
+  "LearnC": "95/180",
+  "LearnPelvisC": "79/102",
+  "LearnPelvisNativeC": "40/51",
+  "LearnPelvisFourierC": "39/51",
+  "LearnFemurC": "16/78",
+  "LearnFemurNativeC": "4/39",
+  "LearnFemurFourierC": "12/39",
+  "LearnM": "68/180",
+  "LearnPelvisM": "63/102",
+  "LearnPelvisNativeM": "29/51",
+  "LearnPelvisFourierM": "34/51",
+  "LearnFemurM": "5/78",
+  "LearnFemurNativeM": "0/39",
+  "LearnFemurFourierM": "5/39",
+  "LearnX": "105/180",
+  "LearnPelvisX": "92/102",
+  "LearnPelvisNativeX": "46/51",
+  "LearnPelvisFourierX": "46/51",
+  "LearnFemurX": "13/78",
+  "LearnFemurNativeX": "7/39",
+  "LearnFemurFourierX": "6/39",
+  "LearnN": "180",
+  "LearnLost": "18",
+  "LearnLostInit": "63--224",
+  "LearnLostRot": "15--85",
+  "LearnKept": "162/162",
+  "LearnKeptInit": "93",
+  "LearnKeptRot": "24",
+  "CapFemurLowH": "50/50",
+  "CapFemurLowC": "23/40",
+  "CapFemurMidH": "13/20",
+  "CapFemurTopH": "6/20",
+  "CapVesselLowH": "72/72",
+  "CapVesselLowC": "47/72",
+  "CapVesselMidH": "17/18",
+  "CapVesselTopH": "6/18",
+  "VCtlC": "29/36",
+  "VCtlH": "36/36",
+  "VCtlR": "36/36",
+  "GatePelvisRot": "0.76",
+  "GatePelvisTrans": "0.81",
+  "GateFemurRot": "0.45",
+  "GateFemurTrans": "$-$0.49",
+  "CurveRatio": "0.88--1.05",
+  "VCtlSpeed": "7.0"
+ }
+}
