@@ -85,3 +85,6 @@ No other subgroup, budget or threshold will be used to change a decision above.
 A rerun, exclusion or change of plan is recorded with its cause in the run's status file, and no result is discarded. If a
 patient is run twice, the first complete run counts and the other is listed as repeated. The result is reported whichever way
 it falls.
+
+- 23 December 2026, before the start: the script runs on one Colab Tesla T4 instead of Kaggle, whose weekly GPU quota was used up.
+  The script is the same; three of exp65's nine patients also ran on Colab.
