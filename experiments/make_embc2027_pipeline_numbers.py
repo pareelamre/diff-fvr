@@ -415,7 +415,8 @@ def rng(d, digits=1):
 
 def signed_points(v):
     """A rate difference in percentage points with a typeset minus sign (a bare '-' prints as a hyphen)."""
-    return f'{100 * v + 0.0:+.1f}'.replace('-', '$-$')  # + 0.0 turns -0.0 into +0.0
+    points = round(100 * v, 1)
+    return f'{points:+.1f}'.replace('-', '$-$') if points else '0.0'
 
 
 def xvr_macros(prefix, x):
@@ -496,7 +497,7 @@ def style():
 
 def save(fig, path):
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, metadata={'CreationDate': None, 'ModDate': None})
+    fig.savefig(path, dpi=600, metadata={'CreationDate': None, 'ModDate': None})
 
 
 def make_figure(bone, vessels, path):

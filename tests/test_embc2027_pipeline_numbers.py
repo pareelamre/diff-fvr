@@ -6,6 +6,7 @@ R5 (outputs pin every input digest; macros written last). Also: exp54 loader and
 """
 import json
 import math
+import re
 import tempfile
 import unittest
 import zipfile
@@ -486,7 +487,7 @@ class Outputs(unittest.TestCase):
         self.assertIn(r'\newcommand{\BoneGPU}{Tesla T4}', tex)
         self.assertIn(r'\newcommand{\XvrLongPooled}{7/10 versus 7/10}', tex)
         self.assertIn(r'\newcommand{\XvrLongMatched}{met}', tex)
-        self.assertIn(r'\newcommand{\XvrLongInterval}{$-$3.5 to +0.0}', tex)  # a minus sign, not a hyphen
+        self.assertIn(r'\newcommand{\XvrLongInterval}{$-$3.5 to 0.0}', tex)  # a minus sign, not a hyphen, and no sign on zero
         self.assertIn('2000 updates', tex)
         rows = [line for line in tex.splitlines() if line.startswith('Pooled')]  # the control exists at 2000 updates only
         self.assertEqual([r.split(' & ')[2:5] for r in rows], [['6/10', '7/10', '--'], ['7/10', '7/10', '8/10']])
@@ -523,6 +524,22 @@ class Outputs(unittest.TestCase):
         finally:
             pn.make_figure = original
         self.assertFalse((self.out / 'pipeline_numbers.tex').exists())
+
+
+class Save(unittest.TestCase):
+    def test_images_are_embedded_at_print_resolution(self):
+        """IEEE asks for 300 dpi. An image keeps its own pixels up to that, whatever the figure's screen resolution."""
+        plt = pn.style()
+        fig = plt.figure(figsize=(2, 2))
+        ax = fig.add_axes((0.1, 0.1, 0.36, 0.36))  # 0.72 inch wide
+        ax.imshow([[(i * j) % 7 for i in range(256)] for j in range(256)], cmap='gray', aspect='auto')
+        ax.axis('off')
+        with tempfile.TemporaryDirectory() as d:
+            pn.save(fig, Path(d) / 'f.pdf')
+            widths = [int(w) for w in re.findall(rb'/Width (\d+)', (Path(d) / 'f.pdf').read_bytes())]
+        plt.close(fig)
+        self.assertEqual(len(widths), 1)
+        self.assertGreaterEqual(widths[0] / 0.72, 300)
 
 
 if __name__ == '__main__':
