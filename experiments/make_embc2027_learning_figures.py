@@ -41,6 +41,7 @@ POSE_WEIGHT = 0.01
 EDGES = (0, 20, 40, 80, np.inf)  # mm of initial mTRE; chosen after the outcomes were known
 LIMITS = (1.3, 300)  # mm, axes of the predicted poses
 METHODS = (XVR, BASE, MATCHED, HYBRID)
+GRADIENT_NOTE = ('Rotation gradients', 'of the image loss', 'disagree (femur,', 'median cosine)')
 LINES = {**cf.LINES, HYBRID: ('Fourier-first search', *cf.LINES[HYBRID][1:]), XVR: ("XVR's own refinement (one view)", MUTED, 'D', '-', MUTED)}
 
 
@@ -272,7 +273,7 @@ def draw_method(plt, stage, cosine, path):
     s.bg.plot([0.02, 7.14], [top - 0.06] * 2, color=RULE, lw=0.6)
     rf.draw_caching(s, stage, top)
     s.bg.plot([5.25] * 2, [top, 2.70], color=RULE, lw=0.6)
-    rf.draw_gradients(s, cosine, top)
+    rf.draw_gradients(s, cosine, top, GRADIENT_NOTE)
     save(s.fig, path)
     plt.close(s.fig)
 

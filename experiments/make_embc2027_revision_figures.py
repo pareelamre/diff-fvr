@@ -250,7 +250,10 @@ def draw_caching(s, stage, top=1.87):
            r'+c\,\mathcal{P}_\theta(B_1)\}/V(c)$', ha='center', fontsize=7)
 
 
-def draw_gradients(s, cosine, top=1.87):
+MATCHED_NOTE = ('Rotation gradients', 'disagree, yet', 'Fourier-trained', 'XVR matched native', 'training (Table I)')
+
+
+def draw_gradients(s, cosine, top=1.87, note=MATCHED_NOTE):
     s.title(5.33, top, 'c', 'Pose-gradient check')
     ax = s.axes(5.36, top + 0.31, 0.82, 0.70)
     angle = np.arccos(cosine)
@@ -264,7 +267,7 @@ def draw_gradients(s, cosine, top=1.87):
     ax.text(0.98, -0.07, 'Spatial', fontsize=7, ha='right', va='top')
     ax.set(xlim=(-0.05, 1.12), ylim=(-0.2, 1.05), aspect='equal')
     ax.axis('off')
-    for k, line in enumerate(('Rotation gradients', 'disagree, yet', 'Fourier-trained', 'XVR matched native', 'training (Table I)')):
+    for k, line in enumerate(note):
         s.text(6.26, top + 0.34 + 0.13 * k, line, fontsize=7)
 
 
