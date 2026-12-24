@@ -1,5 +1,6 @@
 """Selection, exclusion and counting checks behind the learning-centred EMBC 2027 figures (synthetic inputs). covers: R1, R2, R3"""
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -125,6 +126,56 @@ class Closer(unittest.TestCase):
     def test_counts_views_and_specimens_where_fourier_training_starts_closer(self):
         starts = {('femur', 'subject02', '06'): (30.0, 20.0), ('femur', 'subject02', '07'): (30.0, 10.0), ('femur', 'subject03', '01'): (10.0, 20.0)}
         self.assertEqual(lf.closer(starts), dict(views=(2, 3), specimens=(1, 2), median=(30.0, 20.0)))
+
+
+def drawn(draw, *args):
+    """The figure that a drawing function would save, laid out."""
+    with mock.patch.object(lf, 'save') as save:
+        plt = lf.style()
+        with mock.patch.object(plt, 'close'):
+            draw(plt, *args, 'unused.pdf')
+    fig = save.call_args.args[0]
+    fig.canvas.draw()
+    return plt, fig
+
+
+def boxes(texts):
+    return [(t.get_text(), t.get_window_extent()) for t in texts if t.get_text()]
+
+
+class Layout(unittest.TestCase):
+    """covers: R4, R5"""
+
+    def check(self, fig, texts):
+        found = boxes(texts)
+        for name, b in found:
+            self.assertTrue(b.x0 >= 0 and b.y0 >= 0 and b.x1 <= fig.bbox.width and b.y1 <= fig.bbox.height, f'{name!r} leaves the figure')
+        for i, (a, p) in enumerate(found):
+            for b, q in found[i + 1:]:
+                width, height = min(p.x1, q.x1) - max(p.x0, q.x0), min(p.y1, q.y1) - max(p.y0, q.y0)
+                self.assertFalse(width > 1 and height > 1, f'{a!r} covers {b!r}')
+
+    def test_method_figure_shows_training_and_the_whole_registration(self):
+        image, dots = np.random.default_rng(0).random((16, 16)), np.linspace(20, 230, 8).reshape(4, 2)
+        stage = dict(xray=image, drr_reference=image, contrast=[image] * 3, slices=[image] * 3)
+        row = dict(init_mtre_mm=31.71, final_mtre_mm=1.21, candidate_counts=dict(spectral=158, screened=64, refined=8),
+                   stage_times=dict(spectral_candidate_search_s=0.8, screen_s=3.4, spatial_refinement_s=3.0))
+        plt, fig = drawn(lf.draw_method, stage, row, [dots, dots + 9, dots], 0.45)
+        texts = [t for ax in fig.axes for t in ax.texts]
+        words = [t.get_text() for t in texts]
+        self.assertEqual([w for w in words if w in ('(a)', '(b)', '(c)', '(d)')], ['(a)', '(b)', '(c)', '(d)'])
+        for expected in ('Spectral proposals', 'Fourier screening', 'Successive halving', '158 proposals, 0.8 s', '8 kept, 3.4 s', '31.7 mm mTRE', '1.2 mm mTRE'):
+            self.assertIn(expected, words)
+        self.check(fig, texts)
+        plt.close(fig)
+
+    def test_registration_figure_fits_one_column(self):
+        rows = [row(init=i, xvr=1.0, **{H: True, C: i < 40, M: False}) for i in (10.0, 30.0, 50.0, 90.0)]
+        plt, fig = drawn(lf.draw_registration, {'Pelvis': lf.error_bins(rows), 'Femur': lf.error_bins(rows)})
+        self.assertAlmostEqual(fig.get_figwidth(), 3.45)
+        self.assertEqual(len(fig.legends[0].get_texts()), 4)
+        self.check(fig, [*(t for ax in fig.axes for t in ((*ax.texts, *ax.get_xticklabels(), *ax.get_yticklabels()) if ax.axison else ax.texts)), *fig.legends[0].get_texts()])
+        plt.close(fig)
 
 
 if __name__ == '__main__':

@@ -178,9 +178,9 @@ def landmark_offsets(ax, reference, estimate, color, size, line, under):
     ax.scatter(*estimate.T, s=size, facecolors='none', edgecolors=color, linewidths=0.9, zorder=4)
 
 
-def draw_pipeline(plt, s, image, row, points):
-    s.title(0.02, 0.02, 'a', 'Fourier-first search on the first wide pelvic start')
-    top, side = 0.38, 1.16
+def draw_pipeline(plt, s, image, row, points, y=0.0, letter='a', title='Fourier-first search on the first wide pelvic start'):
+    s.title(0.02, y + 0.02, letter, title)
+    top, side = y + 0.38, 1.16
     lo, hi = np.percentile(image, [1, 99])
     for x, key, color, label, error in ((0.02, 1, START, 'Start', initial_error(row)),
                                         (5.98, 2, COLORS[HYBRID], 'Result', row['final_mtre_mm'])):
@@ -230,8 +230,8 @@ def draw_pipeline(plt, s, image, row, points):
         ax.axis('off')
 
 
-def draw_caching(s, stage, top=1.87):
-    s.title(0.02, top, 'b', 'Two cached spectra give any bone contrast')
+def draw_caching(s, stage, top=1.87, letter='b', formula=True):
+    s.title(0.02, top, letter, 'Two cached spectra give any bone contrast')
     y, side = top + 0.35, 0.64
     tiles = [(0.02, stage['slices'][0], 'CT'), (0.90, stage['slices'][1], 'Base $B_0$'),
              (1.62, stage['slices'][2], 'Bone $B_1$'),
@@ -246,15 +246,16 @@ def draw_caching(s, stage, top=1.87):
     s.arrow(2.30, 3.02, y + side / 2)
     s.text(2.65, y + side / 2 - 0.05, '3D FFT once', ha='center', va='bottom', fontsize=7)
     s.text(2.65, y + side / 2 + 0.05, 'per volume', ha='center', fontsize=7)
-    s.text(2.6, y + side + 0.04, r'$\rho(H;c)=(B_0+c\,B_1)/V(c)$, so $\mathcal{P}_\theta(\rho)=\{\mathcal{P}_\theta(B_0)'
-           r'+c\,\mathcal{P}_\theta(B_1)\}/V(c)$', ha='center', fontsize=7)
+    if formula:
+        s.text(2.6, y + side + 0.04, r'$\rho(H;c)=(B_0+c\,B_1)/V(c)$, so $\mathcal{P}_\theta(\rho)=\{\mathcal{P}_\theta(B_0)'
+               r'+c\,\mathcal{P}_\theta(B_1)\}/V(c)$', ha='center', fontsize=7)
 
 
 MATCHED_NOTE = ('Rotation gradients', 'disagree, yet', 'Fourier-trained', 'XVR matched native', 'training (Table I)')
 
 
-def draw_gradients(s, cosine, top=1.87, note=MATCHED_NOTE):
-    s.title(5.33, top, 'c', 'Pose-gradient check')
+def draw_gradients(s, cosine, top=1.87, note=MATCHED_NOTE, letter='c'):
+    s.title(5.33, top, letter, 'Pose-gradient check')
     ax = s.axes(5.36, top + 0.31, 0.82, 0.70)
     angle = np.arccos(cosine)
     for a, color in ((0, COLORS[BASE]), (angle, COLORS[HYBRID])):
@@ -449,6 +450,18 @@ def companion_content(args, exp66, vessel_zips):
     return (femur, vessel), slices
 
 
+def pelvic_example(exp66, cache):
+    """The first wide start of the pelvic example and its fiducials on the detector at the reference, start and final poses."""
+    record = read_member(exp66, f'full/{PELVIS}/{HYBRID}/result.json')
+    row, camera = first_wide(record['rows']), record['case']['cameras'][record['case']['views'][0]]
+    reference = np.reshape(camera['pose'], (4, 4))
+    points = landmarks('deepfluoro/subject01/fiducials.pt', cache)
+    poses = [reference, start_pose(row, reference), np.reshape(row['final_pose'], (4, 4))]
+    checked_mtre('pelvis start', poses[1], reference, points, initial_error(row))
+    checked_mtre('pelvis result', poses[2], reference, points, row['final_mtre_mm'])
+    return row, [project(points, p, camera['intrinsics'], True, height=256) for p in poses]
+
+
 def run(args):
     numbers = json.loads(NUMBERS.read_text(encoding='utf-8'))
     exp66, vessel_zips = example_archives(args, numbers)
@@ -456,17 +469,9 @@ def run(args):
     make_figure(numbers['bone'], numbers['vessels'], figures / 'fig2_pipeline.pdf')
 
     # Fig. 1
-    record = read_member(exp66, f'full/{PELVIS}/{HYBRID}/result.json')
-    row, camera = first_wide(record['rows']), record['case']['cameras'][record['case']['views'][0]]
-    reference = np.reshape(camera['pose'], (4, 4))
-    points = landmarks('deepfluoro/subject01/fiducials.pt', args.cache)
+    row, points = pelvic_example(exp66, args.cache)
     cosine = gate_cosine(json.loads(GRADIENTS.read_text(encoding='utf-8')))
-    poses = [reference, start_pose(row, reference), np.reshape(row['final_pose'], (4, 4))]
-    checked_mtre('pelvis start', poses[1], reference, points, initial_error(row))
-    checked_mtre('pelvis result', poses[2], reference, points, row['final_mtre_mm'])
-    draw_method(plt, np.load(args.stage, allow_pickle=False), row,
-                [project(points, p, camera['intrinsics'], True, height=256) for p in poses],
-                cosine, figures / 'fig1_method.pdf')
+    draw_method(plt, np.load(args.stage, allow_pickle=False), row, points, cosine, figures / 'fig1_method.pdf')
 
     # Fig. 3
     cohorts, wide = {}, {}
