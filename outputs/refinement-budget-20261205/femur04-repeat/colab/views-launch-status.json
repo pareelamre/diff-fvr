@@ -1,0 +1,67 @@
+{
+ "archive_sha256": "010cd2c06720bc3b61c736a7a67fe2c5ec2b84914aacbbb0dbe807c7ff9358d2",
+ "origin": {
+  "origin": "60ff59c208c619bdd54350ee8af714ad60989f5b",
+  "dirty": []
+ },
+ "tasks": [
+  [
+   "views",
+   "femur_subject04_08-21"
+  ],
+  [
+   "views",
+   "femur_subject04_09-21"
+  ],
+  [
+   "views",
+   "femur_subject04_12-21"
+  ],
+  [
+   "views",
+   "femur_subject04_15-21"
+  ],
+  [
+   "views",
+   "femur_subject04_16-21"
+  ],
+  [
+   "views",
+   "femur_subject04_17-08"
+  ],
+  [
+   "views",
+   "femur_subject04_18-08"
+  ],
+  [
+   "views",
+   "femur_subject04_20-08"
+  ],
+  [
+   "views",
+   "femur_subject04_21-08"
+  ]
+ ],
+ "started": 1798214610.1757948,
+ "smoke": {
+  "views/femur_subject04_08-21": 0
+ },
+ "full": {
+  "views/femur_subject04_08-21": 0,
+  "views/femur_subject04_09-21": 0,
+  "views/femur_subject04_12-21": 0,
+  "views/femur_subject04_15-21": 0,
+  "views/femur_subject04_16-21": 0,
+  "views/femur_subject04_17-08": 0,
+  "views/femur_subject04_18-08": 0,
+  "views/femur_subject04_20-08": 0,
+  "views/femur_subject04_21-08": 0
+ },
+ "not_run": [],
+ "snapshot": "450a0f4a599d2d471e478360e3dc6b30e540e24d",
+ "hardware": "0, Tesla T4, GPU-393f78d1-9836-4d80-4abc-2600465de932, 15360 MiB, 580.82.07\n",
+ "inputs_fetched": 20,
+ "preparation_s": 59.24425387382507,
+ "wall_s": 2767.7322356700897,
+ "ok": true
+}
