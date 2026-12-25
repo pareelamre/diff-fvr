@@ -8,6 +8,11 @@ comparison; `colab/` holds the archive it is computed from (`experiments/exp70_t
 successes (13 of 30 each, 11 of 30 with XVR's own images). PoU-FVR takes 0.95 times NanoDRR's update time, not the 0.9 that
 the plan asked for. So the gain comes from replacing XVR's renderer, not from the Fourier method, and the Fourier arm is not scaled up.
 
+**Correction, 25 December 2026:** femur subject04's X-rays are stored linearized, and exp64's registration code linearized
+them again, so its networks saw blank or nearly blank images (`docs/plans/2026-12-25-exp71-femur04-repeat.md`). Its rows below
+and in `final/` say nothing about the networks. The reading rests on update times and stays; without this patient the
+successes are 13 of 21 each against 11 of 21.
+
 femur subject04: no view succeeded with any training images, and the median start error stayed above 110 mm
 (131 mm with XVR's images, 117 PoU-FVR, 136 NanoDRR).
 

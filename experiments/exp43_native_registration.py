@@ -40,7 +40,7 @@ def run(args):
     identity = use_upstream(args.upstream)
     from xvr.register.register import Register
     verify_upstream_modules(identity)
-    recipe = registration_recipe(args.dataset, args.mode)
+    recipe = registration_recipe(args.dataset, args.mode, 'subject01')
     camera = bundle['camera'][args.dataset][args.initializer_arm]
     folder = args.data_root/args.dataset/'subject01'
     class SavedPose:

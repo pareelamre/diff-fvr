@@ -14,8 +14,8 @@ class RemainingValidationTests(unittest.TestCase):
         from experiments.validation_protocol import registration_recipe
         for ds, levels, iterations, crop in [('deepfluoro', [24, 12, 6], [500]*3, 100),
                                               ('femur', [16, 8, 4], [500, 250, 100], 20)]:
-            native = registration_recipe(ds, 'native')
-            fixed = registration_recipe(ds, 'fixed-pyramid')
+            native = registration_recipe(ds, 'native', 'subject01')
+            fixed = registration_recipe(ds, 'fixed-pyramid', 'subject01')
             self.assertEqual(native['scales'], levels)
             self.assertEqual(native['n_itrs'], iterations)
             self.assertEqual(native['crop'], crop)
@@ -23,9 +23,9 @@ class RemainingValidationTests(unittest.TestCase):
             self.assertEqual({k:v for k,v in native.items() if k != 'scales'},
                              {k:v for k,v in fixed.items() if k != 'scales'})
         with self.assertRaises(ValueError):
-            registration_recipe('ljubljana', 'native')
+            registration_recipe('ljubljana', 'native', 'subject01')
         with self.assertRaises(ValueError):
-            registration_recipe('femur', 'anything')
+            registration_recipe('femur', 'anything', 'subject01')
 
     def test_pilot_is_exact_subset_of_complete_attempt_roster(self):
         from experiments.validation_protocol import attempt_roster

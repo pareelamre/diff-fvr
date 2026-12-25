@@ -328,7 +328,7 @@ def protocol(dataset, subject, smoke):
     from experiments.exp61_staged_pipeline import CAMERA
     from experiments.learning_protocol import XVR_REVISION, subject_identity
     from experiments.validation_protocol import registration_recipe
-    recipe = registration_recipe(dataset, 'native')
+    recipe = registration_recipe(dataset, 'native', subject)
     if smoke:
         recipe = dict(recipe, n_itrs=[min(n, 5) for n in recipe['n_itrs']])
     search = exp55_protocol(smoke)
@@ -408,6 +408,7 @@ def register(args, initializers=INITIALIZERS):
                                                verify_upstream_modules, verify_warp)
     from experiments.spectral_search import rotation_grid, spectral_pool
     from experiments.success_search import screen_chunked
+    from experiments.validation_protocol import read_network_xray
     from src.fvr.cone_beam_fvr import PerspectiveSlabFVR
 
     P, S55 = protocol(args.dataset, args.subject, args.smoke)
@@ -484,6 +485,7 @@ def register(args, initializers=INITIALIZERS):
         initializer=source, imagepath=str(volume), labelpath=str(args.mask), labels=P['recipe']['labels'], scales=s['scales'],
         n_itrs=s['n_itrs'], patience=s['patience'], lr_rot=s['lr_rot'], lr_xyz=s['lr_xyz'], device='cuda')))
     call_kw = {k: P['recipe'][k] for k in ('crop', 'linearize', 'subtract_background', 'equalize')}
+    stored_linear = not P['recipe']['linearize']
 
     def register_from(start, view):
         source.matrix, source.view = start, view
@@ -513,17 +515,17 @@ def register(args, initializers=INITIALIZERS):
     warmup_s = None
     for view in views:
         def prepare():
-            gt, x, drr, unused_intr = _load_deepfluoro_view(subject, str(folder), view, H=H, device=device)
+            gt, x, drr, unused_intr = _load_deepfluoro_view(subject, str(folder), view, H=H, device=device, already_linearized=stored_linear)
             lattice = pou.cache_diffdrr_geometry(drr, H)
-            unused_gt, x_s, drr_s, unused_intr = _load_deepfluoro_view(subject, str(folder), view, H=H_s, device=device)
+            unused_gt, x_s, drr_s, unused_intr = _load_deepfluoro_view(subject, str(folder), view, H=H_s, device=device,
+                                                                       already_linearized=stored_linear)
             lattice_s = pou.cache_diffdrr_geometry(drr_s, H_s)
             return gt, x, lattice, x_s, lattice_s
         (gt, x, lattice, x_s, lattice_s), view_s = timed(prepare)
         view_setup.append(dict(view=view, fourier_view_s=view_s))
         truth = torch.load(folder / 'xrays' / f'{view}.pt', weights_only=True, map_location='cpu')['pose'].float().to(device)
         truth = RigidTransform(truth[None] if truth.ndim == 2 else truth)
-        image, xintr, _ = read_xray(folder / 'xrays' / f'{view}.dcm', crop=profile['crop'], subtract_background=args.dataset == 'femur',
-                                    linearize=True)
+        image, xintr = read_network_xray(read_xray, folder / 'xrays' / f'{view}.dcm', args.dataset, args.subject, profile['crop'])
 
         def mtre(matrix):  # evaluation only
             return float(compute_mtre_batch(RigidTransform(matrix), truth, fids).item())
@@ -822,16 +824,19 @@ def load_patient(folder, steps=500, initializers=INITIALIZERS):
 
 
 def check_protocols(protocols):
-    """Every patient ran the full-budget protocol with the committed roster and its own pins. Within an anatomy everything
-    but the subject, its pins and the digest is identical; the search settings are identical for all patients."""
+    """Every patient ran the full-budget protocol with the committed roster, its own pins and its own recipe. Within an anatomy
+    everything else but the subject and the digest is identical; the search settings are identical for all patients."""
     from experiments.learning_protocol import subject_identity
+    from experiments.validation_protocol import registration_recipe
     roster = hashlib.sha256(ROSTER.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
-    own, shared = ('subject', 'mask_sha256', 'warp_sha256', 'sha256'), {}
+    own, shared = ('subject', 'mask_sha256', 'warp_sha256', 'recipe', 'sha256'), {}
     for (dataset, subject), p in sorted(protocols.items()):
         pinned = subject_identity(dataset, subject)
         if p['smoke'] is not False or p['roster_sha256'] != roster or (p['dataset'], p['subject']) != (dataset, subject) \
                 or (p['mask_sha256'], p['warp_sha256']) != (pinned['mask_sha256'], pinned['warp_sha256']):
             raise ValueError(f'{dataset}/{subject}: protocol is not the full-budget run with the committed roster and its pins')
+        if p['recipe'] != registration_recipe(dataset, 'native', subject):
+            raise ValueError(f'{dataset}/{subject}: registered with another recipe, including its X-ray intensity steps')
         common = {k: v for k, v in p.items() if k not in own}
         if shared.setdefault(dataset, common) != common:
             raise ValueError(f'{dataset}/{subject}: protocol differs from the other {dataset} patients')

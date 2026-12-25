@@ -39,6 +39,7 @@ def worker(args):
     from experiments.learning_input_augmentation import require_disjoint
     from experiments.localization_evidence import imported_sources
     from experiments.training_inputs import make_inputs,agreement,check_agreement
+    from experiments.validation_protocol import read_network_xray
     from src.fvr.xvr_learning import ContrastDecomposedPoUFVR
     from uuid import UUID
     if BUDGETS[args.steps][0]!=args.phase:
@@ -173,7 +174,7 @@ def worker(args):
             write_new(args.output/'completed-loop.json',json_safe({k:value[k] for k in ('training_loop_s','steady_step_s','history','pose_contrast_sha256','input_sha256','prediction_pose_sha256')}))
         trainer.render_samples=native;acquired=[];trainer.model.eval()
         for view in pinned['views']:
-            image,intr,_=read_xray(folder/'xrays'/f'{view}.dcm',crop=profile['crop'],subtract_background=args.dataset=='femur',linearize=True)
+            image,intr=read_network_xray(read_xray,folder/'xrays'/f'{view}.dcm',args.dataset,args.subject,profile['crop'])
             pred=predict_pose(trainer.model,trainer.config,image.cpu(),**intr);pred=_correct_pose(pred,str(args.warp),str(folder/'volume.nii.gz'),invert=False)
             gt=RigidTransform(torch.load(folder/'xrays'/f'{view}.pt',weights_only=True,map_location='cpu')['pose'].float().cuda())
             acquired.append(dict(view=view,matrix=pred.matrix.detach().cpu().tolist(),mtre_mm=float(compute_mtre_batch(pred,gt,fids).item())))

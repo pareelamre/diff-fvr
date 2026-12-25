@@ -443,17 +443,19 @@ class LoadPatient(unittest.TestCase):  # R8
     def test_protocols_must_agree(self):
         from experiments.exp64_nine_patients import ROSTER, check_protocols
         from experiments.learning_protocol import subject_identity
+        from experiments.validation_protocol import registration_recipe
         roster = hashlib.sha256(ROSTER.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
 
         def protocol(dataset, subject, **changes):
             pinned = subject_identity(dataset, subject)
-            p = dict(schema='s', dataset=dataset, subject=subject, roster_sha256=roster, recipe=dict(n_itrs=[100, 50, 25]), smoke=False,
+            p = dict(schema='s', dataset=dataset, subject=subject, roster_sha256=roster, recipe=registration_recipe(dataset, 'native', subject), smoke=False,
                      mask_sha256=pinned['mask_sha256'], warp_sha256=pinned['warp_sha256'], search=dict(candidates=64), sha256='x' + subject)
             return dict(p, **changes)
         good = {('deepfluoro', 'subject02'): protocol('deepfluoro', 'subject02'), ('deepfluoro', 'subject03'): protocol('deepfluoro', 'subject03'),
-                ('femur', 'subject02'): protocol('femur', 'subject02', recipe=dict(n_itrs=[200, 100, 50]))}
+                ('femur', 'subject02'): protocol('femur', 'subject02'), ('femur', 'subject04'): protocol('femur', 'subject04')}
         check_protocols(good)
-        bad = {'other budget': (('deepfluoro', 'subject03'), dict(recipe=dict(n_itrs=[100, 50, 5]))),
+        bad = {'other budget': (('deepfluoro', 'subject03'), dict(recipe=dict(good['deepfluoro', 'subject03']['recipe'], n_itrs=[100, 50, 5]))),
+               'subject04 linearized twice': (('femur', 'subject04'), dict(recipe=good['femur', 'subject02']['recipe'])),
                'other search': (('femur', 'subject02'), dict(search=dict(candidates=8))),
                'other roster': (('deepfluoro', 'subject02'), dict(roster_sha256='0' * 64)),
                'other mask': (('deepfluoro', 'subject02'), dict(mask_sha256='0' * 64)),
@@ -463,6 +465,58 @@ class LoadPatient(unittest.TestCase):  # R8
                 changed = dict(good)
                 changed[key] = dict(good[key], **change)
                 check_protocols(changed)
+
+
+class AcquiredIntensity(unittest.TestCase):
+    """XVR's scripts give femur subject04's X-rays no intensity steps, because the files are already linearized."""
+    STEPS = ('linearize', 'subtract_background', 'equalize')
+
+    def test_only_femur_subject04_skips_the_steps(self):
+        from experiments.exp35_coverage import ALREADY_LINEARIZED_SUBJECTS
+        from experiments.exp64_nine_patients import PATIENTS
+        from experiments.validation_protocol import registration_recipe
+        for dataset, subject in (*PATIENTS, ('deepfluoro', 'subject01'), ('femur', 'subject01')):
+            usual, own = registration_recipe(dataset, 'native', 'subject01'), registration_recipe(dataset, 'native', subject)
+            stored_linear = (dataset, subject) == ('femur', 'subject04')
+            self.assertEqual(stored_linear, (dataset, subject) in ALREADY_LINEARIZED_SUBJECTS)
+            self.assertEqual(own, dict(usual, **dict.fromkeys(self.STEPS, False)) if stored_linear else usual)
+
+    def test_the_protocols_of_the_other_patients_are_the_archived_ones(self):
+        from experiments.exp64_nine_patients import PATIENTS, ROSTER, protocol
+        archived = json.loads((ROSTER.parent / '2026-12-22-exp68-reference.json').read_text(encoding='utf-8'))['protocol_sha256']
+
+        def digest(path):  # the workers' checkouts have LF line ends
+            return hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
+        with patch('experiments.exp64_nine_patients.sha256_file', digest), patch('experiments.exp55_end_to_end_success.sha256_file', digest):
+            changed = [p for p in PATIENTS if protocol(*p, False)[0]['sha256'] != archived['/'.join(p)]]
+        self.assertEqual(changed, [('femur', 'subject04')])
+
+    def test_the_network_gets_the_recipes_image_and_never_a_blank_one(self):
+        import torch
+        from experiments.validation_protocol import read_network_xray
+        calls = []
+
+        def read_xray(path, **kw):
+            calls.append((path, kw))
+            return (torch.zeros if path == 'blank' else torch.rand)(1, 1, 4, 4), dict(sdd=1.0), False
+        for subject, steps in (('subject02', True), ('subject04', False)):
+            image, intrinsics = read_network_xray(read_xray, 'x.dcm', 'femur', subject, 20)
+            self.assertEqual((tuple(image.shape), intrinsics), ((1, 1, 4, 4), dict(sdd=1.0)))
+            self.assertEqual(calls[-1], ('x.dcm', dict(crop=20, subtract_background=steps, linearize=steps)))
+        read_network_xray(read_xray, 'x.dcm', 'deepfluoro', 'subject02', 100)
+        self.assertEqual(calls[-1][1], dict(crop=100, subtract_background=False, linearize=True))
+        with self.assertRaisesRegex(ValueError, 'blank'):
+            read_network_xray(read_xray, 'blank', 'femur', 'subject04', 20)
+
+    def test_training_and_registration_use_them(self):  # neither runs without a GPU, so this reads their calls
+        import ast
+        from experiments.exp64_nine_patients import ROOT
+        for name, views in (('exp64_nine_patients', 2), ('exp50_fourier_training_speed', 0)):
+            calls = [n for n in ast.walk(ast.parse((ROOT / f'experiments/{name}.py').read_text(encoding='utf-8'))) if isinstance(n, ast.Call)]
+            named = [(c.func.id, {k.arg for k in c.keywords}) for c in calls if isinstance(c.func, ast.Name)]
+            self.assertEqual([n for n, _ in named].count('read_network_xray'), 1)
+            self.assertNotIn('read_xray', [n for n, _ in named])
+            self.assertEqual([k for n, k in named if n == '_load_deepfluoro_view'], [{'H', 'device', 'already_linearized'}] * views)
 
 
 class Subject01Rows(unittest.TestCase):  # R8

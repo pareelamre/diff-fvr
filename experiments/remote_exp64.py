@@ -27,7 +27,7 @@ EXTRAS = ['outputs/coverage-20261130/acquisition-v4/catalog.json', 'outputs/cove
           'docs/plans/2026-12-07-exp64-nine-patient-extension.md', 'docs/plans/2026-12-07-exp64-roster.json',
           'docs/plans/2026-12-04-fourier-training-speed.md', 'docs/plans/2026-12-05-fourier-500-comparison.md',
           'docs/plans/2026-12-03-validation-freeze.json', 'docs/evidence/2026-12-03-native500-starts.json',
-          'docs/plans/2026-12-15-exp65-long-training.md'] + [f'tests/{t}' for t in CPU_TESTS]
+          'docs/plans/2026-12-15-exp65-long-training.md', 'docs/plans/2026-12-22-exp68-reference.json'] + [f'tests/{t}' for t in CPU_TESTS]
 EXTRA_PIP = ['attrs==26.1.0', 'psutil==5.9.5', 'wandb==0.28.1']  # as in exp64
 # exp64's slowest patient (femur, T4): native 556 s and Fourier 321 s whole training jobs at 500 updates, 1314 s of
 # registration. Four times the updates gives about 2150 + 1180 + 1500 = 4830 s; the reserve adds 25 %.
