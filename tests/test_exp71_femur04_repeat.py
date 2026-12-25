@@ -134,6 +134,11 @@ class TwoView(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'pairs differ'):
             m.check_roster(new, old)
 
+    def test_the_frozen_roster(self):
+        old, new = (json.loads((m.ROOT / name).read_text(encoding='utf-8')) for name in (exp67.ROSTER, m.ROSTER))
+        m.check_roster(new, old)
+        self.assertEqual([sorted(c['starts']) for c in new['cases']], [['fourier', 'native']] * 9)
+
     def test_another_roster_changes_the_cases_and_the_protocol(self):
         usual = exp67.study_protocol('views')[1]
         old = json.loads((m.ROOT / exp67.ROSTER).read_text(encoding='utf-8'))
