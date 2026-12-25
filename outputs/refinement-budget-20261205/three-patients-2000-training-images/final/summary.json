@@ -1,0 +1,210 @@
+{
+ "schema": "DFVR-EXP70-TRAINING-IMAGES-1",
+ "plan": "docs/plans/2026-12-25-exp70-training-image-renderers.md",
+ "results_sha256": "6ba32d41c06d93ece676054a31afc1003b93aca4a2614d5ea2d6918d84b3a754",
+ "case": 2,
+ "reading": "NanoDRR does as well, so nothing here is specific to the Fourier renderer",
+ "views": 30,
+ "control_step_s": 0.428547554000005,
+ "baseline": {
+  "success": 11,
+  "success_with_search": 13,
+  "step_s": 0.43826445900049293,
+  "cost_s": 0.43826445900049293,
+  "per_patient": {
+   "femur/subject04": {
+    "success": 0,
+    "views": 9,
+    "start_mm": 131.17588806152344,
+    "step_s": 0.43826445900049293,
+    "inputs_setup_s": 0.0,
+    "render_s": 0.3564551849365234,
+    "held_out_mm": 9.1108980178833,
+    "setup_s": 14.93280725400109,
+    "training_s": 926.9419733000013,
+    "images": {},
+    "kept": 1.0,
+    "updates": 2000,
+    "kept_differs": 0
+   },
+   "femur/subject02": {
+    "success": 3,
+    "views": 11,
+    "start_mm": 41.56181716918945,
+    "step_s": 0.44132504050003263,
+    "inputs_setup_s": 0.0,
+    "render_s": 0.3583114471435547,
+    "held_out_mm": 8.92490005493164,
+    "setup_s": 16.84138522000012,
+    "training_s": 935.0297869280002,
+    "images": {},
+    "kept": 1.0,
+    "updates": 2000,
+    "kept_differs": 0
+   },
+   "deepfluoro/subject04": {
+    "success": 8,
+    "views": 10,
+    "start_mm": 31.591404914855957,
+    "step_s": 0.4379974664998372,
+    "inputs_setup_s": 0.0,
+    "render_s": 0.35580911254882813,
+    "held_out_mm": 12.063764572143555,
+    "setup_s": 15.521540070000356,
+    "training_s": 928.2303750110009,
+    "images": {},
+    "kept": 0.9375,
+    "updates": 2000,
+    "kept_differs": 0
+   }
+  }
+ },
+ "arms": {
+  "fourier": {
+   "success": 13,
+   "success_with_search": 13,
+   "step_s": 0.1279888325000229,
+   "cost_s": 0.12853348864402278,
+   "per_patient": {
+    "femur/subject04": {
+     "success": 0,
+     "views": 9,
+     "start_mm": 117.19137573242188,
+     "step_s": 0.1268516580000778,
+     "inputs_setup_s": 0.8349965520000069,
+     "render_s": 0.05390072059631348,
+     "held_out_mm": 14.195981979370117,
+     "setup_s": 17.85118691499997,
+     "training_s": 306.99221113400006,
+     "images": {
+      "ncc": 0.9667218327522278,
+      "gradient_ncc": 0.5473168790340424,
+      "mean_ratio": 1.0728141069412231
+     },
+     "kept": 0.9375,
+     "updates": 2000,
+     "kept_differs": 1
+    },
+    "femur/subject02": {
+     "success": 5,
+     "views": 11,
+     "start_mm": 35.54796600341797,
+     "step_s": 0.1279888325000229,
+     "inputs_setup_s": 1.0893122879997463,
+     "render_s": 0.05395652770996094,
+     "held_out_mm": 11.122418403625488,
+     "setup_s": 16.57911677500033,
+     "training_s": 307.7400794610003,
+     "images": {
+      "ncc": 0.967895895242691,
+      "gradient_ncc": 0.6547994315624237,
+      "mean_ratio": 1.0799850821495056
+     },
+     "kept": 1.0,
+     "updates": 2000,
+     "kept_differs": 0
+    },
+    "deepfluoro/subject04": {
+     "success": 8,
+     "views": 10,
+     "start_mm": 24.116273880004883,
+     "step_s": 0.13295005249938185,
+     "inputs_setup_s": 0.7905456110001978,
+     "render_s": 0.0568743839263916,
+     "held_out_mm": 20.460620880126953,
+     "setup_s": 17.488091799999893,
+     "training_s": 318.79466634599976,
+     "images": {
+      "ncc": 0.9919910132884979,
+      "gradient_ncc": 0.7521935403347015,
+      "mean_ratio": 1.0624852180480957
+     },
+     "kept": 1.0,
+     "updates": 2000,
+     "kept_differs": 1
+    }
+   },
+   "start_ratio": {
+    "femur/subject04": 0.8933911366199967,
+    "femur/subject02": 0.8553034593918174,
+    "deepfluoro/subject04": 0.7633808608702973
+   },
+   "speedup": 3.334131505501106,
+   "faster": true,
+   "usable": true
+  },
+  "nanodrr": {
+   "success": 13,
+   "success_with_search": 12,
+   "step_s": 0.1348126255002171,
+   "cost_s": 0.13482731691471714,
+   "per_patient": {
+    "femur/subject04": {
+     "success": 0,
+     "views": 9,
+     "start_mm": 135.674560546875,
+     "step_s": 0.14223099100001946,
+     "inputs_setup_s": 0.021323100000017803,
+     "render_s": 0.06060452842712402,
+     "held_out_mm": 7.576991081237793,
+     "setup_s": 15.485891980999895,
+     "training_s": 330.52262180499997,
+     "images": {
+      "ncc": 0.999468594789505,
+      "gradient_ncc": 0.9924483597278595,
+      "mean_ratio": 1.0000782012939453
+     },
+     "kept": 1.0,
+     "updates": 2000,
+     "kept_differs": 0
+    },
+    "femur/subject02": {
+     "success": 5,
+     "views": 11,
+     "start_mm": 28.510881423950195,
+     "step_s": 0.1348126255002171,
+     "inputs_setup_s": 0.029382829000041966,
+     "render_s": 0.05367944145202637,
+     "held_out_mm": 11.173728942871094,
+     "setup_s": 15.266283142999782,
+     "training_s": 315.3150671979997,
+     "images": {
+      "ncc": 0.9994111657142639,
+      "gradient_ncc": 0.9914841651916504,
+      "mean_ratio": 1.0000091195106506
+     },
+     "kept": 1.0,
+     "updates": 2000,
+     "kept_differs": 0
+    },
+    "deepfluoro/subject04": {
+     "success": 8,
+     "views": 10,
+     "start_mm": 33.161380767822266,
+     "step_s": 0.11527818749982544,
+     "inputs_setup_s": 0.02183238599991455,
+     "render_s": 0.03236484909057617,
+     "held_out_mm": 12.779313087463379,
+     "setup_s": 15.677217738000763,
+     "training_s": 280.3925982330002,
+     "images": {
+      "ncc": 0.9999875128269196,
+      "gradient_ncc": 0.9981878101825714,
+      "mean_ratio": 0.9999934732913971
+     },
+     "kept": 0.9375,
+     "updates": 2000,
+     "kept_differs": 0
+    }
+   },
+   "start_ratio": {
+    "femur/subject04": 1.03429496496522,
+    "femur/subject02": 0.6859873645054635,
+    "deepfluoro/subject04": 1.049696297369416
+   },
+   "speedup": 3.178492043055903,
+   "faster": true,
+   "usable": true
+  }
+ }
+}
