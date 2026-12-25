@@ -39,12 +39,12 @@ recipes, roster, views, Tesla T4.
 | `pose` | pose loss only, 2000 updates | exp68 |
 | two-view | 18 starts from `long`'s predictions, 9 pairs, 3 methods | exp67 `views` |
 
-The first three run in separate Colab sessions. The two-view job needs `long`'s predictions: its roster is
-`docs/plans/2026-12-19-exp67-roster.json` with only this patient's predicted starts replaced; pairs, seeds, methods and limits stay.
-It is written and committed before that job is built with `experiments/remote_exp67.py`.
+The two-view job needs `long`'s predictions: its roster, `docs/plans/2026-12-25-exp71-roster.json`, holds this patient's nine pairs
+of `docs/plans/2026-12-19-exp67-roster.json` with only the predicted starts replaced; pairs, seeds, methods and limits stay.
+It is written and committed before that job is built. `experiments/exp71_femur04_repeat.py` puts the results into the archived summaries.
 
 Expected Tesla T4 time from the recorded runs of this patient: `short` 45 min, `long` 1 h 30 min, `pose` 35 min,
-two-view 55 min. Together about 3 h 45 min, or 2.5 h when the first three run side by side.
+two-view 55 min. Together about 3 h 45 min. Colab granted one GPU session, so the jobs run one after another.
 
 ## Rules, fixed now
 
