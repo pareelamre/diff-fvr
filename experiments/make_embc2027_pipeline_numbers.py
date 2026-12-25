@@ -4,9 +4,9 @@
       --exp66 outputs/bone-pipeline-t4-20261215/kaggle/exp66-results.zip \
       --exp66-summary outputs/bone-pipeline-t4-20261215/final/summary.json \
       --vessels prior-codex-results-20261209.json \
-      --exp64 outputs/refinement-budget-20261205/nine-patients/final/summary.json \
-      --exp65 outputs/refinement-budget-20261205/nine-patients-2000/final/summary.json \
-      --exp68 outputs/refinement-budget-20261205/nine-patients-2000-pose-only/final/summary.json
+      --exp64 outputs/refinement-budget-20261205/femur04-repeat/final/exp64/summary.json \
+      --exp65 outputs/refinement-budget-20261205/femur04-repeat/final/exp65/summary.json \
+      --exp68 outputs/refinement-budget-20261205/femur04-repeat/final/exp68/summary.json
 
 Every number comes from those seven files and the pelvis case list (--dfviews); the basename and SHA-256 of all
 eight go into the evidence JSON.
@@ -36,7 +36,7 @@ from pathlib import Path, PureWindowsPath
 
 ROOT = Path(__file__).resolve().parents[1]
 PAPER = ROOT / 'paper' / 'embc2027'
-EVIDENCE = ROOT / 'docs/evidence/2026-12-24-pipeline-numbers.json'
+EVIDENCE = ROOT / 'docs/evidence/2026-12-25-pipeline-numbers.json'
 DFVIEWS = ROOT / 'docs/evidence/2026-12-02-dfviews.json'
 SCHEMA54 = 'DFVR-EXP54-SUCCESS-LEVERS-1'
 SCHEMA66 = 'DFVR-EXP66-BONE-PIPELINE-1'

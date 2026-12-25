@@ -167,10 +167,12 @@ def rotation_split(rows, limit):
 
 def start_errors(rows):
     """Rotation angle to the reference of each exp67 start. Its translation would depend on the world origin, so mTRE is kept."""
-    from experiments.exp67_capture_studies import load_study_case, start_update
+    from experiments.exp67_capture_studies import load_study_case, start_update, view_case
     out = []
     for r in rows:
         key = r['case_id'].removeprefix('ljubljana_') if r['study'] == 'vessel-range' else r['case_id']
+        if r['study'] == 'views' and abs(view_case(key)[1][r['tier']]['init_mtre_mm'] - r['init_mtre_mm']) > rf.POSE_TOLERANCE_MM:
+            raise ValueError(f"{key} {r['tier']}: the roster holds another start than the one that was run")
         update = start_update(r['study'], load_study_case(r['study'], key), r['tier'], r['initial_delta'])
         out.append(dict(study=r['study'], dataset=r['dataset'], subject=r['subject'], ok=r['arms'][HYBRID]['success'],
                         final_mm=r['arms'][HYBRID]['mtre_mm'], init_mm=r['init_mtre_mm'],

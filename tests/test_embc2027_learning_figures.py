@@ -1,6 +1,9 @@
 """Selection, exclusion and counting checks behind the learning-centred EMBC 2027 figures (synthetic inputs). covers: R1, R2, R3"""
+import io
+import json
 import unittest
 from unittest import mock
+import zipfile
 
 import numpy as np
 
@@ -106,20 +109,68 @@ class Gate(unittest.TestCase):
             lf.gate(self.native(lf.rf.PROBES - 1))
 
 
-class Failures(unittest.TestCase):
-    def errors(self, lost=(True, True), other=True):
-        far = [dict(dataset='femur', subject='subject04', ok=not gone, init_mm=60.0 + 40 * n, rotation_deg=15.4 + 60 * n) for n, gone in enumerate(lost)]
-        return far + [dict(dataset='femur', subject='subject05', ok=other, init_mm=92.6, rotation_deg=24.6),
-                      dict(dataset='deepfluoro', subject='subject02', ok=True, init_mm=10.0, rotation_deg=3.0)]
+class Misses(unittest.TestCase):
+    """covers: R2"""
 
-    def test_reports_the_errors_of_the_lost_specimen_and_the_largest_recovered_ones(self):
-        self.assertEqual(lf.failures(self.errors()), dict(
-            LearnLost='2', LearnLostInit='60--100', LearnLostRot='15--75', LearnKept='2/2', LearnKeptInit='93', LearnKeptRot='25'))
+    def errors(self, final=(1.9, 2.51), other=0.4):
+        mine = [dict(dataset='femur', subject='subject04', ok=mm < 2, final_mm=mm, init_mm=5.5 + 40 * n, rotation_deg=3.0) for n, mm in enumerate(final)]
+        return mine + [dict(dataset='femur', subject='subject05', ok=other < 2, final_mm=other, init_mm=92.6, rotation_deg=24.6),
+                       dict(dataset='deepfluoro', subject='subject02', ok=True, final_mm=0.3, init_mm=10.0, rotation_deg=3.0)]
 
-    def test_refuses_when_the_failures_are_not_exactly_the_starts_of_femur04(self):
-        for errors in (self.errors(lost=(True, False)), self.errors(other=False)):
+    def test_reports_the_specimen_with_all_misses_and_rounds_the_bound_up(self):
+        self.assertEqual(lf.misses(self.errors()), dict(
+            LearnMissed='1', LearnWorst='2.6', LearnHardH='1/2', LearnHardInit='6--46', LearnHardFinal='1.9--2.5',
+            LearnKept='2/2', LearnKeptInit='93', LearnKeptRot='25'))
+
+    def test_refuses_when_another_specimen_misses_or_none_does(self):
+        for errors in (self.errors(other=2.1), self.errors(final=(1.8, 1.9))):
             with self.assertRaisesRegex(ValueError, 'Femur04'):
-                lf.failures(errors)
+                lf.misses(errors)
+
+
+class Repeat(unittest.TestCase):
+    """covers: R1, R3. Femur04's repeat (exp71) as archived in this repository."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = [r for r in json.loads((lf.RUNS / 'femur04-repeat/final/exp67-summary.json').read_text(encoding='utf-8'))['rows'] if r['study'] == 'views']
+
+    def test_rotation_errors_come_from_the_starts_that_were_run(self):
+        mine = [r for r in self.rows if lf.is_patient(r)]
+        errors = lf.learned_errors(mine + [r for r in self.rows if not lf.is_patient(r)][:4])
+        self.assertEqual(len(errors), 22)
+        self.assertLess(max(e['rotation_deg'] for e in errors[:18]), 9)  # the invalid starts were 15 to 85 degrees off
+        with self.assertRaisesRegex(ValueError, 'another start'):
+            lf.cf.start_errors(mine)
+
+    def test_the_wider_cloud_covers_every_pelvic_reference(self):
+        self.assertEqual(lf.cloud_coverage(self.rows), dict(LearnFemurBox='70 of 78'))
+        pelvic = next(r for r in self.rows if r['dataset'] == 'deepfluoro')
+        outside = dict(pelvic, arms=dict(pelvic['arms'], **{M: dict(pelvic['arms'][M], reference_in_box=False)}))
+        with self.assertRaisesRegex(ValueError, 'pelvic'):
+            lf.cloud_coverage([outside])
+
+    def test_both_starts_of_a_pair_are_compared_by_mean_landmark_distance(self):
+        def archive(*shifts, tiers=('native', 'fourier')):
+            z = zipfile.ZipFile(io.BytesIO(), 'w')
+            for n, shift in enumerate(shifts):
+                a, b = np.eye(4), np.eye(4)
+                b[0, 3] = shift
+                rows = [dict(tier=t, final_pose=p.tolist()) for t, p in zip(tiers, (a, b))]
+                z.writestr(f'full/views/pair{n}/{H}/result.json', json.dumps(dict(rows=rows)))
+            return z
+        points = np.array([[0.0, 0, 0], [10, 20, 30]])
+        self.assertAlmostEqual(lf.pose_spread(archive(0.1, 0.3), points, 2), 0.3)
+        for z, n in ((archive(0.1), 2), (archive(0.1, tiers=('native', 'native')), 1)):
+            with self.assertRaisesRegex(ValueError, 'pairs'):
+                lf.pose_spread(z, points, n)
+
+    def test_reference_starts_are_the_published_ones_without_their_archives(self):
+        table, control, _ = lf.reference_results(None, [])
+        published = json.loads(lf.REFERENCE.read_text(encoding='utf-8'))['macros']
+        m = lf.reference_macros(table)
+        self.assertEqual(m, {k: published[k] for k in m})
+        self.assertEqual(control['success'], {C: 29, lf.cf.CONTROL: 36, H: 36})
 
 
 class Closer(unittest.TestCase):
