@@ -12,7 +12,7 @@ import statistics
 import sys
 import time
 from experiments.learning_protocol import write_new,json_safe
-from experiments.fourier_training_speed import ARMS,POSE_ARM,pilot_roster,main_roster,admit,render_counts,SpeedRenderAdapter,state_digest,comparisons,prepared_speed_commands
+from experiments.fourier_training_speed import ARMS,POSE_ARMS,INPUT_ARMS,pilot_roster,main_roster,admit,render_counts,SpeedRenderAdapter,state_digest,comparisons,prepared_speed_commands
 
 PLAN='docs/plans/2026-12-04-fourier-training-speed.md'
 SCHEMA='DFVR-FOURIER-TRAINING-SPEED-1'
@@ -38,11 +38,12 @@ def worker(args):
     from experiments.derivative_resolution_execution import observe_backward
     from experiments.learning_input_augmentation import require_disjoint
     from experiments.localization_evidence import imported_sources
+    from experiments.training_inputs import make_inputs,agreement,check_agreement
     from src.fvr.xvr_learning import ContrastDecomposedPoUFVR
     from uuid import UUID
     if BUDGETS[args.steps][0]!=args.phase:
         raise ValueError(f'Phase {args.phase} does not name the {args.steps}-update budget')
-    pose_only=args.arm==POSE_ARM
+    pose_only=args.arm in POSE_ARMS;new_inputs=args.arm in INPUT_ARMS
     started=time.perf_counter();root=Path(__file__).resolve().parents[1];args.output.mkdir(parents=True,exist_ok=False)
     value=dict(schema=SCHEMA,dataset=args.dataset,subject=args.subject,arm=args.arm,repeat=args.repeat,phase=args.phase,steps=args.steps,status='failed',source_archive_sha256=args.archive_sha,seed=SEED,rows=[])
     def sha_tensor(t):return hashlib.sha256(t.detach().cpu().contiguous().numpy().tobytes()).hexdigest()
@@ -79,14 +80,24 @@ def worker(args):
         generator=torch.Generator().manual_seed(SEED+999);poses=sample_xvr_poses(profile,32,generator).cuda().compose(offset)
         with torch.no_grad():val_image,_,keep=render_validation(native,transform_hu_to_density(volume,2.5),None,w2g,poses,8)
         if not bool(keep.any()):raise ValueError('No validation visibility')
-        cache=NativeDensityCache(volume) if args.arm!='native' else None;fourier=None;fft_setup=0.
+        inputs_setup=0.;inputs_renderer=None
+        if new_inputs:  # exp70: the training images, and nothing else, come from another renderer
+            sync();inputs_begin=time.perf_counter();inputs_renderer=make_inputs(args.arm,subject,trainer.drr,trainer.img_threshold);sync();inputs_setup=time.perf_counter()-inputs_begin
+            value['input_renderer']=inputs_renderer.describe()
+        needs_density=inputs_renderer is None or inputs_renderer.needs_density
+        cache=NativeDensityCache(volume) if args.arm!='native' and needs_density else None;fourier=None;fft_setup=0.
+        if new_inputs:
+            held_out=cache(volume,2.5) if cache else None
+            value['input_agreement']=agreement(val_image,torch.cat([inputs_renderer(held_out,p,2.5)[0] for p in poses.matrix.split(8)]));del held_out;check_agreement(args.arm,value['input_agreement'],keep.cpu().tolist())
         if args.arm.startswith('fourier'):
             sync();fft_begin=time.perf_counter();blocks=int(args.arm[-1]);fourier=ContrastDecomposedPoUFVR.from_diffdrr_subject(subject,grid_blocks=(blocks,)*3,block_res=64,pad_mult=2,use_triton=True).cuda();lattice=fourier.cache_diffdrr_geometry(trainer.drr,128);sync();fft_setup=time.perf_counter()-fft_begin
             if any(getattr(fourier,k).dtype!=torch.float32 for k in ('F_blk_ri_0','F_blk_ri_1')) or fourier.pad_mult!=2:raise ValueError('Fourier precision/padding differs')
             value['fourier_config']=dict(blocks=[blocks]*3,block_res=64,pad_mult=fourier.pad_mult,spectra_real_imag_dtype=str(fourier.F_blk_ri_0.dtype))
         contrast=[None];density_count=[0]
-        def density(vol,c):contrast[0]=float(c);density_count[0]+=1;return cache(vol,c) if cache else transform_hu_to_density(vol,c)
-        adapter=SpeedRenderAdapter(native,(lambda matrices,c:fourier.forward_from_lattice(matrices,lattice,contrast=c)) if fourier else None,lambda:contrast[0],predicts=not pose_only)
+        def density(vol,c):
+            contrast[0]=float(c);density_count[0]+=1
+            return vol if not needs_density else cache(vol,c) if cache else transform_hu_to_density(vol,c)
+        adapter=SpeedRenderAdapter(native,(lambda matrices,c:fourier.forward_from_lattice(matrices,lattice,contrast=c)) if fourier else None,lambda:contrast[0],predicts=not pose_only,inputs=(lambda tmp,matrices:inputs_renderer(tmp,matrices,contrast[0])) if new_inputs else None)
         intervals=('target','model') if pose_only else ('target','model','prediction')
         events={k:torch.cuda.Event(enable_timing=True) for k in ('target_start','target_end','model_start','model_end','prediction_start','prediction_end','end')}
         probe_needed=[True];image_grad=[None]
@@ -131,7 +142,7 @@ def worker(args):
             del initial,optimizer,scheduler
             adapter.counts=dict(target=0,prediction=0);model_calls[0]=0;density_count[0]=0
             sync();validation_start=time.perf_counter();history=[dict(step=0,validation=validate())];sync();initial_validation_s=time.perf_counter()-validation_start
-            value.update(config=config,initial_model_sha256=initial_sha,initial_optimizer_sha256=optimizer_sha,initial_scheduler_sha256=scheduler_sha,warmup_optimizer_steps=sorted(steps_after_warmup),validation_sha256=sha_tensor(poses.matrix)+sha_tensor(val_image),validation_poses=poses.matrix.cpu().tolist(),validation_visible=keep.cpu().tolist(),volume_sha256=sha_tensor(volume),fft_setup_s=fft_setup,warmup_s=warm_s,warmup_discarded_updates=1,initial_validation_s=initial_validation_s)
+            value.update(config=config,initial_model_sha256=initial_sha,initial_optimizer_sha256=optimizer_sha,initial_scheduler_sha256=scheduler_sha,warmup_optimizer_steps=sorted(steps_after_warmup),validation_sha256=sha_tensor(poses.matrix)+sha_tensor(val_image),validation_poses=poses.matrix.cpu().tolist(),validation_visible=keep.cpu().tolist(),volume_sha256=sha_tensor(volume),fft_setup_s=fft_setup,inputs_setup_s=inputs_setup,warmup_s=warm_s,warmup_discarded_updates=1,initial_validation_s=initial_validation_s)
             receipt_start=time.perf_counter();write_new(args.output/'protocol.json',json_safe(value));stream=hashlib.sha256();pose_stream=hashlib.sha256();prediction_stream=hashlib.sha256();positive=True;seed();sync();value['receipt_finalization_s']=time.perf_counter()-receipt_start;setup_s=time.perf_counter()-setup_begin;value['setup_s']=setup_s
             loop_begin=time.perf_counter();write_new(args.output/'setup-timing.json',dict(setup_s=setup_s,initial_validation_s=initial_validation_s,receipt_finalization_s=value['receipt_finalization_s']))
             with (args.output/'training.jsonl').open('x') as journal:
@@ -145,6 +156,9 @@ def worker(args):
                 if not all(math.isfinite(v) for v in row['metrics'].values()):raise ValueError('Nonfinite measured step')
                 if not pose_only and (row['image_loss_gradient_norm'] is None or not math.isfinite(row['image_loss_gradient_norm'])):raise ValueError('Image-loss gradient missing/nonfinite')
                 if fourier and (row['backend']!=dict(triton_slice=1,triton_warp=1,torch_slice=0,torch_warp=0) or row['backward']!=dict(triton_slice_backward=1,triton_warp_backward=1)):raise ValueError('Per-update Fourier dispatch differs')
+                if new_inputs:
+                    drawn=int(args.arm=='pose-fourier')
+                    if row['backend']!=dict(triton_slice=drawn,triton_warp=drawn,torch_slice=0,torch_warp=0) or any(row['backward'].values()):raise ValueError('Per-update training-image dispatch differs')
                 if adapter.counts!=render_counts(args.arm,step+1) or model_calls[0]!=step+1 or density_count[0]!=step+1:raise ValueError('Incomplete real training dispatch')
                 if adapter.target_contrast!=contrast[0] or not torch.equal(adapter.world2grid,w2g.matrix):raise ValueError('Actual target contrast/geometry differs')
                 if not pose_only and (adapter.prediction_contrast!=contrast[0] or not torch.equal(adapter.prediction_world2grid,w2g.matrix)):raise ValueError('Actual contrast/geometry differs')
@@ -236,6 +250,6 @@ def controller(args):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--worker',action='store_true');p.add_argument('--dataset',choices=('deepfluoro','femur'));p.add_argument('--arm',choices=ARMS+(POSE_ARM,));p.add_argument('--repeat',type=int,choices=(0,1));p.add_argument('--phase',choices=sorted({v[0] for v in BUDGETS.values()}));p.add_argument('--steps',type=int,choices=sorted(BUDGETS))
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--worker',action='store_true');p.add_argument('--dataset',choices=('deepfluoro','femur'));p.add_argument('--arm',choices=ARMS+POSE_ARMS);p.add_argument('--repeat',type=int,choices=(0,1));p.add_argument('--phase',choices=sorted({v[0] for v in BUDGETS.values()}));p.add_argument('--steps',type=int,choices=sorted(BUDGETS))
     for key in ('data-root','upstream','foundation','warp','output','archive','prepared','private-root'):p.add_argument('--'+key,type=Path)
     p.add_argument('--archive-sha');p.add_argument('--snapshot');p.add_argument('--subject',default='subject01');args=p.parse_args();worker(args) if args.worker else controller(args)

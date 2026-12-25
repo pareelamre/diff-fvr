@@ -110,14 +110,18 @@ class ContrastDecomposedPoUFVR(nn.Module):
         energy_thresh: float = 1e-3,
         dtype: torch.dtype = torch.float32,
         use_triton: bool = True,
+        build_device: Optional[Union[str, torch.device]] = None,
     ):
+        """``build_device``: as in ``PerspectiveSlabFVR``. None transforms all blocks in one batch on the host; a device
+        transforms one block at a time there, straight into ``dtype`` storage, and every buffer ends up on it."""
         super().__init__()
         self.stats = stats
         self.use_triton = bool(use_triton)
         self._diffdrr_geom_cache: Dict[Tuple, Tuple[torch.Tensor, ...]] = {}
 
-        v0 = b0_world.detach().float().cpu()
-        v1 = b1_world.detach().float().cpu()
+        dev = torch.device("cpu" if build_device is None else build_device)
+        v0 = b0_world.detach().float().to(dev)
+        v1 = b1_world.detach().float().to(dev)
         if v0.ndim != 3 or v1.shape != v0.shape:
             raise ValueError(f"Expected matching 3D basis volumes, got {tuple(v0.shape)} and {tuple(v1.shape)}")
         n0, n1, n2 = v0.shape
@@ -138,6 +142,7 @@ class ContrastDecomposedPoUFVR(nn.Module):
         w0_list, s0 = _make_pou_1d(n0, k0, overlap)
         w1_list, s1 = _make_pou_1d(n1, k1, overlap)
         w2_list, s2 = _make_pou_1d(n2, k2, overlap)
+        w0_list, w1_list, w2_list = ([w.to(dev) for w in axis] for axis in (w0_list, w1_list, w2_list))
 
         ov0 = max(2, int(round(s0 * overlap))) if k0 > 1 else 0
         ov1 = max(2, int(round(s1 * overlap))) if k1 > 1 else 0
@@ -150,7 +155,7 @@ class ContrastDecomposedPoUFVR(nn.Module):
         self.ds_block = (M * self.vox_mm) / float(self.block_res)
 
         w_sinc = _sinc2_precomp_1d(self.block_res, self.P)
-        w3 = w_sinc[:, None, None] * w_sinc[None, :, None] * w_sinc[None, None, :]
+        w3 = (w_sinc[:, None, None] * w_sinc[None, :, None] * w_sinc[None, None, :]).to(dev)
 
         pad_b = (self.P - self.block_res) // 2
         half_vox_mm = ((self.P // 2) - (pad_b + (self.block_res - 1) * 0.5)) * self.ds_block
@@ -196,31 +201,34 @@ class ContrastDecomposedPoUFVR(nn.Module):
                             )
                         else:
                             cube_r = cube * self.ds_block
-                        cube_pad = F.pad(
-                            cube_r * w3,
-                            (
-                                pad_b, self.P - self.block_res - pad_b,
-                                pad_b, self.P - self.block_res - pad_b,
-                                pad_b, self.P - self.block_res - pad_b,
-                            ),
-                        )
-                        target_list.append(cube_pad)
+                        target_list.append(cube_r * w3)
                     centers.append([wc0, wc1, wc2])
 
         if not blocks0:
             raise ValueError("Input basis volumes contain no non-zero mass above threshold")
 
         self.B = len(blocks0)
-        for name, blks in (("F_blk_ri_0", blocks0), ("F_blk_ri_1", blocks1)):
-            stack = torch.stack(blks, dim=0)
-            F_blk = torch.fft.fftshift(
-                torch.fft.fftn(torch.fft.ifftshift(stack, dim=(-3, -2, -1)), dim=(-3, -2, -1)),
-                dim=(-3, -2, -1),
-            )
-            self.register_buffer(name, torch.stack([F_blk.real, F_blk.imag], dim=1).to(dtype=dtype))
 
-        self.register_buffer("centers", torch.tensor(centers, dtype=torch.float32))
-        freqs = torch.fft.fftshift(torch.fft.fftfreq(self.P, d=self.ds_block))
+        def padded(cube):
+            return F.pad(cube, (pad_b, self.P - self.block_res - pad_b) * 3)
+
+        def spectrum(x):
+            dims = (-3, -2, -1)
+            return torch.fft.fftshift(torch.fft.fftn(torch.fft.ifftshift(x, dim=dims), dim=dims), dim=dims)
+
+        for name, blks in (("F_blk_ri_0", blocks0), ("F_blk_ri_1", blocks1)):
+            if build_device is None:
+                F_blk = spectrum(torch.stack([padded(b) for b in blks], dim=0))
+                F_ri = torch.stack([F_blk.real, F_blk.imag], dim=1).to(dtype=dtype)
+            else:
+                F_ri = torch.empty((self.B, 2, self.P, self.P, self.P), dtype=dtype, device=dev)
+                for i, b in enumerate(blks):
+                    f = spectrum(padded(b))
+                    F_ri[i, 0], F_ri[i, 1] = f.real, f.imag
+            self.register_buffer(name, F_ri)
+
+        self.register_buffer("centers", torch.tensor(centers, dtype=torch.float32, device=dev))
+        freqs = torch.fft.fftshift(torch.fft.fftfreq(self.P, d=self.ds_block)).to(dev)
         fy, fx = torch.meshgrid(freqs, freqs, indexing="ij")
         self.register_buffer("FX_flat", fx.reshape(-1).contiguous())
         self.register_buffer("FY_flat", fy.reshape(-1).contiguous())
@@ -235,9 +243,12 @@ class ContrastDecomposedPoUFVR(nn.Module):
         overlap: float = 0.25,
         dtype: torch.dtype = torch.float32,
         use_triton: bool = True,
+        build_device: Optional[Union[str, torch.device]] = None,
     ) -> "ContrastDecomposedPoUFVR":
         """Build two-basis PoU-FVR directly from a DiffDRR Subject's HU volume."""
         vol_hu = subject.volume.data.squeeze(0).float()
+        if build_device is not None:
+            vol_hu = vol_hu.to(build_device)
         b0, b1, stats = decompose_hu_density_bases(vol_hu)
         aff = subject.density.affine
         flip_dims = [i for i in range(3) if float(aff[i, i]) < 0]
@@ -263,6 +274,7 @@ class ContrastDecomposedPoUFVR(nn.Module):
             energy_thresh=1e-4,
             dtype=dtype,
             use_triton=use_triton,
+            build_device=build_device,
         )
 
     def to_precision(self, dtype: torch.dtype) -> "ContrastDecomposedPoUFVR":

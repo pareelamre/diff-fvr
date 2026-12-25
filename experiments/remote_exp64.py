@@ -242,8 +242,9 @@ def build(out, user, slug, kernel, steps, results, attempt, session_limit_s, all
 
 
 def assemble(out, user, slug, kernel, patients, steps, results, attempt, session_limit_s, reserve_s, extras=EXTRAS, cpu_tests=CPU_TESTS,
-             body=BODY, allow_dirty=False):
-    """Write the private kernel folder that runs ``body`` for ``patients``; returns its receipt."""
+             body=BODY, allow_dirty=False, smoke=None):
+    """Write the private kernel folder that runs ``body`` for ``patients``; returns its receipt. ``smoke``: the patients of the
+    32-update stage, by default the first of each anatomy."""
     from experiments.exp64_nine_patients import HF_REPO, HF_REVISION, ROSTER, check_roster, load_catalog
     from experiments.learning_protocol import EXP64_ROSTER, FOUNDATION_REVISION, FOUNDATION_SHA256, XVR_REVISION
     from experiments.remote_exp52_53 import PIP, PIP_NODEPS, XVR_COMMIT
@@ -252,7 +253,7 @@ def assemble(out, user, slug, kernel, patients, steps, results, attempt, session
         raise ValueError('Pinned XVR revisions differ')
     check_roster(json.loads(ROSTER.read_text(encoding='utf-8')), load_catalog())
     raw, files, origin = source_archive(allow_dirty=allow_dirty, extras=extras)
-    smoke = [next(p for p in patients if p[0] == d) for d in ('deepfluoro', 'femur') if any(p[0] == d for p in patients)]
+    smoke = smoke or [next(p for p in patients if p[0] == d) for d in ('deepfluoro', 'femur') if any(p[0] == d for p in patients)]
     meta = dict(kernel=kernel, steps=steps, results=results, attempt=attempt, archive_sha256=hashlib.sha256(raw).hexdigest(),
                 origin=origin, files=files, pip_nodeps=PIP_NODEPS, pip_list=PIP + EXTRA_PIP, xvr_commit=XVR_COMMIT, hf_repo=HF_REPO,
                 hf_revision=HF_REVISION, roster=EXP64_ROSTER, foundation_revision=FOUNDATION_REVISION,

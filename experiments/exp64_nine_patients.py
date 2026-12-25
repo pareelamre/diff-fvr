@@ -156,8 +156,8 @@ def training_order(index):
 
 def training_command(job, folder, receipt, paths):
     from experiments.exp50_fourier_training_speed import BUDGETS
-    from experiments.fourier_training_speed import POSE_ARM
-    if job['steps'] not in TRAIN_TIMEOUT_S or job['arm'] not in (*INITIALIZERS.values(), POSE_ARM):
+    from experiments.fourier_training_speed import POSE_ARMS
+    if job['steps'] not in TRAIN_TIMEOUT_S or job['arm'] not in (*INITIALIZERS.values(), *POSE_ARMS):
         raise ValueError('Training job outside the plan')
     command = [sys.executable, '-u', '-m', 'experiments.exp51_fourier_training_comparison', '--wrapped-worker',
                '--environment-receipt', str(receipt), '--worker', '--dataset', job['dataset'], '--subject', job['subject'],
@@ -173,11 +173,12 @@ def validate_training(value, journal, environment, environment_end, job, pid, ca
     job's budget (exp50 ``BUDGETS``: phase and schedule length).
     ``cache_paths``: the cold cache directory the controller made for each cache variable, when known."""
     from experiments.exp50_fourier_training_speed import BUDGETS, SCHEMA as WORKER_SCHEMA, SEED
-    from experiments.fourier_training_speed import POSE_ARM, render_counts
+    from experiments.fourier_training_speed import POSE_ARMS, render_counts
     from experiments.learning_protocol import FOUNDATION_SHA256, subject_identity
+    from experiments.training_inputs import EXPECTED, check_agreement
     steps, arm = job['steps'], job['arm']
     phase, schedule = BUDGETS[steps]
-    pose_only = arm == POSE_ARM
+    pose_only = arm in POSE_ARMS
     expected = dict(schema=WORKER_SCHEMA, seed=SEED, status='complete', dataset=job['dataset'], subject=job['subject'], arm=arm, repeat=0,
                     phase=phase, steps=steps, foundation_sha256=FOUNDATION_SHA256,
                     warp_sha256=subject_identity(job['dataset'], job['subject'])['warp_sha256'])
@@ -197,6 +198,10 @@ def validate_training(value, journal, environment, environment_end, job, pid, ca
         raise ValueError('Training recipe differs from subject01')
     if arm == 'fourier2' and value.get('fourier_config') != dict(blocks=[2] * 3, block_res=64, pad_mult=2, spectra_real_imag_dtype='torch.float32'):
         raise ValueError('Fourier configuration differs')
+    if value.get('input_renderer') != EXPECTED.get(arm):
+        raise ValueError('Training-image renderer differs')
+    if arm in EXPECTED:
+        check_agreement(arm, value.get('input_agreement'), value['validation_visible'])
     for row in journal:
         if not all(math.isfinite(v) for v in row['metrics'].values()) or not row['seconds'] > 0 \
                 or not (pose_only or math.isfinite(row['image_loss_gradient_norm'])):
@@ -210,8 +215,10 @@ def validate_training(value, journal, environment, environment_end, job, pid, ca
         if arm == 'fourier2' and (row['backend'] != dict(triton_slice=1, triton_warp=1, torch_slice=0, torch_warp=0)
                                   or row['backward'] != dict(triton_slice_backward=1, triton_warp_backward=1)):
             raise ValueError('Fourier backend fallback or missing backward')
-        if arm in ('cached', POSE_ARM) and (any(row['backend'].values()) or any(row['backward'].values())):
-            raise ValueError('Native or pose-only control invoked a Fourier backend')
+        if arm == 'pose-fourier' and (row['backend'] != dict(triton_slice=1, triton_warp=1, torch_slice=0, torch_warp=0) or any(row['backward'].values())):
+            raise ValueError('Fourier training images fell back or were differentiated')
+        if arm in ('cached', 'pose', 'pose-nanodrr') and (any(row['backend'].values()) or any(row['backward'].values())):
+            raise ValueError('An arm without Fourier rendering invoked a Fourier backend')
     if value['imports_start']['diffdrr_files'] != value['imports_end']['diffdrr_files'] \
             or value['diffdrr_source'] != value['imports_start']['diffdrr_files']:
         raise ValueError('Installed DiffDRR source drift')
