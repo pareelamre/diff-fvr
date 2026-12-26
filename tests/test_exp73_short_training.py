@@ -104,7 +104,7 @@ class Starts(unittest.TestCase):
         class Fake:
             def __init__(self, args):
                 self.dataset, self.subject = args.case_id.split('-')
-                self.profile, self.folder, self.module, self.density = PROFILES[self.dataset], Path('data'), SimpleNamespace(make_translation=make_translation), None
+                self.profile, self.folder, self.module, self.density = PROFILES[self.dataset], args.data_root, SimpleNamespace(make_translation=make_translation), None
                 self.volume = SimpleNamespace(volume=SimpleNamespace(get_center=lambda: center))
 
             def trainer(self, updates):
@@ -122,9 +122,11 @@ class Starts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t, mock.patch.object(exp72, 'Patient', Fake), mock.patch.object(exp72, 'seed_all'), \
                 mock.patch.dict(sys.modules, {'xvr': ModuleType('xvr'), 'xvr.model': ModuleType('xvr.model'), 'xvr.model.inference': inference}), \
                 mock.patch('experiments.learning_protocol.verify_development_inputs') as verified, mock.patch('experiments.native_density_cache.density_patch', lambda *a: nullcontext()), \
-                mock.patch('experiments.coverage.load_camera', lambda path: dict(pose=torch.eye(4).numpy()[None])), \
                 mock.patch.object(RigidTransform, 'cuda', lambda self: self, create=True):
-            exp73.starts(argparse.Namespace(case_id='-'.join(patient), output=Path(t) / 'starts', data_root=Path('data')))
+            (Path(t) / 'xrays').mkdir()
+            for view in {c['views'][0] for c in exp73.pairs(patient)}:
+                torch.save(dict(pose=torch.eye(4)[None]), Path(t) / f'xrays/{view}.pt')
+            exp73.starts(argparse.Namespace(case_id='-'.join(patient), output=Path(t) / 'starts', data_root=Path(t)))
             return json.loads((Path(t) / 'starts/roster.json').read_text()), made, verified, make_translation(torch.tensor([center]))
 
     def test_the_femur_gets_the_public_network_and_three_standard_starts(self):

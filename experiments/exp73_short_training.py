@@ -79,10 +79,10 @@ def fixed_starts(patient, angles, views):
 def add_updates(patient, found):
     """Adds to every start what the search would have to find, for the report only."""
     import numpy as np
-    from experiments.coverage import load_camera
+    import torch
     for poses in found.values():
         for view, start in poses.items():
-            reference = np.array(load_camera(patient.folder / 'xrays' / f'{view}.pt')['pose'], float).reshape(4, 4)
+            reference = torch.load(patient.folder / 'xrays' / f'{view}.pt', weights_only=True, map_location='cpu')['pose'].double().numpy().reshape(4, 4)
             start['update'] = exp67.reference_update(reference @ np.linalg.inv(np.array(start['pose'], float)))
 
 

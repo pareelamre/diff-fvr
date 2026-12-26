@@ -46,6 +46,15 @@ If A fails, idea 1 ends. If A passes, step 2 can be proposed again, with vessels
 - The ten vessel patients and femur subject01 were used in earlier experiments of this project. One vessel pair per patient is a small number.
 - The two views of a pair keep their known relative position, as in all two-view results of this project.
 
+- XVR's code knows two orientations of a CT and warns for the vessel scans, which have a third one. Their alignment file is one shift without rotation,
+  the same for all ten patients. XVR's reading and the usual one differ by the direction of its front-to-back part, 42 mm in the start of the training.
+  This check keeps XVR's reading, as in its own vessel script. The bone scans are not affected.
+
+## Correction after the first trial run
+
+The first trial stopped at the vessel patient, before any vessel search: a helper that writes the report's turn angles accepted square X-rays only. It
+now reads the reference pose directly. The femur part of the trial had finished one search. No setting, start or rule was changed.
+
 ## Cost
 
 A vessel search takes about 85 s per start with the small grid (exp67) and more with the wide one. One private Colab T4, one task at a time:

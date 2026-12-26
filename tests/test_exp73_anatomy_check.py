@@ -141,7 +141,7 @@ class Training(unittest.TestCase):
         class Fake:
             def __init__(self, args):
                 self.dataset, self.subject = args.case_id.split('-')
-                self.profile, self.folder, self.density = PROFILES[self.dataset], Path('data'), None
+                self.profile, self.folder, self.density = PROFILES[self.dataset], args.data_root, None
                 self.module = SimpleNamespace(make_translation=make_translation)
                 self.volume = SimpleNamespace(volume=SimpleNamespace(get_center=lambda: center))
 
@@ -162,9 +162,12 @@ class Training(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t, mock.patch.object(exp72, 'Patient', Fake), mock.patch.object(check, 'VesselPatient', Fake), \
                 mock.patch.object(exp72, 'seed_all', lambda *a: log.append(('seed', *a))), mock.patch.object(check, 'image_check', lambda p, t: dict(median_ncc=0.99)), \
                 mock.patch('experiments.native_density_cache.density_patch', lambda *a: nullcontext()), mock.patch.object(torch.cuda, 'synchronize'), \
-                mock.patch.object(torch.cuda, 'get_device_name', lambda *a: 'Tesla T4'), mock.patch('experiments.coverage.load_camera', lambda p: dict(pose=np.eye(4)[None])), \
+                mock.patch.object(torch.cuda, 'get_device_name', lambda *a: 'Tesla T4'), \
                 mock.patch.object(RigidTransform, 'cuda', lambda self: self, create=True):
-            check.train(argparse.Namespace(case_id='-'.join(patient), output=Path(t) / 'training', data_root=Path('data')))
+            (Path(t) / 'xrays').mkdir()
+            for view in {v for c in check.cases(patient) for v in c['views']}:  # real camera files; vessel X-rays are not square
+                torch.save(dict(pose=torch.eye(4)[None], intrinsics=dict(sdd=1200.0, delx=0.154, dely=0.154, x0=0.0, y0=0.0, height=1920, width=2480)), Path(t) / f'xrays/{view}.pt')
+            check.train(argparse.Namespace(case_id='-'.join(patient), output=Path(t) / 'training', data_root=Path(t)))
             return [json.loads((Path(t) / f'training/{n}.json').read_text()) for n in ('training', 'roster')], log
 
     def test_a_vessel_patient_gets_one_trained_and_three_fixed_starts(self):
