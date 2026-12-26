@@ -156,7 +156,8 @@ def training_order(index):
 
 def training_command(job, folder, receipt, paths):
     from experiments.exp50_fourier_training_speed import BUDGETS
-    if job['steps'] not in TRAIN_TIMEOUT_S or job['arm'] not in INITIALIZERS.values():
+    from experiments.fourier_training_speed import POSE_ARMS
+    if job['steps'] not in TRAIN_TIMEOUT_S or job['arm'] not in (*INITIALIZERS.values(), *POSE_ARMS):
         raise ValueError('Training job outside the plan')
     command = [sys.executable, '-u', '-m', 'experiments.exp51_fourier_training_comparison', '--wrapped-worker',
                '--environment-receipt', str(receipt), '--worker', '--dataset', job['dataset'], '--subject', job['subject'],
@@ -172,9 +173,12 @@ def validate_training(value, journal, environment, environment_end, job, pid, ca
     job's budget (exp50 ``BUDGETS``: phase and schedule length).
     ``cache_paths``: the cold cache directory the controller made for each cache variable, when known."""
     from experiments.exp50_fourier_training_speed import BUDGETS, SCHEMA as WORKER_SCHEMA, SEED
+    from experiments.fourier_training_speed import POSE_ARMS, render_counts
     from experiments.learning_protocol import FOUNDATION_SHA256, subject_identity
+    from experiments.training_inputs import EXPECTED, check_agreement
     steps, arm = job['steps'], job['arm']
     phase, schedule = BUDGETS[steps]
+    pose_only = arm in POSE_ARMS
     expected = dict(schema=WORKER_SCHEMA, seed=SEED, status='complete', dataset=job['dataset'], subject=job['subject'], arm=arm, repeat=0,
                     phase=phase, steps=steps, foundation_sha256=FOUNDATION_SHA256,
                     warp_sha256=subject_identity(job['dataset'], job['subject'])['warp_sha256'])
@@ -182,27 +186,39 @@ def validate_training(value, journal, environment, environment_end, job, pid, ca
     if differs:
         raise ValueError(f'Training worker identity or status differs: {differs}')
     if journal != value['rows'] or [r['step'] for r in journal] != list(range(1, steps + 1)) \
-            or value['counts'] != dict(target=steps, prediction=steps, model=steps):
+            or value['counts'] != dict(render_counts(arm, steps), model=steps):
         raise ValueError('Training journal or update counts differ')
-    if not value['image_to_pose_probe']['connected'] or value['warmup_optimizer_steps'] != [1.0]:
+    if value['warmup_optimizer_steps'] != [1.0] or not (pose_only or value['image_to_pose_probe']['connected']):
         raise ValueError('Warmup or gradient path differs')
     if any(value.get(k) is not True for k in ('finite', 'kept_positive', 'parameters_changed')):
         raise ValueError('Unusable trained model')
-    recipe = dict(batch_size=16, n_total_itrs=schedule, n_warmup_itrs=10, n_grad_accum_itrs=1, n_samples=500, lr=.001, weight_ncc=1.,
-                  weight_geo=.01, weight_dice=0., weight_haus=0.)
-    if any(value['config'].get(k) != v for k, v in recipe.items()):
+    recipe = dict(batch_size=16, n_total_itrs=schedule, n_warmup_itrs=10, n_grad_accum_itrs=1, n_samples=500, lr=.001,
+                  weight_ncc=0. if pose_only else 1., weight_geo=.01, weight_dice=0., weight_haus=0.)
+    if any(value['config'].get(k) != v for k, v in recipe.items()) or value['config'].get('geodesic_only', False) is not pose_only:
         raise ValueError('Training recipe differs from subject01')
     if arm == 'fourier2' and value.get('fourier_config') != dict(blocks=[2] * 3, block_res=64, pad_mult=2, spectra_real_imag_dtype='torch.float32'):
         raise ValueError('Fourier configuration differs')
+    if value.get('input_renderer') != EXPECTED.get(arm):
+        raise ValueError('Training-image renderer differs')
+    if arm in EXPECTED:
+        check_agreement(arm, value.get('input_agreement'), value['validation_visible'])
     for row in journal:
-        if not all(math.isfinite(v) for v in row['metrics'].values()) or not math.isfinite(row['image_loss_gradient_norm']) \
-                or not row['seconds'] > 0:
+        if not all(math.isfinite(v) for v in row['metrics'].values()) or not row['seconds'] > 0 \
+                or not (pose_only or math.isfinite(row['image_loss_gradient_norm'])):
             raise ValueError('Nonfinite measured update')
+        if pose_only:
+            m = row['metrics']  # the loss is the mean over kept samples, the logged distance over all of them
+            weighted, whole = m['loss'] * m['kept'], recipe['weight_geo'] * m['dgeo']  # equal, or less by the blank samples' part
+            if row['image_loss_gradient_norm'] is not None or m['mncc'] != 0 \
+                    or not 0 <= weighted <= whole * (1 + 1e-4) or (m['kept'] == 1 and weighted < whole * (1 - 1e-4)):
+                raise ValueError('Pose-only update used an image term')
         if arm == 'fourier2' and (row['backend'] != dict(triton_slice=1, triton_warp=1, torch_slice=0, torch_warp=0)
                                   or row['backward'] != dict(triton_slice_backward=1, triton_warp_backward=1)):
             raise ValueError('Fourier backend fallback or missing backward')
-        if arm == 'cached' and (any(row['backend'].values()) or any(row['backward'].values())):
-            raise ValueError('Native control invoked a Fourier backend')
+        if arm == 'pose-fourier' and (row['backend'] != dict(triton_slice=1, triton_warp=1, torch_slice=0, torch_warp=0) or any(row['backward'].values())):
+            raise ValueError('Fourier training images fell back or were differentiated')
+        if arm in ('cached', 'pose', 'pose-nanodrr') and (any(row['backend'].values()) or any(row['backward'].values())):
+            raise ValueError('An arm without Fourier rendering invoked a Fourier backend')
     if value['imports_start']['diffdrr_files'] != value['imports_end']['diffdrr_files'] \
             or value['diffdrr_source'] != value['imports_start']['diffdrr_files']:
         raise ValueError('Installed DiffDRR source drift')
@@ -218,8 +234,8 @@ def validate_training(value, journal, environment, environment_end, job, pid, ca
         raise ValueError('Compilation caches were not cold or not the dedicated ones')
 
 
-def train(args):
-    """Both initializers of one patient, back to back on GPU0, in counterbalanced order."""
+def train(args, order=None):
+    """The networks of one patient, back to back on GPU0: both initializers in counterbalanced order, or the arms in ``order``."""
     from experiments.learning_protocol import subject_identity
     subject_identity(args.dataset, args.subject)
     out = args.output
@@ -230,7 +246,7 @@ def train(args):
     paths = dict(data_root=args.data_root, upstream=args.upstream, foundation=args.foundation, warp=args.warp,
                  private_root=args.private_root, archive_sha=args.archive_sha)
     protocol_sha = sha256_file(ROOT / COMPARISON_PLAN)
-    order = training_order(args.index)
+    order = order or training_order(args.index)
     jobs = []
     for arm in order:
         job = dict(dataset=args.dataset, subject=args.subject, arm=arm, steps=args.steps)
@@ -301,8 +317,8 @@ def arm_order(dataset, subject, view, initializer):
     return order
 
 
-def initializer_order(dataset, subject, view):
-    order = list(INITIALIZERS)
+def initializer_order(dataset, subject, view, initializers=INITIALIZERS):
+    order = list(initializers)
     random.Random(f'64/{dataset}/{subject}/{view}').shuffle(order)
     return order
 
@@ -312,7 +328,7 @@ def protocol(dataset, subject, smoke):
     from experiments.exp61_staged_pipeline import CAMERA
     from experiments.learning_protocol import XVR_REVISION, subject_identity
     from experiments.validation_protocol import registration_recipe
-    recipe = registration_recipe(dataset, 'native')
+    recipe = registration_recipe(dataset, 'native', subject)
     if smoke:
         recipe = dict(recipe, n_itrs=[min(n, 5) for n in recipe['n_itrs']])
     search = exp55_protocol(smoke)
@@ -327,19 +343,21 @@ def protocol(dataset, subject, smoke):
     return p, search
 
 
-def checkpoints(training, dataset, subject, smoke, steps=500):
+def checkpoints(training, dataset, subject, smoke, steps=500, initializers=INITIALIZERS):
     steps = 32 if smoke else steps
     if training.get('schema') != SCHEMA or training.get('kind') != 'training' or training.get('status') != 'complete' \
             or (training.get('dataset'), training.get('subject'), training.get('steps')) != (dataset, subject, steps):
         raise ValueError('Training record is not a complete run for this patient and budget')
-    names = {arm: name for name, arm in INITIALIZERS.items()}
+    names = {arm: name for name, arm in initializers.items()}
     found = {}
     for job in training['jobs']:
-        name = names[job['arm']]
+        name = names.get(job['arm'])
+        if name is None:
+            raise ValueError(f"Training record has the unexpected arm {job['arm']}")
         if name in found or job['status'] != 'complete':
             raise ValueError(f'Training record has a duplicate or failed {name} job')
         found[name] = dict(path=Path(job['checkpoint']), sha256=job['checkpoint_sha256'], training_s=job['training_s'])
-    if set(found) != set(INITIALIZERS):
+    if set(found) != set(initializers):
         raise ValueError('Training record lacks an initializer')
     return found
 
@@ -378,7 +396,7 @@ def code_identity():
     return identity
 
 
-def register(args):
+def register(args, initializers=INITIALIZERS):
     import torch
     from diffdrr.data import read
     from diffdrr.pose import RigidTransform, convert
@@ -390,6 +408,7 @@ def register(args):
                                                verify_upstream_modules, verify_warp)
     from experiments.spectral_search import rotation_grid, spectral_pool
     from experiments.success_search import screen_chunked
+    from experiments.validation_protocol import read_network_xray
     from src.fvr.cone_beam_fvr import PerspectiveSlabFVR
 
     P, S55 = protocol(args.dataset, args.subject, args.smoke)
@@ -398,7 +417,8 @@ def register(args):
     if not views or len(set(views)) != len(views) or not set(views) <= set(pinned['views']):
         raise ValueError('Views must be distinct rostered views')
     budget = 32 if args.smoke else args.steps  # smoke runs train 32 updates whatever the budget
-    models = checkpoints(json.loads(args.training.read_text(encoding='utf-8')), args.dataset, args.subject, args.smoke, steps=args.steps)
+    models = checkpoints(json.loads(args.training.read_text(encoding='utf-8')), args.dataset, args.subject, args.smoke, steps=args.steps,
+                         initializers=initializers)
     folder = args.data_root / args.dataset / args.subject
     volume = folder / 'volume.nii.gz'
     verify_development_inputs(args.data_root, args.dataset, args.subject, views)
@@ -465,6 +485,7 @@ def register(args):
         initializer=source, imagepath=str(volume), labelpath=str(args.mask), labels=P['recipe']['labels'], scales=s['scales'],
         n_itrs=s['n_itrs'], patience=s['patience'], lr_rot=s['lr_rot'], lr_xyz=s['lr_xyz'], device='cuda')))
     call_kw = {k: P['recipe'][k] for k in ('crop', 'linearize', 'subtract_background', 'equalize')}
+    stored_linear = not P['recipe']['linearize']
 
     def register_from(start, view):
         source.matrix, source.view = start, view
@@ -494,17 +515,17 @@ def register(args):
     warmup_s = None
     for view in views:
         def prepare():
-            gt, x, drr, unused_intr = _load_deepfluoro_view(subject, str(folder), view, H=H, device=device)
+            gt, x, drr, unused_intr = _load_deepfluoro_view(subject, str(folder), view, H=H, device=device, already_linearized=stored_linear)
             lattice = pou.cache_diffdrr_geometry(drr, H)
-            unused_gt, x_s, drr_s, unused_intr = _load_deepfluoro_view(subject, str(folder), view, H=H_s, device=device)
+            unused_gt, x_s, drr_s, unused_intr = _load_deepfluoro_view(subject, str(folder), view, H=H_s, device=device,
+                                                                       already_linearized=stored_linear)
             lattice_s = pou.cache_diffdrr_geometry(drr_s, H_s)
             return gt, x, lattice, x_s, lattice_s
         (gt, x, lattice, x_s, lattice_s), view_s = timed(prepare)
         view_setup.append(dict(view=view, fourier_view_s=view_s))
         truth = torch.load(folder / 'xrays' / f'{view}.pt', weights_only=True, map_location='cpu')['pose'].float().to(device)
         truth = RigidTransform(truth[None] if truth.ndim == 2 else truth)
-        image, xintr, _ = read_xray(folder / 'xrays' / f'{view}.dcm', crop=profile['crop'], subtract_background=args.dataset == 'femur',
-                                    linearize=True)
+        image, xintr = read_network_xray(read_xray, folder / 'xrays' / f'{view}.dcm', args.dataset, args.subject, profile['crop'])
 
         def mtre(matrix):  # evaluation only
             return float(compute_mtre_batch(RigidTransform(matrix), truth, fids).item())
@@ -540,7 +561,7 @@ def register(args):
                 infer(name)
             sync(); warmup_s = time.perf_counter() - tw
 
-        for name in initializer_order(args.dataset, args.subject, view):
+        for name in initializer_order(args.dataset, args.subject, view, initializers):
             prediction, inference_s = timed(lambda: infer(name))
             initial = prediction.matrix.detach().float().to(device)
             if tuple(initial.shape) != (1, 4, 4):
@@ -744,12 +765,12 @@ def finite(value, positive=False):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and (value > 0 or not positive)
 
 
-def check_rows(result, key):
+def check_rows(result, key, initializers=INITIALIZERS):
     """Rows cover exactly the rostered views x initializers x arms, with finite outcomes and positive finite times, and both
     arms of a start ran the protocol's pyramid (same stage count and stage shapes)."""
     rows = result['rows']
     cells = [(r['view'], r['initializer'], r['method']) for r in rows]
-    if len(cells) != len(set(cells)) or set(cells) != {(v, i, a) for v in result['views'] for i in INITIALIZERS for a in ARMS} \
+    if len(cells) != len(set(cells)) or set(cells) != {(v, i, a) for v in result['views'] for i in initializers for a in ARMS} \
             or any((r['dataset'], r['subject']) != key for r in rows):
         raise ValueError('rows do not cover exactly the rostered views, initializers and arms')
     stages = len(result['protocol']['arms']['xvr-pyramid']['scales'])
@@ -763,7 +784,7 @@ def check_rows(result, key):
             raise ValueError(f'{view}/{init}/{arm}: pyramid stages differ from the protocol or from the paired arm')
 
 
-def load_patient(folder, steps=500):
+def load_patient(folder, steps=500, initializers=INITIALIZERS):
     """One patient's training and registration, checked at the analysis boundary. Returns the patient, its rows, training
     times, setup times and ``meta`` (the registration protocol and the executed source archive and exp64 source digests)."""
     training = json.loads((folder / 'training' / 'training.json').read_text(encoding='utf-8'))
@@ -782,16 +803,17 @@ def load_patient(folder, steps=500):
     if journal != result['rows']:
         raise ValueError(f'{folder}: result rows differ from the trial journal')
     try:
-        check_rows(result, key)
+        check_rows(result, key, initializers)
     except ValueError as exc:
         raise ValueError(f'{folder}: {exc}') from exc
-    jobs = [j for j in training['jobs'] if j.get('arm') in INITIALIZERS_BY_ARM]
-    shas = {INITIALIZERS_BY_ARM[j['arm']]: j['checkpoint_sha256'] for j in jobs}
+    names = {arm: name for name, arm in initializers.items()}
+    jobs = [j for j in training['jobs'] if j.get('arm') in names]
+    shas = {names[j['arm']]: j['checkpoint_sha256'] for j in jobs}
     if result['checkpoints'] != shas or any(r['checkpoint_sha256'] != shas[r['initializer']] for r in result['rows']):
         raise ValueError(f'{folder}: registration used checkpoints other than this training run')
     if {str(j.get('gpu_uuid')).removeprefix('GPU-') for j in jobs} != {str(result['gpu']['uuid']).removeprefix('GPU-')}:
         raise ValueError(f'{folder}: training and registration ran on different GPUs')
-    times = {INITIALIZERS_BY_ARM[j['arm']]: j['training_s'] for j in jobs}
+    times = {names[j['arm']]: j['training_s'] for j in jobs}
     setup = dict(register_s=result['setup']['register_s'], fourier_s=result['setup']['fourier_s'],
                  fourier_view_s=[v['fourier_view_s'] for v in result['setup']['view']])
     if not all(finite(v, positive=True) for v in (*times.values(), setup['register_s'], setup['fourier_s'], *setup['fourier_view_s'])):
@@ -802,16 +824,19 @@ def load_patient(folder, steps=500):
 
 
 def check_protocols(protocols):
-    """Every patient ran the full-budget protocol with the committed roster and its own pins. Within an anatomy everything
-    but the subject, its pins and the digest is identical; the search settings are identical for all patients."""
+    """Every patient ran the full-budget protocol with the committed roster, its own pins and its own recipe. Within an anatomy
+    everything else but the subject and the digest is identical; the search settings are identical for all patients."""
     from experiments.learning_protocol import subject_identity
+    from experiments.validation_protocol import registration_recipe
     roster = hashlib.sha256(ROSTER.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
-    own, shared = ('subject', 'mask_sha256', 'warp_sha256', 'sha256'), {}
+    own, shared = ('subject', 'mask_sha256', 'warp_sha256', 'recipe', 'sha256'), {}
     for (dataset, subject), p in sorted(protocols.items()):
         pinned = subject_identity(dataset, subject)
         if p['smoke'] is not False or p['roster_sha256'] != roster or (p['dataset'], p['subject']) != (dataset, subject) \
                 or (p['mask_sha256'], p['warp_sha256']) != (pinned['mask_sha256'], pinned['warp_sha256']):
             raise ValueError(f'{dataset}/{subject}: protocol is not the full-budget run with the committed roster and its pins')
+        if p['recipe'] != registration_recipe(dataset, 'native', subject):
+            raise ValueError(f'{dataset}/{subject}: registered with another recipe, including its X-ray intensity steps')
         common = {k: v for k, v in p.items() if k not in own}
         if shared.setdefault(dataset, common) != common:
             raise ValueError(f'{dataset}/{subject}: protocol differs from the other {dataset} patients')
@@ -836,9 +861,6 @@ def subject01_rows(results):
         if sorted(views) != sorted(frozen[dataset]['views']):
             raise ValueError(f'subject01 {dataset} results do not cover the frozen exp55 views exactly once')
     return rows
-
-
-INITIALIZERS_BY_ARM = {arm: name for name, arm in INITIALIZERS.items()}
 
 
 def fmt(value, digits=2):
@@ -919,12 +941,7 @@ def aggregate(args):
     print(args.out / 'report.md')
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    sub = p.add_subparsers(dest='command', required=True)
-    r = sub.add_parser('roster')
-    r.add_argument('--cache', type=Path, required=True, help='download cache for the warp files')
-    t = sub.add_parser('train')
+def add_train_arguments(t):
     for name in ('data-root', 'upstream', 'foundation', 'warp', 'output', 'private-root', 'cache-root'):
         t.add_argument('--' + name, type=Path, required=True)
     t.add_argument('--dataset', choices=('deepfluoro', 'femur'), required=True)
@@ -932,7 +949,9 @@ def main():
     t.add_argument('--index', type=int, required=True, help="patient's position in its kernel (sets the training order)")
     t.add_argument('--steps', type=int, choices=sorted(TRAIN_TIMEOUT_S), required=True)
     t.add_argument('--archive-sha', required=True)
-    g = sub.add_parser('register')
+
+
+def add_register_arguments(g):
     for name in ('data-root', 'mask', 'warp', 'upstream', 'training', 'output'):
         g.add_argument('--' + name, type=Path, required=True)
     g.add_argument('--dataset', choices=('deepfluoro', 'femur'), required=True)
@@ -940,6 +959,15 @@ def main():
     g.add_argument('--views', help='comma-separated subset of the rostered views (smoke runs)')
     g.add_argument('--smoke', action='store_true')
     g.add_argument('--steps', type=int, choices=(500, 2000), default=500, help='training budget of the initializers (2000: exp65)')
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    sub = p.add_subparsers(dest='command', required=True)
+    r = sub.add_parser('roster')
+    r.add_argument('--cache', type=Path, required=True, help='download cache for the warp files')
+    add_train_arguments(sub.add_parser('train'))
+    add_register_arguments(sub.add_parser('register'))
     a = sub.add_parser('aggregate')
     a.add_argument('--results', type=Path, nargs='+', required=True, help='patient folders, each with training/ and register/')
     a.add_argument('--subject01', type=Path, nargs='*', help='exp61 result folders for the secondary 11-patient table')

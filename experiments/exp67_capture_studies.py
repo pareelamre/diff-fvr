@@ -7,7 +7,8 @@ Three studies run the unchanged Fourier-first search and spatial search with exp
   * vessel-range  Ljubljana subject02-10, the same tiers
 
 `spatial-C64-matched` is `spatial-C64` with a candidate box widened to the starting errors. Only successes are compared:
-two cases share one host, so no time is reported. `DFVR_EXP67=<study>` selects the study in the workers.
+two cases share one host, so no time is reported. `DFVR_EXP67=<study>` selects the study in the workers, and
+`DFVR_EXP67_ROSTER=<file>` another list of pairs and starts for `views` (exp71's repeat of one patient).
 """
 import argparse
 from contextlib import contextmanager
@@ -44,6 +45,10 @@ def text_digest(name):
     return hashlib.sha256((ROOT / name).read_bytes().replace(b'\r\n', b'\n')).hexdigest()
 
 
+def roster_path():
+    return os.environ.get('DFVR_EXP67_ROSTER') or ROSTER
+
+
 def active_study():
     study = os.environ.get('DFVR_EXP67') or None
     if study is not None and study not in STUDIES:
@@ -52,16 +57,24 @@ def active_study():
 
 
 @contextmanager
-def use_study(study):
-    previous = os.environ.get('DFVR_EXP67')
-    os.environ['DFVR_EXP67'] = study
+def use_environment(name, value):
+    previous = os.environ.get(name)
+    os.environ[name] = value
     try:
         yield
     finally:
         if previous is None:
-            del os.environ['DFVR_EXP67']
+            del os.environ[name]
         else:
-            os.environ['DFVR_EXP67'] = previous
+            os.environ[name] = previous
+
+
+def use_study(study):
+    return use_environment('DFVR_EXP67', study)
+
+
+def use_roster(path):
+    return use_environment('DFVR_EXP67_ROSTER', path)
 
 
 def configure(P, study):
@@ -73,7 +86,7 @@ def configure(P, study):
         tiers = [(*tier, wide_deg, wide_mm) for tier in TIERS]
     config = dict(study=study, tiers=tiers, inits_per_tier=s['inits'], boxes=s['boxes'], arm_tiers=s.get('arm_tiers', {}),
                   seed_offset=s.get('seed_offset', 0), tier_base=s.get('tier_base', 0), plan_sha256=text_digest(PLAN),
-                  roster_sha256=text_digest(ROSTER))
+                  roster_sha256=text_digest(roster_path()))
     return dict(P, tiers=tiers, inits_per_tier=s['inits'], exp67=config,
                 sha256=hashlib.sha256((P['sha256'] + json.dumps(config, sort_keys=True)).encode()).hexdigest())
 
@@ -101,7 +114,7 @@ def candidate_box(P, arm, tier):
 
 
 def roster():
-    return json.loads((ROOT / ROSTER).read_text(encoding='utf-8'))
+    return json.loads((ROOT / roster_path()).read_text(encoding='utf-8'))
 
 
 def study_cases(study):
@@ -476,7 +489,7 @@ def aggregate(a):
         for case_id in study_cases(study):
             if (study, load_study_case(study, case_id)['id']) not in done and (study, case_id) not in done:
                 missing.append(dict(study=study, case_id=case_id, status='not_run'))
-    out = dict(schema=SCHEMA + '-SUMMARY', plan_sha256=text_digest(PLAN), roster_sha256=text_digest(ROSTER), missing=missing,
+    out = dict(schema=SCHEMA + '-SUMMARY', plan_sha256=text_digest(PLAN), roster_sha256=text_digest(roster_path()), missing=missing,
                planned=planned_counts(), summary=summarise(rows, outcome), rows=rows)
     with a.out.open('x', encoding='utf-8') as f:
         json.dump(out, f, indent=1, allow_nan=False)

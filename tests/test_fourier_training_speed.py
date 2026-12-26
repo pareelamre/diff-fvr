@@ -115,6 +115,26 @@ class SpeedTests(unittest.TestCase):
         contrast[0]=3.
         with self.assertRaises(ValueError):adapter(None,None,None,Pose())
 
+    def test_pose_only_adapter_renders_targets_and_refuses_a_prediction(self):
+        """exp68: XVR's geodesic_only step renders the target of every update and never the predicted pose."""
+        from experiments.fourier_training_speed import POSE_ARM,render_counts
+        class Pose:matrix=torch.eye(4,requires_grad=True)
+        native=lambda *args:(torch.ones(1,1,2,2),torch.ones(1,1,2,2,dtype=torch.bool),torch.ones(1,dtype=torch.bool))
+        adapter=SpeedRenderAdapter(native,None,lambda:2.,predicts=False)
+        with torch.no_grad():
+            for _ in range(3):adapter(None,None,None,Pose())
+        self.assertEqual(adapter.counts,render_counts(POSE_ARM,3));self.assertEqual(adapter.counts,dict(target=3,prediction=0))
+        with self.assertRaisesRegex(ValueError,'rendered a prediction'):adapter(None,None,None,Pose())
+        self.assertEqual(render_counts('fourier2',3),dict(target=3,prediction=3))
+        both=SpeedRenderAdapter(native,None,lambda:2.)  # the image-trained arms still need a prediction after every target
+        with torch.no_grad():
+            both(None,None,None,Pose())
+            with self.assertRaisesRegex(ValueError,'call order'):both(None,None,None,Pose())
+
+    def test_pose_arm_is_outside_the_speed_rosters(self):
+        from experiments.fourier_training_speed import POSE_ARM
+        self.assertNotIn(POSE_ARM,ARMS);self.assertNotIn(POSE_ARM,{r['arm'] for r in pilot_roster()})
+
     def test_full_cost_ratio_and_quality_are_separate(self):
         native=dict(setup_s=10.,training_loop_s=100.,whole_job_s=150.,synthetic_median_mm=10.,acquired=[dict(view=str(i),mtre_mm=10.) for i in range(4)])
         fast=copy.deepcopy(native);fast.update(setup_s=30.,training_loop_s=20.,whole_job_s=70.,synthetic_median_mm=20.)

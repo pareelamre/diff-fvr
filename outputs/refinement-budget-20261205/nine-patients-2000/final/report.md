@@ -1,5 +1,8 @@
 # exp64: the single-view pipeline on the nine remaining bone patients
 
+**Correction, 25 December 2026:** the rows of femur subject04 come from wrongly converted X-rays. Successes and decisions do not change, but its
+start errors, final errors and times do. Corrected version: [../../femur04-repeat/final/exp65/report.md](../../femur04-repeat/final/exp65/report.md).
+
 Success = final mTRE < 2 mm. Gains/losses are paired starts with exact two-sided sign tests; intervals resample patients (10,000 resamples, seed 64). Plan: `docs/plans/2026-12-07-exp64-nine-patient-extension.md`.
 
 ## DeepFluoro pelvis (5 patients, 52 views)

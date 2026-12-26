@@ -25,16 +25,29 @@ def canonical_sha(value):
     return hashlib.sha256(raw).hexdigest()
 
 
-def registration_recipe(dataset, mode):
+def registration_recipe(dataset, mode, subject):
+    """XVR's registration settings. Femur subject04's X-rays are stored linearized and get no intensity steps, as in XVR's
+    experiments/scripts/femur/register/finetuned.sh at the pinned revision."""
     if dataset not in DEVELOPMENT_VIEWS or mode not in MODES:
         raise ValueError('Only declared development datasets and pyramid modes are allowed')
     femur = dataset == 'femur'
+    raw = (dataset, subject) != ('femur', 'subject04')
     scales = [16, 8, 4] if femur else [24, 12, 6]
     return dict(scales=scales if mode == 'native' else [scales[-1]]*3,
                 n_itrs=[500, 250, 100] if femur else [500]*3, patience=[10]*3,
                 labels=[1, 2, 3, 4] if femur else [1, 2, 3, 4, 7],
-                crop=20 if femur else 100, linearize=True,
-                equalize=femur, subtract_background=femur)
+                crop=20 if femur else 100, linearize=raw,
+                equalize=femur and raw, subtract_background=femur and raw)
+
+
+def read_network_xray(read_xray, path, dataset, subject, crop):
+    """The acquired X-ray as XVR's network gets it, read with XVR's ``read_xray``, and its intrinsics. XVR equalizes only
+    inside its registration, not here."""
+    recipe = registration_recipe(dataset, 'native', subject)
+    image, intrinsics, _ = read_xray(path, crop=crop, subtract_background=recipe['subtract_background'], linearize=recipe['linearize'])
+    if not float(image.max()) > float(image.min()):
+        raise ValueError(f'{path}: blank after preprocessing')
+    return image, intrinsics
 
 
 def attempt_roster(pilot=False):
@@ -190,7 +203,7 @@ def validate_result(job, result, *, derivatives=False):
         else:
             if any(result[k]!=job[k] for k in ('initializer_arm','view','mode')):
                 raise ValueError('Native result belongs to another attempt')
-            if result['recipe'] != registration_recipe(job['dataset'],job['mode']):
+            if result['recipe'] != registration_recipe(job['dataset'],job['mode'],'subject01'):
                 raise ValueError('Native recipe differs')
             select_initial_pose([dict(view=job['view'],initial_matrix=result['final_matrix'])],job['view'])
             if any(not isinstance(result[k],(int,float)) or not math.isfinite(result[k]) or result[k]<0

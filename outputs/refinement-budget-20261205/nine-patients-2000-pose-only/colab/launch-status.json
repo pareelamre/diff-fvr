@@ -1,0 +1,115 @@
+{
+ "kernel": "all",
+ "steps": 2000,
+ "archive_sha256": "e2d500ac59fac6d2a0467e0583f6db47b5c171cd17d57be8cc1730e8116a2c5b",
+ "origin": {
+  "origin": "089491789f3f52b4a7ca8120761631e03e803b13",
+  "dirty": []
+ },
+ "attempt": 1,
+ "patients": [
+  [
+   "deepfluoro",
+   "subject02"
+  ],
+  [
+   "deepfluoro",
+   "subject03"
+  ],
+  [
+   "deepfluoro",
+   "subject04"
+  ],
+  [
+   "deepfluoro",
+   "subject05"
+  ],
+  [
+   "deepfluoro",
+   "subject06"
+  ],
+  [
+   "femur",
+   "subject02"
+  ],
+  [
+   "femur",
+   "subject03"
+  ],
+  [
+   "femur",
+   "subject04"
+  ],
+  [
+   "femur",
+   "subject05"
+  ]
+ ],
+ "started": 1798033472.0791442,
+ "smoke": {
+  "deepfluoro/subject02": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  },
+  "femur/subject02": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  }
+ },
+ "full": {
+  "deepfluoro/subject02": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  },
+  "deepfluoro/subject03": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  },
+  "deepfluoro/subject04": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  },
+  "deepfluoro/subject05": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  },
+  "deepfluoro/subject06": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  },
+  "femur/subject02": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  },
+  "femur/subject03": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  },
+  "femur/subject04": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  },
+  "femur/subject05": {
+   "train": 0,
+   "register": 0,
+   "ok": true
+  }
+ },
+ "snapshot": "f762901cf32418876b7fc27a8eedd803ad26d315",
+ "xvr_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+ "hardware": "0, Tesla T4, GPU-87f9ba5c-4320-68f7-7dc1-fbdde3b7fa11, 15360 MiB, 580.82.07\n",
+ "inputs_fetched": 209,
+ "wall_s": 14210.188213348389,
+ "ok": true,
+ "smoke_s": 252.6546506881714
+}

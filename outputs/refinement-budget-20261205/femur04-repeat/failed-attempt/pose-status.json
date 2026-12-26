@@ -1,0 +1,26 @@
+{
+ "kernel": "pose",
+ "steps": 2000,
+ "archive_sha256": "4f02c485a6083034a7697a049cce62a6b2bf65bedded7898c86bb053ad64ffdb",
+ "origin": {
+  "origin": "446bda54ad886b7f8fd91efec60bb89fd60c7fad",
+  "dirty": []
+ },
+ "attempt": 1,
+ "patients": [
+  [
+   "femur",
+   "subject04"
+  ]
+ ],
+ "started": 1798209381.4854267,
+ "smoke": {},
+ "full": {},
+ "snapshot": "a0e40086c6872ad2ecb88ab8ab904efa0e130326",
+ "xvr_commit": "e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c",
+ "hardware": "0, Tesla T4, GPU-393f78d1-9836-4d80-4abc-2600465de932, 15360 MiB, 580.82.07\n",
+ "error": "IndexError: list index out of range",
+ "traceback": "Traceback (most recent call last):\n  File \"/content/exp71/pose.py\", line 71, in <module>\n    from experiments.prepare_coverage import fetch\n  File \"/tmp/dfvr-src-exp64/experiments/prepare_coverage.py\", line 3, in <module>\n    from concurrent.futures import ThreadPoolExecutor\n  File \"<frozen importlib._bootstrap>\", line 1429, in _handle_fromlist\n  File \"/usr/lib/python3.13/concurrent/futures/__init__.py\", line 50, in __getattr__\n    from .thread import ThreadPoolExecutor as te\n  File \"/usr/lib/python3.13/concurrent/futures/thread.py\", line 10, in <module>\n    import queue\n  File \"/content/exp71/queue.py\", line 11, in <module>\n    first = int(sys.argv[1])\n                ~~~~~~~~^^^\nIndexError: list index out of range\n",
+ "wall_s": 37.60835528373718,
+ "ok": false
+}

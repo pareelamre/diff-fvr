@@ -1,0 +1,146 @@
+{
+ "plan": "docs/plans/2026-12-25-exp71-femur04-repeat.md",
+ "patient": "femur/subject04",
+ "archives_sha256": {
+  "short": "5016640c9b833046354d093561b50f3fc08244692067faf51cf8dc3232cdadbb",
+  "long": "2ddd99df853fb483d5a8ff7920b6f8a9b22feb44c67e7b3efb155a611573531d",
+  "pose": "42f16ec9d7b631e312705d24a522ae05ae2d6bb6571c549c7c5b176609beea04",
+  "views": "7d92efd0193d700c2413f62a681675705c6b93fa15a6dc35878b892ccff35a4a"
+ },
+ "networks": {
+  "500": {
+   "native": {
+    "old": {
+     "before_mm": 273.8490295410156,
+     "held_out_mm": 40.076683044433594,
+     "step_s": 1.036035861499613,
+     "training_s": 535.2260387700003,
+     "views": 9,
+     "median_start_mm": 135.26861572265625,
+     "success": {
+      "xvr-pyramid": 0,
+      "fourier-pyramid": 0
+     }
+    },
+    "new": {
+     "before_mm": 273.8498229980469,
+     "held_out_mm": 25.54735565185547,
+     "step_s": 0.9630690980000622,
+     "training_s": 508.240688881,
+     "views": 9,
+     "median_start_mm": 47.81525421142578,
+     "success": {
+      "xvr-pyramid": 0,
+      "fourier-pyramid": 0
+     }
+    }
+   },
+   "fourier": {
+    "old": {
+     "before_mm": 273.8490295410156,
+     "held_out_mm": 24.51209831237793,
+     "step_s": 0.5544334700000491,
+     "training_s": 301.7183291510005,
+     "views": 9,
+     "median_start_mm": 107.95634460449219,
+     "success": {
+      "xvr-pyramid": 0,
+      "fourier-pyramid": 0
+     }
+    },
+    "new": {
+     "before_mm": 273.8498229980469,
+     "held_out_mm": 30.80474281311035,
+     "step_s": 0.5136548010000297,
+     "training_s": 289.2448642969998,
+     "views": 9,
+     "median_start_mm": 35.34178924560547,
+     "success": {
+      "xvr-pyramid": 0,
+      "fourier-pyramid": 0
+     }
+    }
+   }
+  },
+  "2000": {
+   "native": {
+    "old": {
+     "before_mm": 273.8492431640625,
+     "held_out_mm": 11.033790588378906,
+     "step_s": 0.9925458915004128,
+     "training_s": 2029.9474111759992,
+     "views": 9,
+     "median_start_mm": 159.8119659423828,
+     "success": {
+      "xvr-pyramid": 0,
+      "fourier-pyramid": 0
+     }
+    },
+    "new": {
+     "before_mm": 273.8498229980469,
+     "held_out_mm": 12.46123218536377,
+     "step_s": 0.9652696584998921,
+     "training_s": 1986.504714669,
+     "views": 9,
+     "median_start_mm": 24.828901290893555,
+     "success": {
+      "xvr-pyramid": 0,
+      "fourier-pyramid": 0
+     }
+    }
+   },
+   "fourier": {
+    "old": {
+     "before_mm": 273.8492431640625,
+     "held_out_mm": 8.30362319946289,
+     "step_s": 0.524503782499778,
+     "training_s": 1106.798103014,
+     "views": 9,
+     "median_start_mm": 114.92501831054688,
+     "success": {
+      "xvr-pyramid": 0,
+      "fourier-pyramid": 0
+     }
+    },
+    "new": {
+     "before_mm": 273.8498229980469,
+     "held_out_mm": 10.340728759765625,
+     "step_s": 0.5167033590000756,
+     "training_s": 1100.5571106610005,
+     "views": 9,
+     "median_start_mm": 26.298357009887695,
+     "success": {
+      "xvr-pyramid": 0,
+      "fourier-pyramid": 0
+     }
+    }
+   },
+   "pose": {
+    "old": {
+     "before_mm": 273.8498229980469,
+     "held_out_mm": 9.1108980178833,
+     "step_s": 0.43826445900049293,
+     "training_s": 926.9419733000013,
+     "views": 9,
+     "median_start_mm": 131.17588806152344,
+     "success": {
+      "xvr-pyramid": 0,
+      "fourier-pyramid": 0
+     }
+    },
+    "new": {
+     "before_mm": 273.8498229980469,
+     "held_out_mm": 9.1108980178833,
+     "step_s": 0.43943694249992404,
+     "training_s": 936.2227613459991,
+     "views": 9,
+     "median_start_mm": 20.6385498046875,
+     "success": {
+      "xvr-pyramid": 0,
+      "fourier-pyramid": 0
+     }
+    }
+   }
+  }
+ }
+}

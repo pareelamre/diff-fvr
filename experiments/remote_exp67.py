@@ -91,7 +91,8 @@ try:
                '--gpu-index', str(index)] + (['--smoke'] if stage == 'smoke' else [])
         log = results / f'{stage}-{study}-{case_id}.log'
         with log.open('x') as handle:
-            code = subprocess.call(cmd, cwd=root, env=dict(env, DFVR_SOURCE_SHA256=META['archive_sha256']), stdout=handle, stderr=subprocess.STDOUT)
+            code = subprocess.call(cmd, cwd=root, env=dict(env, DFVR_SOURCE_SHA256=META['archive_sha256'], DFVR_EXP67_ROSTER=META['roster']),
+                                   stdout=handle, stderr=subprocess.STDOUT)
         print(stage, study, case_id, 'gpu', index, 'exit', code, round(time.time() - T0), log.read_text()[-400:], flush=True)
         return code
     def stage(name, tasks):
@@ -141,10 +142,10 @@ def build(out, user, slug, studies, session_limit_s=MAX_SESSION_S, allow_dirty=F
     reserve = {s: len(exp67.STUDIES[s]['arms']) * exp67.STUDIES[s]['timeout_s'] for s in studies}
     check_launch(slug, RESULTS, session_limit_s, max(reserve.values()))
     tasks, smoke, inputs = plan_launch(studies)
-    raw, files, origin = source_archive(allow_dirty=allow_dirty, extras=EXTRAS)
+    raw, files, origin = source_archive(allow_dirty=allow_dirty, extras=sorted({*EXTRAS, exp67.roster_path()}))
     meta = dict(results=RESULTS, archive_sha256=hashlib.sha256(raw).hexdigest(), origin=origin, files=files, pip_nodeps=PIP_NODEPS,
                 pip_list=PIP + EXTRA_PIP, cpu_tests=list(CPU_TESTS), tasks=tasks, smoke=smoke, inputs=inputs, reserve_s=reserve,
-                session_limit_s=session_limit_s, root='/tmp/dfvr-src-exp67', work='/kaggle/working', data='/tmp/dfvr-data',
+                roster=exp67.roster_path(), session_limit_s=session_limit_s, root='/tmp/dfvr-src-exp67', work='/kaggle/working', data='/tmp/dfvr-data',
                 caches='/tmp/dfvr-caches-exp67')
     code = (f"import base64,json\nSOURCE=base64.b64decode('{base64.b64encode(raw).decode()}')\nMETA=json.loads({json.dumps(json.dumps(meta))})\n"
             + BODY)

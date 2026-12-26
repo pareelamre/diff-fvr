@@ -6,6 +6,14 @@ import json
 import torch
 
 ARMS=('native','cached','fourier2','fourier4')
+POSE_ARM='pose'  # exp68: XVR's geodesic_only loss. It renders no predicted pose, so it is in none of the speed rosters.
+INPUT_ARMS=('pose-fourier','pose-nanodrr')  # exp70: the same loss on training images from another renderer (training_inputs.py)
+POSE_ARMS=(POSE_ARM,*INPUT_ARMS)
+
+
+def render_counts(arm,updates):
+    """Target and predicted-pose renders after ``updates`` updates."""
+    return dict(target=updates,prediction=0 if arm in POSE_ARMS else updates)
 
 
 def prepared_speed_commands(rows):
@@ -32,17 +40,19 @@ def main_roster(selected):
 
 
 class SpeedRenderAdapter:
-    def __init__(self,native,replacement,contrast):
-        self.native=native;self.replacement=replacement;self.contrast=contrast
+    def __init__(self,native,replacement,contrast,predicts=True,inputs=None):
+        self.native=native;self.replacement=replacement;self.contrast=contrast;self.predicts=predicts;self.inputs=inputs
         self.counts=dict(target=0,prediction=0);self.target=None;self.pose=None;self.prediction=None
         self.target_contrast=None;self.prediction_contrast=None;self.world2grid=None;self.prediction_world2grid=None;self.prediction_pose=None
 
     def __call__(self,tmp,seg,world2grid,pose):
         if not torch.is_grad_enabled():
-            if self.counts['target']!=self.counts['prediction']:raise ValueError('Target/prediction call order differs')
-            result=self.native(tmp,seg,world2grid,pose);self.counts['target']+=1
+            if self.counts['prediction']!=(self.counts['target'] if self.predicts else 0):raise ValueError('Target/prediction call order differs')
+            if self.inputs is not None and seg is not None:raise ValueError('Another training-image renderer cannot discard segmentation')
+            result=self.native(tmp,seg,world2grid,pose) if self.inputs is None else self.inputs(tmp,pose.matrix);self.counts['target']+=1
             self.target_contrast=self.contrast();self.world2grid=world2grid.matrix.detach() if world2grid is not None else None
             self.target=tuple(v.detach() for v in result);self.pose=pose.matrix.detach();return result
+        if not self.predicts:raise ValueError('Pose-only training rendered a prediction')
         if self.counts['target']!=self.counts['prediction']+1:raise ValueError('Target must precede prediction')
         self.prediction_contrast=self.contrast();self.prediction_pose=pose.matrix.detach();self.prediction_world2grid=world2grid.matrix.detach() if world2grid is not None else None
         if self.prediction_contrast!=self.target_contrast:raise ValueError('Prediction used stale contrast')

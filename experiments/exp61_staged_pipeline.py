@@ -92,7 +92,7 @@ def protocol(dataset, smoke):
     from experiments.exp55_end_to_end_success import protocol as exp55_protocol
     from experiments.learning_protocol import MASK_SHA256, XVR_REVISION
     from experiments.validation_protocol import registration_recipe
-    recipe = registration_recipe(dataset, 'native')
+    recipe = registration_recipe(dataset, 'native', 'subject01')
     if smoke:
         recipe = dict(recipe, n_itrs=[min(n, 5) for n in recipe['n_itrs']])
     search = exp55_protocol(smoke)

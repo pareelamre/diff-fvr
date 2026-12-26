@@ -1,0 +1,394 @@
+{
+ "deepfluoro": {
+  "patients": 5,
+  "views": 52,
+  "pipeline": {
+   "n": 52,
+   "success_a": 47,
+   "success_b": 47,
+   "gained": 0,
+   "lost": 0,
+   "sign_test_p": 1.0,
+   "patients": 5,
+   "patients_better": 0,
+   "bootstrap_95": [
+    0.0,
+    0.0
+   ],
+   "time_ratio": {
+    "median": 1.7731933550710641,
+    "min": 1.7297411280552992,
+    "max": 1.8047006699559174
+   }
+  },
+  "training_ratio": {
+   "median": 1.82582516959689,
+   "min": 1.822932224907395,
+   "max": 1.827739030714861
+  },
+  "refinement": {
+   "n": 104,
+   "success_a": 94,
+   "success_b": 94,
+   "gained": 0,
+   "lost": 0,
+   "sign_test_p": 1.0,
+   "patients": 5,
+   "patients_better": 0,
+   "bootstrap_95": [
+    0.0,
+    0.0
+   ],
+   "median_time_ratio": 0.6018099048154284
+  },
+  "cells": [
+   {
+    "initializer": "native",
+    "arm": "xvr-pyramid",
+    "n": 52,
+    "success": 47,
+    "median_final_mtre_mm": 0.422857403755188,
+    "median_start_mtre_mm": 25.00795841217041,
+    "median_time_s": 7.204006950999883
+   },
+   {
+    "initializer": "native",
+    "arm": "fourier-pyramid",
+    "n": 52,
+    "success": 47,
+    "median_final_mtre_mm": 0.4419787526130676,
+    "median_start_mtre_mm": 25.00795841217041,
+    "median_time_s": 11.941526848999729
+   },
+   {
+    "initializer": "fourier",
+    "arm": "xvr-pyramid",
+    "n": 52,
+    "success": 47,
+    "median_final_mtre_mm": 0.4650424122810364,
+    "median_start_mtre_mm": 22.308560371398926,
+    "median_time_s": 7.071922129999621
+   },
+   {
+    "initializer": "fourier",
+    "arm": "fourier-pyramid",
+    "n": 52,
+    "success": 47,
+    "median_final_mtre_mm": 0.46724604070186615,
+    "median_start_mtre_mm": 22.308560371398926,
+    "median_time_s": 11.632336162000684
+   }
+  ]
+ },
+ "femur": {
+  "patients": 4,
+  "views": 39,
+  "pipeline": {
+   "n": 39,
+   "success_a": 7,
+   "success_b": 6,
+   "gained": 0,
+   "lost": 1,
+   "sign_test_p": 1.0,
+   "patients": 4,
+   "patients_better": 0,
+   "bootstrap_95": [
+    -0.07142857142857142,
+    0.0
+   ],
+   "time_ratio": {
+    "median": 1.6423275548095173,
+    "min": 1.5955181798880254,
+    "max": 1.7397579827363143
+   }
+  },
+  "training_ratio": {
+   "median": 1.8309414653570992,
+   "min": 1.8049992094239384,
+   "max": 1.845554509394049
+  },
+  "refinement": {
+   "n": 78,
+   "success_a": 13,
+   "success_b": 14,
+   "gained": 1,
+   "lost": 0,
+   "sign_test_p": 1.0,
+   "patients": 4,
+   "patients_better": 1,
+   "bootstrap_95": [
+    0.0,
+    0.04054054054054054
+   ],
+   "median_time_ratio": 0.875824768927606
+  },
+  "cells": [
+   {
+    "initializer": "native",
+    "arm": "xvr-pyramid",
+    "n": 39,
+    "success": 7,
+    "median_final_mtre_mm": 3.2136497497558594,
+    "median_start_mtre_mm": 31.48602294921875,
+    "median_time_s": 38.54210806099945
+   },
+   {
+    "initializer": "native",
+    "arm": "fourier-pyramid",
+    "n": 39,
+    "success": 8,
+    "median_final_mtre_mm": 3.0963363647460938,
+    "median_start_mtre_mm": 31.48602294921875,
+    "median_time_s": 43.91319473799922
+   },
+   {
+    "initializer": "fourier",
+    "arm": "xvr-pyramid",
+    "n": 39,
+    "success": 6,
+    "median_final_mtre_mm": 3.307781219482422,
+    "median_start_mtre_mm": 28.034317016601562,
+    "median_time_s": 38.484356160999596
+   },
+   {
+    "initializer": "fourier",
+    "arm": "fourier-pyramid",
+    "n": 39,
+    "success": 6,
+    "median_final_mtre_mm": 3.0789003372192383,
+    "median_start_mtre_mm": 28.034317016601562,
+    "median_time_s": 43.96198869499858
+   }
+  ]
+ },
+ "pooled": {
+  "patients": 9,
+  "views": 91,
+  "pipeline": {
+   "n": 91,
+   "success_a": 54,
+   "success_b": 53,
+   "gained": 0,
+   "lost": 1,
+   "sign_test_p": 1.0,
+   "patients": 9,
+   "patients_better": 0,
+   "bootstrap_95": [
+    -0.03529411764705882,
+    0.0
+   ],
+   "time_ratio": {
+    "median": 1.7397579827363143,
+    "min": 1.5955181798880254,
+    "max": 1.8047006699559174
+   }
+  },
+  "training_ratio": {
+   "median": 1.8259187121818892,
+   "min": 1.8049992094239384,
+   "max": 1.845554509394049
+  },
+  "refinement": {
+   "n": 182,
+   "success_a": 107,
+   "success_b": 108,
+   "gained": 1,
+   "lost": 0,
+   "sign_test_p": 1.0,
+   "patients": 9,
+   "patients_better": 1,
+   "bootstrap_95": [
+    0.0,
+    0.0189873417721519
+   ],
+   "median_time_ratio": 0.6358485033748467
+  },
+  "cells": [
+   {
+    "initializer": "native",
+    "arm": "xvr-pyramid",
+    "n": 91,
+    "success": 54,
+    "median_final_mtre_mm": 1.3315579891204834,
+    "median_start_mtre_mm": 29.102649688720703,
+    "median_time_s": 8.02120708000075
+   },
+   {
+    "initializer": "native",
+    "arm": "fourier-pyramid",
+    "n": 91,
+    "success": 55,
+    "median_final_mtre_mm": 1.3318830728530884,
+    "median_start_mtre_mm": 29.102649688720703,
+    "median_time_s": 13.016105767999761
+   },
+   {
+    "initializer": "fourier",
+    "arm": "xvr-pyramid",
+    "n": 91,
+    "success": 53,
+    "median_final_mtre_mm": 1.1984636783599854,
+    "median_start_mtre_mm": 23.93836784362793,
+    "median_time_s": 7.880305503000272
+   },
+   {
+    "initializer": "fourier",
+    "arm": "fourier-pyramid",
+    "n": 91,
+    "success": 53,
+    "median_final_mtre_mm": 1.2218735218048096,
+    "median_start_mtre_mm": 23.93836784362793,
+    "median_time_s": 12.604530736000015
+   }
+  ]
+ },
+ "decision": {
+  "matched_success": true,
+  "femur_refinement_gain": false,
+  "rule": {
+   "margin": 0.1,
+   "bootstrap": 10000,
+   "bootstrap_seed": 64,
+   "femur_alpha": 0.05,
+   "femur_min_patients": 3
+  }
+ },
+ "per_patient": [
+  {
+   "dataset": "deepfluoro",
+   "subject": "subject02",
+   "views": 21,
+   "training_s": {
+    "native": 2040.6803821,
+    "fourier": 1116.9165761090003
+   },
+   "native/xvr-pyramid": 19,
+   "native/fourier-pyramid": 19,
+   "fourier/xvr-pyramid": 19,
+   "fourier/fourier-pyramid": 19,
+   "archive_sha256": "f75b545f4931557a63d7d716c07b8a0eb4aa76fbfd8c7767cc1902806d073ff3",
+   "exp64_sha256": "78d8332ffd64360edf3601b44b468e96605695d6aeef44fc606b16692bc50171"
+  },
+  {
+   "dataset": "deepfluoro",
+   "subject": "subject03",
+   "views": 5,
+   "training_s": {
+    "fourier": 1127.752516043999,
+    "native": 2055.816403217
+   },
+   "native/xvr-pyramid": 5,
+   "native/fourier-pyramid": 5,
+   "fourier/xvr-pyramid": 5,
+   "fourier/fourier-pyramid": 5,
+   "archive_sha256": "f75b545f4931557a63d7d716c07b8a0eb4aa76fbfd8c7767cc1902806d073ff3",
+   "exp64_sha256": "78d8332ffd64360edf3601b44b468e96605695d6aeef44fc606b16692bc50171"
+  },
+  {
+   "dataset": "deepfluoro",
+   "subject": "subject04",
+   "views": 10,
+   "training_s": {
+    "native": 2068.124384332001,
+    "fourier": 1133.3511988830014
+   },
+   "native/xvr-pyramid": 8,
+   "native/fourier-pyramid": 8,
+   "fourier/xvr-pyramid": 8,
+   "fourier/fourier-pyramid": 8,
+   "archive_sha256": "f75b545f4931557a63d7d716c07b8a0eb4aa76fbfd8c7767cc1902806d073ff3",
+   "exp64_sha256": "78d8332ffd64360edf3601b44b468e96605695d6aeef44fc606b16692bc50171"
+  },
+  {
+   "dataset": "deepfluoro",
+   "subject": "subject05",
+   "views": 11,
+   "training_s": {
+    "fourier": 1126.9901712360006,
+    "native": 2057.687020530999
+   },
+   "native/xvr-pyramid": 11,
+   "native/fourier-pyramid": 11,
+   "fourier/xvr-pyramid": 11,
+   "fourier/fourier-pyramid": 11,
+   "archive_sha256": "f75b545f4931557a63d7d716c07b8a0eb4aa76fbfd8c7767cc1902806d073ff3",
+   "exp64_sha256": "78d8332ffd64360edf3601b44b468e96605695d6aeef44fc606b16692bc50171"
+  },
+  {
+   "dataset": "deepfluoro",
+   "subject": "subject06",
+   "views": 5,
+   "training_s": {
+    "native": 2032.0916109229984,
+    "fourier": 1111.8062134549982
+   },
+   "native/xvr-pyramid": 4,
+   "native/fourier-pyramid": 4,
+   "fourier/xvr-pyramid": 4,
+   "fourier/fourier-pyramid": 4,
+   "archive_sha256": "f75b545f4931557a63d7d716c07b8a0eb4aa76fbfd8c7767cc1902806d073ff3",
+   "exp64_sha256": "78d8332ffd64360edf3601b44b468e96605695d6aeef44fc606b16692bc50171"
+  },
+  {
+   "dataset": "femur",
+   "subject": "subject02",
+   "views": 11,
+   "training_s": {
+    "native": 2029.920895831,
+    "fourier": 1105.6429506309996
+   },
+   "native/xvr-pyramid": 5,
+   "native/fourier-pyramid": 5,
+   "fourier/xvr-pyramid": 4,
+   "fourier/fourier-pyramid": 4,
+   "archive_sha256": "f75b545f4931557a63d7d716c07b8a0eb4aa76fbfd8c7767cc1902806d073ff3",
+   "exp64_sha256": "78d8332ffd64360edf3601b44b468e96605695d6aeef44fc606b16692bc50171"
+  },
+  {
+   "dataset": "femur",
+   "subject": "subject03",
+   "views": 10,
+   "training_s": {
+    "fourier": 1112.0359275829996,
+    "native": 2052.3229207589993
+   },
+   "native/xvr-pyramid": 2,
+   "native/fourier-pyramid": 2,
+   "fourier/xvr-pyramid": 2,
+   "fourier/fourier-pyramid": 2,
+   "archive_sha256": "f75b545f4931557a63d7d716c07b8a0eb4aa76fbfd8c7767cc1902806d073ff3",
+   "exp64_sha256": "78d8332ffd64360edf3601b44b468e96605695d6aeef44fc606b16692bc50171"
+  },
+  {
+   "dataset": "femur",
+   "subject": "subject04",
+   "views": 9,
+   "training_s": {
+    "native": 1986.504714669,
+    "fourier": 1100.5571106610005
+   },
+   "native/xvr-pyramid": 0,
+   "native/fourier-pyramid": 0,
+   "fourier/xvr-pyramid": 0,
+   "fourier/fourier-pyramid": 0,
+   "archive_sha256": "1bb730815a0732e30bb46b13c7d6f860b8422f65268b9cca614a7a9580ad8e70",
+   "exp64_sha256": "5ce1e7451cfbe6b70cf069af9e09090e5cdcd3a127b7e8cb18b216c5d0da5cd5"
+  },
+  {
+   "dataset": "femur",
+   "subject": "subject05",
+   "views": 9,
+   "training_s": {
+    "fourier": 1147.534261883,
+    "native": 2095.304281642002
+   },
+   "native/xvr-pyramid": 0,
+   "native/fourier-pyramid": 1,
+   "fourier/xvr-pyramid": 0,
+   "fourier/fourier-pyramid": 0,
+   "archive_sha256": "f75b545f4931557a63d7d716c07b8a0eb4aa76fbfd8c7767cc1902806d073ff3",
+   "exp64_sha256": "78d8332ffd64360edf3601b44b468e96605695d6aeef44fc606b16692bc50171"
+  }
+ ],
+ "training_steps": 2000
+}

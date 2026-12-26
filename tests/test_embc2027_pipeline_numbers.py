@@ -6,6 +6,7 @@ R5 (outputs pin every input digest; macros written last). Also: exp54 loader and
 """
 import json
 import math
+import re
 import tempfile
 import unittest
 import zipfile
@@ -109,6 +110,18 @@ def exp64_record():
                 pooled=exp64_block(2, 10, 6, 7, 20, 8, 9),
                 decision=dict(matched_success=True, femur_refinement_gain=False),
                 per_patient=[dict(dataset='deepfluoro', subject='s0', views=5), dict(dataset='femur', subject='s0', views=5)])
+
+
+def exp68_record():
+    """The control without the image loss, next to the exp65 counts of `Outputs`: 3 pelvic and 4 femoral successes of 5 each, 5 femoral without it."""
+    def compared(low, high, difference):
+        return dict(n=10, success_pose=8, success_image=7, interval_95=[low, high], difference=difference)
+    patients = [dict(dataset=d, subject='s0', views=5, success=dict(native=a, fourier=a, pose=p)) for d, a, p in (('deepfluoro', 3, 3), ('femur', 4, 5))]
+    held = dict(native=dict(geometric_mean_ratio=0.806, patients_better=2, patients_worse=0),
+                fourier=dict(geometric_mean_ratio=1.016, patients_better=1, patients_worse=1))
+    return dict(schema='DFVR-EXP68-POSE-ONLY-1', steps=2000, reading='image term not shown to be needed', per_patient=patients,
+                primary=dict(native=compared(-0.2, 0.063, -0.1), fourier=compared(-0.2, 0.03, -0.1)),
+                secondary=dict(held_out=held, median_step_s=dict(native=1.0056, fourier=0.5401, pose=0.438)))
 
 
 def dfviews_record(ids):
@@ -390,6 +403,50 @@ class LearnedInit(unittest.TestCase):
             pn.load_exp64(self.write(record))
 
 
+class PoseOnly(unittest.TestCase):
+    """The control without the image loss is reported only next to the runs it was compared with. covers: R1, R2"""
+    def load(self, change=lambda r: None):
+        folder = Path(tempfile.mkdtemp())
+        long = exp64_record()
+        for block, a in (('pooled', 7), ('femur', 4)):
+            long[block]['pipeline'].update(success_a=a, success_b=a)
+        (folder / 'long.json').write_text(json.dumps(dict(long, training_steps=2000)))
+        record = exp68_record()
+        change(record)
+        (folder / 's.json').write_text(json.dumps(record))
+        return pn.load_exp68(folder / 's.json', pn.load_exp64(folder / 'long.json', 2000))
+
+    def test_reads_successes_per_cohort(self):
+        x = self.load()
+        self.assertEqual(x['success'], dict(deepfluoro=3, femur=5, pooled=8))
+        self.assertEqual(x['native'], dict(difference=-0.1, interval=[-0.2, 0.063], held_out_ratio=0.806, held_out_better=2))
+
+    def test_refuses_another_study_budget_cohort_or_comparator(self):
+        cases = [(lambda r: r.update(schema='x'), 'schema'), (lambda r: r.update(steps=500), 'updates'),
+                 (lambda r: r['per_patient'][0].update(views=4), 'views'), (lambda r: r['per_patient'].pop(), 'views'),
+                 (lambda r: r['per_patient'][1]['success'].update(native=3), 'native'),
+                 (lambda r: r['primary']['fourier'].update(success_image=6), 'fourier'),
+                 (lambda r: r['primary']['native'].update(success_pose=7), 'native'),
+                 (lambda r: r['primary']['native'].update(interval_95=[0.2, 0.3]), 'interval'),
+                 (lambda r: r['primary']['native'].update(difference=0.05), 'difference')]
+        for change, message in cases:
+            with self.subTest(message), self.assertRaisesRegex(ValueError, message):
+                self.load(change)
+
+    def test_refuses_a_reading_that_the_text_does_not_describe_or_the_intervals_contradict(self):
+        def helped(r):
+            r['per_patient'][1]['success']['pose'] = 0
+            for c in r['primary'].values():
+                c.update(success_pose=3, difference=0.4, interval_95=[0.3, 0.5])
+        for change in (lambda r: r.update(reading='image term helps'), lambda r: r['primary']['native'].update(interval_95=[-0.2, 0.15]), helped):
+            with self.assertRaisesRegex(ValueError, 'reading'):
+                self.load(change)
+
+    def test_refuses_a_summary_without_the_control_s_time(self):
+        with self.assertRaisesRegex(ValueError, 'pose step'):
+            self.load(lambda r: r['secondary']['median_step_s'].pop('pose'))
+
+
 class Outputs(unittest.TestCase):
     def setUp(self):
         self.tmp = tmp = Path(tempfile.mkdtemp())
@@ -397,7 +454,7 @@ class Outputs(unittest.TestCase):
                  exp54_case('femur_subject01_04-19', 'femur', GOOD, TIMES)]
         self.inputs = dict(exp54=write_zip(tmp / 'r.zip', cases), exp66=write_zip66(tmp / 'r66.zip'),
                            exp66_summary=tmp / 's66.json', vessels=tmp / 'v.json', exp64=tmp / 's.json',
-                           exp65=tmp / 's65.json', dfviews=tmp / 'dfviews.json')
+                           exp65=tmp / 's65.json', exp68=tmp / 's68.json', dfviews=tmp / 'dfviews.json')
         self.inputs['exp66_summary'].write_text(json.dumps(exp66_summary()))
         self.inputs['vessels'].write_text(json.dumps(vessel_record(['subject02'])))
         self.inputs['exp64'].write_text(json.dumps(exp64_record()))
@@ -406,6 +463,7 @@ class Outputs(unittest.TestCase):
         long['femur']['pipeline'].update(success_a=4, success_b=4)
         long['pooled']['pipeline']['bootstrap_95'] = [-0.035, 0.0]
         self.inputs['exp65'].write_text(json.dumps(dict(long, training_steps=2000)))
+        self.inputs['exp68'].write_text(json.dumps(exp68_record()))
         self.inputs['dfviews'].write_text(json.dumps(dfviews_record(['deepfluoro_subject01_009-069'])))
         self.out = tmp / 'paper'
 
@@ -429,8 +487,16 @@ class Outputs(unittest.TestCase):
         self.assertIn(r'\newcommand{\BoneGPU}{Tesla T4}', tex)
         self.assertIn(r'\newcommand{\XvrLongPooled}{7/10 versus 7/10}', tex)
         self.assertIn(r'\newcommand{\XvrLongMatched}{met}', tex)
-        self.assertIn(r'\newcommand{\XvrLongInterval}{$-$3.5 to +0.0}', tex)  # a minus sign, not a hyphen
+        self.assertIn(r'\newcommand{\XvrLongInterval}{$-$3.5 to 0.0}', tex)  # a minus sign, not a hyphen, and no sign on zero
         self.assertIn('2000 updates', tex)
+        rows = [line for line in tex.splitlines() if line.startswith('Pooled')]  # the control exists at 2000 updates only
+        self.assertEqual([r.split(' & ')[2:5] for r in rows], [['6/10', '7/10', '--'], ['7/10', '7/10', '8/10']])
+        self.assertIn(r'\newcommand{\PosePooled}{8/10}', tex)
+        self.assertIn(r'\newcommand{\PoseNativeDiff}{$-$10.0}', tex)
+        self.assertIn(r'\newcommand{\PoseNativeInterval}{$-$20.0 to +6.3}', tex)
+        self.assertIn(r'\newcommand{\PoseHeldNative}{0.81}', tex)
+        self.assertIn(r'\newcommand{\PoseHeldNativeBetter}{2 of 2}', tex)
+        self.assertIn(r'\newcommand{\PoseStep}{438}', tex)
         for gone in (r'\PelvisSearch}', r'\FemurSearch}'):  # exp54's L4 search-only ratios are no longer reported
             self.assertNotIn(gone, tex)
         self.assertNotIn('\r', tex)
@@ -458,6 +524,22 @@ class Outputs(unittest.TestCase):
         finally:
             pn.make_figure = original
         self.assertFalse((self.out / 'pipeline_numbers.tex').exists())
+
+
+class Save(unittest.TestCase):
+    def test_images_are_embedded_at_print_resolution(self):
+        """IEEE asks for 300 dpi. An image keeps its own pixels up to that, whatever the figure's screen resolution."""
+        plt = pn.style()
+        fig = plt.figure(figsize=(2, 2))
+        ax = fig.add_axes((0.1, 0.1, 0.36, 0.36))  # 0.72 inch wide
+        ax.imshow([[(i * j) % 7 for i in range(256)] for j in range(256)], cmap='gray', aspect='auto')
+        ax.axis('off')
+        with tempfile.TemporaryDirectory() as d:
+            pn.save(fig, Path(d) / 'f.pdf')
+            widths = [int(w) for w in re.findall(rb'/Width (\d+)', (Path(d) / 'f.pdf').read_bytes())]
+        plt.close(fig)
+        self.assertEqual(len(widths), 1)
+        self.assertGreaterEqual(widths[0] / 0.72, 300)
 
 
 if __name__ == '__main__':

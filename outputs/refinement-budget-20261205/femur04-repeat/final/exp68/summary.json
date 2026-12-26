@@ -1,0 +1,359 @@
+{
+ "schema": "DFVR-EXP68-POSE-ONLY-1",
+ "plan": "docs/plans/2026-12-22-exp68-pose-only-control.md",
+ "steps": 2000,
+ "primary": {
+  "native": {
+   "n": 91,
+   "success_pose": 53,
+   "success_image": 54,
+   "image_only": 2,
+   "pose_only": 1,
+   "difference": 0.01098901098901099,
+   "interval_95": [
+    -0.03260869565217391,
+    0.06329113924050633
+   ],
+   "helped": false,
+   "hurt": false,
+   "matched": true
+  },
+  "fourier": {
+   "n": 91,
+   "success_pose": 53,
+   "success_image": 53,
+   "image_only": 1,
+   "pose_only": 1,
+   "difference": 0.0,
+   "interval_95": [
+    -0.03409090909090909,
+    0.030303030303030304
+   ],
+   "helped": false,
+   "hurt": false,
+   "matched": true
+  }
+ },
+ "reading": "image term not shown to be needed",
+ "secondary": {
+  "held_out": {
+   "native": {
+    "geometric_mean_ratio": 0.7956083092108938,
+    "min": 0.559769173862737,
+    "max": 1.0827612270347025,
+    "patients_worse": 1,
+    "patients_better": 8,
+    "pose_only": "better"
+   },
+   "fourier": {
+    "geometric_mean_ratio": 0.9916800213810563,
+    "min": 0.6767546966019645,
+    "max": 1.353700670149279,
+    "patients_worse": 5,
+    "patients_better": 4,
+    "pose_only": "no consistent difference"
+   }
+  },
+  "acquired_start": {
+   "native": {
+    "n": 91,
+    "median_difference_mm": -5.942920684814453,
+    "pose_closer": 62,
+    "image_closer": 29
+   },
+   "fourier": {
+    "n": 91,
+    "median_difference_mm": -0.5003821849822998,
+    "pose_closer": 49,
+    "image_closer": 42
+   }
+  },
+  "median_held_out_before_mm": {
+   "native": 73.54920959472656,
+   "fourier": 73.54920959472656,
+   "pose": 73.54918670654297
+  },
+  "fourier_search": {
+   "native": {
+    "n": 91,
+    "success_pose": 55,
+    "success_image": 55,
+    "image_only": 0,
+    "pose_only": 0,
+    "difference": 0.0,
+    "interval_95": [
+     0.0,
+     0.0
+    ],
+    "helped": false,
+    "hurt": false,
+    "matched": true
+   },
+   "fourier": {
+    "n": 91,
+    "success_pose": 55,
+    "success_image": 53,
+    "image_only": 0,
+    "pose_only": 2,
+    "difference": -0.02197802197802198,
+    "interval_95": [
+     -0.05405405405405406,
+     0.0
+    ],
+    "helped": false,
+    "hurt": false,
+    "matched": true
+   }
+  },
+  "median_step_s": {
+   "native": 1.005647867499988,
+   "fourier": 0.5401225079999676,
+   "pose": 0.4379974664998372
+  }
+ },
+ "per_patient": [
+  {
+   "dataset": "deepfluoro",
+   "subject": "subject02",
+   "views": 21,
+   "networks": {
+    "native": {
+     "before_mm": 65.09126281738281,
+     "held_out_mm": 16.362497329711914,
+     "step_s": 1.005647867499988
+    },
+    "fourier": {
+     "before_mm": 65.09126281738281,
+     "held_out_mm": 14.148550033569336,
+     "step_s": 0.5401225079999676
+    },
+    "pose": {
+     "before_mm": 65.09122467041016,
+     "held_out_mm": 15.114255905151367,
+     "step_s": 0.4310614585000394
+    }
+   },
+   "success": {
+    "native": 19,
+    "fourier": 19,
+    "pose": 19
+   }
+  },
+  {
+   "dataset": "deepfluoro",
+   "subject": "subject03",
+   "views": 5,
+   "networks": {
+    "native": {
+     "before_mm": 53.43745040893555,
+     "held_out_mm": 18.32792091369629,
+     "step_s": 1.0125580570002057
+    },
+    "fourier": {
+     "before_mm": 53.43745040893555,
+     "held_out_mm": 14.349869728088379,
+     "step_s": 0.5442717154996899
+    },
+    "pose": {
+     "before_mm": 53.43751907348633,
+     "held_out_mm": 17.350210189819336,
+     "step_s": 0.4349966785000561
+    }
+   },
+   "success": {
+    "native": 5,
+    "fourier": 5,
+    "pose": 5
+   }
+  },
+  {
+   "dataset": "deepfluoro",
+   "subject": "subject04",
+   "views": 10,
+   "networks": {
+    "native": {
+     "before_mm": 57.61274337768555,
+     "held_out_mm": 16.913084030151367,
+     "step_s": 1.01823754400084
+    },
+    "fourier": {
+     "before_mm": 57.61274337768555,
+     "held_out_mm": 14.636299133300781,
+     "step_s": 0.5466657130000385
+    },
+    "pose": {
+     "before_mm": 57.61264419555664,
+     "held_out_mm": 12.063764572143555,
+     "step_s": 0.4379974664998372
+    }
+   },
+   "success": {
+    "native": 8,
+    "fourier": 8,
+    "pose": 8
+   }
+  },
+  {
+   "dataset": "deepfluoro",
+   "subject": "subject05",
+   "views": 11,
+   "networks": {
+    "native": {
+     "before_mm": 68.18052673339844,
+     "held_out_mm": 12.641104698181152,
+     "step_s": 1.0135798115006764
+    },
+    "fourier": {
+     "before_mm": 68.18052673339844,
+     "held_out_mm": 10.768321990966797,
+     "step_s": 0.5440758784998252
+    },
+    "pose": {
+     "before_mm": 68.18087005615234,
+     "held_out_mm": 10.756084442138672,
+     "step_s": 0.43515302800005884
+    }
+   },
+   "success": {
+    "native": 11,
+    "fourier": 11,
+    "pose": 11
+   }
+  },
+  {
+   "dataset": "deepfluoro",
+   "subject": "subject06",
+   "views": 5,
+   "networks": {
+    "native": {
+     "before_mm": 73.54920959472656,
+     "held_out_mm": 12.286832809448242,
+     "step_s": 1.0018837000006897
+    },
+    "fourier": {
+     "before_mm": 73.54920959472656,
+     "held_out_mm": 12.785928726196289,
+     "step_s": 0.5386618725024164
+    },
+    "pose": {
+     "before_mm": 73.54918670654297,
+     "held_out_mm": 13.303706169128418,
+     "step_s": 0.4307755950003411
+    }
+   },
+   "success": {
+    "native": 4,
+    "fourier": 4,
+    "pose": 4
+   }
+  },
+  {
+   "dataset": "femur",
+   "subject": "subject02",
+   "views": 11,
+   "networks": {
+    "native": {
+     "before_mm": 207.96755981445312,
+     "held_out_mm": 15.943893432617188,
+     "step_s": 0.9927210344999366
+    },
+    "fourier": {
+     "before_mm": 207.96755981445312,
+     "held_out_mm": 13.18779182434082,
+     "step_s": 0.5237567514996044
+    },
+    "pose": {
+     "before_mm": 207.96832275390625,
+     "held_out_mm": 8.92490005493164,
+     "step_s": 0.44132504050003263
+    }
+   },
+   "success": {
+    "native": 5,
+    "fourier": 4,
+    "pose": 3
+   }
+  },
+  {
+   "dataset": "femur",
+   "subject": "subject03",
+   "views": 10,
+   "networks": {
+    "native": {
+     "before_mm": 204.01345825195312,
+     "held_out_mm": 17.29146385192871,
+     "step_s": 1.002648281000802
+    },
+    "fourier": {
+     "before_mm": 204.01345825195312,
+     "held_out_mm": 10.918134689331055,
+     "step_s": 0.5271156694989259
+    },
+    "pose": {
+     "before_mm": 204.012939453125,
+     "held_out_mm": 14.779886245727539,
+     "step_s": 0.44345854350012814
+    }
+   },
+   "success": {
+    "native": 2,
+    "fourier": 2,
+    "pose": 2
+   }
+  },
+  {
+   "dataset": "femur",
+   "subject": "subject04",
+   "views": 9,
+   "networks": {
+    "native": {
+     "before_mm": 273.8498229980469,
+     "held_out_mm": 12.46123218536377,
+     "step_s": 0.9652696584998921
+    },
+    "fourier": {
+     "before_mm": 273.8498229980469,
+     "held_out_mm": 10.340728759765625,
+     "step_s": 0.5167033590000756
+    },
+    "pose": {
+     "before_mm": 273.8498229980469,
+     "held_out_mm": 9.1108980178833,
+     "step_s": 0.43943694249992404
+    }
+   },
+   "success": {
+    "native": 0,
+    "fourier": 0,
+    "pose": 0
+   }
+  },
+  {
+   "dataset": "femur",
+   "subject": "subject05",
+   "views": 9,
+   "networks": {
+    "native": {
+     "before_mm": 218.91311645507812,
+     "held_out_mm": 16.216632843017578,
+     "step_s": 1.03106932800074
+    },
+    "fourier": {
+     "before_mm": 218.91311645507812,
+     "held_out_mm": 9.92121696472168,
+     "step_s": 0.552426521999223
+    },
+    "pose": {
+     "before_mm": 218.9130401611328,
+     "held_out_mm": 10.304224967956543,
+     "step_s": 0.44205816199973924
+    }
+   },
+   "success": {
+    "native": 0,
+    "fourier": 0,
+    "pose": 1
+   }
+  }
+ ]
+}

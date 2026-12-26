@@ -7,7 +7,13 @@ Fig. 3  biplanar registration from XVR's predicted poses (exp67)
 The related Array manuscript evaluates pelvic starts around the reference pose, and one learned-start pair is identical to one
 of its pairs. This paper reports neither: that pair leaves every learned-start count, and the reference starts are femur and
 vessels only. Training logs come from the exp64 and exp65 archives, pinned by SHA-256, and only from the runs behind the
-published summaries. exp67's plan forbids reporting its times, so none are written.
+summaries. Femur04 comes from its repeat with the right X-ray conversion (exp71), in every learned result. exp67's plan forbids
+reporting its times, so none are written.
+
+  D=outputs/refinement-budget-20261205/femur04-repeat
+  python -m experiments.make_embc2027_learning_figures --summary $D/final/exp67-summary.json \
+      --views-zip outputs/exp67-20261219/views/exp67-results.zip --exp66 outputs/bone-pipeline-t4-20261215/kaggle/exp66-results.zip \
+      --stage stages.npz --cache CACHE --out-dir OUT
 """
 import argparse
 import itertools
@@ -21,18 +27,27 @@ import numpy as np
 
 from experiments import make_embc2027_capture_figures as cf
 from experiments import make_embc2027_revision_figures as rf
+from experiments.exp67_capture_studies import text_digest, use_roster
+from experiments.exp71_femur04_repeat import PATIENT, ROSTER, RUNS, is_patient
 from experiments.make_embc2027_pipeline_numbers import BASE, COLORS, HYBRID, INK, MUTED, RULE, SUCCESS_MM, save, sha256, style, write_lf
 
 ROOT = Path(__file__).resolve().parents[1]
-EVIDENCE = ROOT / 'docs/evidence/2026-12-22-learning-figures.json'
+EVIDENCE = ROOT / 'docs/evidence/2026-12-25-learning-figures.json'
+REFERENCE = ROOT / 'docs/evidence/2026-12-22-learning-figures.json'  # published counts of the starts around the reference pose
 MATCHED, XVR = cf.MATCHED, 'xvr-single-view'
 SHARED_WITH_ARRAY = 'deepfluoro_subject03_010-016'
 STAGE = '292d040d'  # digest prefix of the archived example renders; the full digest is in the 2026-12-19 evidence
-BUDGETS = {500: ('nine-patients', {'kaggle-a/exp64-results.zip': '3104746e54f5be98eb53a2297ebba02f397ce0049f5f8f03a8ed8eb966f0203b',
-                                   'kaggle-b/exp64-results.zip': 'b81625aaee8dbded3fc738031b07a78779460aa997b806557fb0fd50ae4c5b31',
-                                   'kaggle-b-attempt3/exp64-results.zip': '288faa4946b19cfb5ddb9845a4aa75d2db8b89fd9a1c39041dd6834e4c14bb67'}),
-           2000: ('nine-patients-2000', {'kaggle-a/exp65-results.zip': '7d1985d0e48eb7d03b9efc2cb0b2e040651d418a12583fcf07dc472959552cc0',
-                                         'colab-b/exp65-results.zip': '6d454cb37936d014bb2842f0d8aedec292e3822d7fc61af52c87fb7c50f27e5c'})}
+# updates: the summary, and the archives that hold the runs behind it
+BUDGETS = {500: ('femur04-repeat/final/exp64/summary.json', {
+               'nine-patients/kaggle-a/exp64-results.zip': '3104746e54f5be98eb53a2297ebba02f397ce0049f5f8f03a8ed8eb966f0203b',
+               'nine-patients/kaggle-b/exp64-results.zip': 'b81625aaee8dbded3fc738031b07a78779460aa997b806557fb0fd50ae4c5b31',
+               'nine-patients/kaggle-b-attempt3/exp64-results.zip': '288faa4946b19cfb5ddb9845a4aa75d2db8b89fd9a1c39041dd6834e4c14bb67',
+               'femur04-repeat/colab/short-results.zip': '5016640c9b833046354d093561b50f3fc08244692067faf51cf8dc3232cdadbb'}),
+           2000: ('femur04-repeat/final/exp65/summary.json', {
+               'nine-patients-2000/kaggle-a/exp65-results.zip': '7d1985d0e48eb7d03b9efc2cb0b2e040651d418a12583fcf07dc472959552cc0',
+               'nine-patients-2000/colab-b/exp65-results.zip': '6d454cb37936d014bb2842f0d8aedec292e3822d7fc61af52c87fb7c50f27e5c',
+               'femur04-repeat/colab/long-results.zip': '2ddd99df853fb483d5a8ff7920b6f8a9b22feb44c67e7b3efb155a611573531d'})}
+VIEWS = 'femur04-repeat/colab/views-results.zip', '7d92efd0193d700c2413f62a681675705c6b93fa15a6dc35878b892ccff35a4a'
 TRAINERS = {'native': 'cached', 'fourier': 'fourier2'}  # initializer: arm name of the training worker
 SEGMENTS = ('target', 'network', 'prediction', 'rest')
 SKIP = 10  # updates left out of the cost, as in the runs' own steady_step_s
@@ -41,6 +56,7 @@ POSE_WEIGHT = 0.01
 EDGES = (0, 20, 40, 80, np.inf)  # mm of initial mTRE; chosen after the outcomes were known
 LIMITS = (1.3, 300)  # mm, axes of the predicted poses
 METHODS = (XVR, BASE, MATCHED, HYBRID)
+GRADIENT_NOTE = ('Rotation gradients', 'of the image loss', 'disagree (femur,', 'median cosine)')
 LINES = {**cf.LINES, HYBRID: ('Fourier-first search', *cf.LINES[HYBRID][1:]), XVR: ("XVR's own refinement (one view)", MUTED, 'D', '-', MUTED)}
 
 
@@ -93,9 +109,9 @@ def select_runs(found, reported):
 
 
 def load_budget(root, steps):
-    folder, archives = BUDGETS[steps]
-    summary = json.loads((root / folder / 'final/summary.json').read_text(encoding='utf-8'))
-    found = [r for name, digest in archives.items() for r in read_runs(rf.pinned(root / folder / name, digest))]
+    name, archives = BUDGETS[steps]
+    summary = json.loads((root / name).read_text(encoding='utf-8'))
+    found = [r for archive, digest in archives.items() for r in read_runs(rf.pinned(root / archive, digest))]
     runs = select_runs(found, {(p['dataset'], p['subject']): p for p in summary['per_patient']})
     if any(len(a['log']['seconds']) != steps for arms in runs.values() for a in arms.values()):
         raise ValueError(f'a run does not have {steps} updates')
@@ -187,53 +203,11 @@ def error_bins(rows, edges=EDGES):
     return bins
 
 
-def median_start(rows):
-    """The femur start of median initial error from the Fourier-trained network, whatever its outcome."""
-    ordered = sorted((r for r in rows if (r['dataset'], r['tier']) == ('femur', 'fourier')), key=lambda r: r['init_mtre_mm'])
-    if len(ordered) % 2 == 0:
-        raise ValueError('an even number of femur starts has no median start')
-    return ordered[len(ordered) // 2]
-
-
-def example(chosen, views_zip, long_root, cache):
-    """Reference landmarks of the second view and their projection at each method's archived pose."""
-    from experiments.exp67_capture_studies import load_study_case
-    case = load_study_case('views', chosen['case_id'])
-    folder = f"{case['dataset']}/{case['subject']}"
-    cameras = [rf.read_tensor(f'{folder}/xrays/{v}.pt', cache) for v in case['views']]
-    poses = [c['pose'].double().reshape(4, 4).numpy() for c in cameras]
-    points, between = rf.landmarks(f'{folder}/fiducials.pt', cache), np.linalg.inv(poses[0]) @ poses[1]
-    rows = {}
-    for arm in (BASE, HYBRID):
-        record = rf.read_member(views_zip, f"full/views/{chosen['case_id']}/{arm}/result.json")
-        rows[arm], = (r for r in record['rows'] if r['tier'] == chosen['tier'])
-    start = rf.shared_start(rows)['initial_delta']  # for a learned start this is the predicted pose itself
-    single = [r for name, digest in BUDGETS[2000][1].items() for r in single_view_rows(rf.pinned(long_root / name, digest), case, chosen['tier'])]
-    if len(single) != 1:
-        raise ValueError(f"{chosen['case_id']}: {len(single)} archived single-view refinements")
-    drawn = [('XVR prediction', rf.START, start, chosen['init_mtre_mm']),
-             ("XVR's refinement", MUTED, single[0]['final_pose'], chosen['xvr_single_view_mtre_mm']),
-             *[(LINES[a][0].removesuffix(' search') if a == HYBRID else LINES[a][0], COLORS[a], rows[a]['final_pose'], chosen['arms'][a]['mtre_mm']) for a in (BASE, HYBRID)]]
-    columns = []
-    for name, color, pose, recorded in drawn:
-        pose = np.reshape(pose, (4, 4))
-        error = rf.checked_mtre(f"{chosen['case_id']} {name}", pose, poses[0], points, recorded)
-        columns.append((name, color, rf.project(points, pose @ between, cameras[1]['intrinsics'], True), error))
-    return rf.project(points, poses[1], cameras[1]['intrinsics'], True), columns
-
-
-def single_view_rows(path, case, initializer):
-    with zipfile.ZipFile(path) as z:
-        member = f"full/{case['dataset']}-{case['subject']}/register/result.json"
-        rows = json.loads(z.read(member))['rows'] if member in z.namelist() else []
-    return [r for r in rows if (r['view'], r['initializer'], r['method']) == (case['views'][0], initializer, 'xvr-pyramid')]
-
-
 # Figures --------------------------------------------------------------------------------------------------------------
 
 def draw_training(plt, s, stage):
     """Fig. 1(a): one training update; only the render of the predicted pose changes."""
-    s.title(0.02, 0.02, 'a', 'One XVR training update: PoU-FVR replaces only the render of the predicted pose')
+    s.title(0.02, 0.02, 'a', 'Training: PoU-FVR replaces only the render of the predicted pose')
     top, side = 0.42, 0.72
     middle = top + side / 2
     for x, image, label, color, renderer in ((1.33, stage['drr_reference'], 'Target', COLORS[BASE], 'Native renderer'),
@@ -265,14 +239,16 @@ def draw_training(plt, s, stage):
     s.text(3.45, low - 0.03, 'Pose gradient: exact', ha='center', va='bottom', fontsize=7)
 
 
-def draw_method(plt, stage, cosine, path):
-    s = rf.Sheet(plt, 7.16, 2.72)
+def draw_method(plt, stage, row, points, cosine, path):
+    """Fig. 1: both uses of the Fourier renderer, training and registration, above the contrast bases and the gradient check."""
+    s, middle, low = rf.Sheet(plt, 7.16, 4.42), 1.55, 3.36
     draw_training(plt, s, stage)
-    top = 1.60
-    s.bg.plot([0.02, 7.14], [top - 0.06] * 2, color=RULE, lw=0.6)
-    rf.draw_caching(s, stage, top)
-    s.bg.plot([5.25] * 2, [top, 2.70], color=RULE, lw=0.6)
-    rf.draw_gradients(s, cosine, top)
+    rf.draw_pipeline(plt, s, stage['xray'], row, points, middle, 'b', 'Registration: Fourier-first search, shown on a pelvic development start')
+    rf.draw_caching(s, stage, low, 'c', formula=False)
+    rf.draw_gradients(s, cosine, low, GRADIENT_NOTE, 'd')
+    for y in (middle - 0.03, low - 0.05):
+        s.bg.plot([0.02, 7.14], [y] * 2, color=RULE, lw=0.6)
+    s.bg.plot([5.25] * 2, [low, 4.40], color=RULE, lw=0.6)
     save(s.fig, path)
     plt.close(s.fig)
 
@@ -326,25 +302,13 @@ def draw_results(plt, cost, curves, starts, path):
     plt.close(fig)
 
 
-def draw_registration(plt, reference, columns, cohorts, path):
-    """Fig. 3: the median femur start under every method, and success by the initial error of XVR's prediction."""
-    s = rf.Sheet(plt, 7.16, 1.72)
-    side, top = 0.86, 0.42
-    every = np.vstack([reference] + [c[2] for c in columns])
-    centre, half = (every.max(0) + every.min(0)) / 2, 0.56 * np.ptp(every, axis=0).max()
-    s.title(0.02, 0.02, 'a', 'Femur prediction of median error')
-    for k, (name, color, xy, error) in enumerate(columns):
-        x = 0.02 + k * (side + 0.04)
-        ax = s.axes(x, top, side, side)
-        rf.landmark_offsets(ax, reference, xy, color, 8, 0.7, INK)
-        ax.set(xlim=(centre[0] - half, centre[0] + half), ylim=(centre[1] + half, centre[1] - half), xticks=[], yticks=[])
-        ax.spines[:].set(visible=True, color=RULE)
-        s.text(x + side / 2, top - 0.03, name, ha='center', va='bottom', fontsize=7)
-        s.text(x + side / 2, top + side + 0.04, f'{error:.1f} mm', ha='center', fontsize=7.5, fontweight='bold')
-    s.title(3.86, 0.02, 'b', 'Success by error of the predicted pose')
+def draw_registration(plt, cohorts, path):
+    """Fig. 3: success by the initial error of XVR's prediction."""
+    s = rf.Sheet(plt, 3.45, 1.66)
     handles = {}
     for k, (label, bins) in enumerate(cohorts.items()):
-        ax = s.axes(4.24 + 1.52 * k, 0.60, 1.36, 0.72)
+        x, width = 0.46 + 1.53 * k, 1.42
+        ax = s.axes(x, 0.50, width, 0.74)
         for j, method in enumerate(METHODS):
             name, color, mark, dash, face = LINES[method]
             points = [(i + 0.10 * (j - 1.5), 100 * b['success'][method] / b['n']) for i, b in enumerate(bins) if b['n']]
@@ -357,10 +321,10 @@ def draw_registration(plt, reference, columns, cohorts, path):
         ax.tick_params(labelsize=7, pad=1.5)
         ax.grid(axis='y', lw=0.5, color=RULE)
         ax.set_axisbelow(True)
-        s.text(4.24 + 1.52 * k + 0.68, 0.57, label, ha='center', va='bottom', fontsize=7.5, fontweight='bold')
-    s.text(3.90, 0.96, 'Below 2 mm (%)', rotation=90, ha='center', va='center', fontsize=7)
-    s.text(5.68, 1.60, 'Initial mTRE (mm)', ha='center', fontsize=7)
-    s.fig.legend(handles.values(), [LINES[m][0] for m in handles], loc='upper right', bbox_to_anchor=(1.0, 1 - 0.13 / 1.72), ncols=2, frameon=False,
+        s.text(x + width / 2, 0.47, label, ha='center', va='bottom', fontsize=7.5, fontweight='bold')
+    s.text(0.08, 0.87, 'Below 2 mm (%)', rotation=90, ha='center', va='center', fontsize=7)
+    s.text(1.93, 1.53, 'mTRE of the predicted pose (mm)', ha='center', fontsize=7)
+    s.fig.legend(handles.values(), [LINES[m][0] for m in handles], loc='upper right', bbox_to_anchor=(1.0, 1.0), ncols=2, frameon=False,
                  fontsize=6.5, columnspacing=1.0, handlelength=2.0, handletextpad=0.4, labelspacing=0.15, borderpad=0.1)
     save(s.fig, path)
     plt.close(s.fig)
@@ -390,15 +354,71 @@ def reference_macros(table):
     return m
 
 
-def failures(errors):
-    """Errors of the predictions that the Fourier-first search lost, and the largest ones that it recovered."""
-    femur04, lost = ([e for e in errors if (e['dataset'], e['subject']) == ('femur', 'subject04')], [e for e in errors if not e['ok']])
-    if not lost or lost != femur04:
-        raise ValueError('learned starts: the failures are not exactly the starts of Femur04, and the text says so')
-    kept = [e for e in errors if e['ok']]
-    return dict(LearnLost=str(len(lost)), LearnLostInit=cf.span([e['init_mm'] for e in lost]), LearnLostRot=cf.span([e['rotation_deg'] for e in lost]),
-                LearnKept=cf.pair((len(kept), len(errors) - len(femur04))), LearnKeptInit=f"{max(e['init_mm'] for e in kept):.0f}",
-                LearnKeptRot=f"{max(e['rotation_deg'] for e in kept):.0f}")
+def split_patient(rows):
+    return [r for r in rows if is_patient(r)], [r for r in rows if not is_patient(r)]
+
+
+def learned_errors(rows):
+    """Errors of the learned starts. Those of Femur04 are in its repeat's roster."""
+    mine, others = split_patient(rows)
+    with use_roster(ROSTER):
+        repeated = cf.start_errors(mine)
+    return repeated + cf.start_errors(others)
+
+
+def above(value):
+    """One decimal, rounded up: a bound that the values stay below."""
+    return f'{math.ceil(10 * value) / 10:.1f}'
+
+
+def misses(errors):
+    """Femur04, which has every start that the Fourier-first search left above 2 mm, and the largest errors it recovered elsewhere."""
+    mine, others = split_patient(errors)
+    missed = [e for e in mine if not e['ok']]
+    if not missed or not all(e['ok'] for e in others):
+        raise ValueError('learned starts: the misses are not all starts of Femur04, and the text says so')
+    return dict(LearnMissed=str(len(missed)), LearnWorst=above(max(e['final_mm'] for e in errors)),
+                LearnHardH=cf.pair((len(mine) - len(missed), len(mine))), LearnHardInit=cf.span([e['init_mm'] for e in mine]),
+                LearnHardFinal=cf.span([e['final_mm'] for e in mine], 1), LearnKept=cf.pair((len(others), len(others))),
+                LearnKeptInit=f"{max(e['init_mm'] for e in others):.0f}", LearnKeptRot=f"{max(e['rotation_deg'] for e in others):.0f}")
+
+
+def pose_spread(z, points, pairs):
+    """Largest mean landmark distance between the two poses that the Fourier-first search found for one pair, from either network's start."""
+    spread = []
+    for member in z.namelist():
+        if member.startswith('full/views/') and member.endswith(f'/{HYBRID}/result.json'):
+            found = {r['tier']: np.array(r['final_pose']) for r in json.loads(z.read(member))['rows']}
+            if found.keys() == TRAINERS.keys():
+                move = found['native'] @ np.linalg.inv(found['fourier'])
+                spread.append(float(np.linalg.norm(points @ move[:3, :3].T + move[:3, 3] - points, axis=1).mean()))
+    if len(spread) != pairs:
+        raise ValueError(f'{len(spread)} pairs with a result from both networks instead of {pairs}')
+    return max(spread)
+
+
+def cloud_coverage(rows):
+    """Femur predictions whose reference lies inside the wider cloud. The text says that every pelvic one does."""
+    inside = {d: [r['arms'][MATCHED]['reference_in_box'] for r in rows if r['dataset'] == d] for d in ('deepfluoro', 'femur')}
+    if not all(inside['deepfluoro']):
+        raise ValueError('the wider cloud misses a pelvic reference')
+    return dict(LearnFemurBox=f"{sum(inside['femur'])} of {len(inside['femur'])}")
+
+
+def reference_results(sweep_root, rows):
+    """Counts of the femur and vessel starts around the reference pose, the vessel control, and their sources.
+
+    Without the archives, the published ones: Femur04's repeat does not touch them.
+    """
+    if sweep_root is None:
+        published = json.loads(REFERENCE.read_text(encoding='utf-8'))
+        return published['capture'], published['vessel_control'], dict(reference_starts={REFERENCE.name: text_digest(REFERENCE.relative_to(ROOT))})
+    merged = cf.merge_starts(cf.sweep_starts(cf.archive_results(sweep_root, cf.SWEEP)), cf.range_starts(rows))
+    cf.check_starts(merged, cf.planned_cases(), cf.planned_starts())
+    merged = {k: v for k, v in merged.items() if k[0] != 'deepfluoro'}
+    if cf.paired_losses(merged, []):
+        raise ValueError('another method recovered a reference start that the Fourier-first search lost')
+    return cf.tier_table(merged), cf.vessel_control(cf.archive_results(sweep_root, cf.VESSEL_CONTROL)), {**cf.SWEEP, **cf.VESSEL_CONTROL}
 
 
 def training_macros(runs, costs):
@@ -423,17 +443,11 @@ def run(args):
     summary = json.loads(args.summary.read_text(encoding='utf-8'))
     if summary['missing']:
         raise ValueError(f"exp67 summary lacks {len(summary['missing'])} cases")
+    if summary.get('repeat_roster_sha256') != text_digest(ROSTER):
+        raise ValueError("exp67 summary: Femur04 is not the repeat's")
     cf.check_learned(summary['rows'], study_cases('views'))
     views = [r for r in summary['rows'] if r['study'] == 'views']
     learned = without_shared(views)
-    merged = cf.merge_starts(cf.sweep_starts(cf.archive_results(args.sweep_root, cf.SWEEP)), cf.range_starts(summary['rows']))
-    cf.check_starts(merged, cf.planned_cases(), cf.planned_starts())
-    merged = {k: v for k, v in merged.items() if k[0] != 'deepfluoro'}
-    if cf.paired_losses(merged, learned):
-        raise ValueError('another method recovered a start that the Fourier-first search lost, and the text says none did')
-    errors, table = cf.start_errors(learned), cf.tier_table(merged)
-    control = cf.vessel_control(cf.archive_results(args.sweep_root, cf.VESSEL_CONTROL))
-
     runs = {steps: load_budget(args.training_root, steps) for steps in BUDGETS}
     if runs[500].keys() != runs[2000].keys():
         raise ValueError('the two budgets cover different specimens')
@@ -444,26 +458,32 @@ def run(args):
             raise ValueError(f'{dataset} {subject} {view}: exp65 and exp67 disagree on the start')
     costs = {arm: update_cost(logs(runs[2000], arm)) for arm in TRAINERS}
     curves = {arm: curve(logs(runs[2000], arm)) for arm in TRAINERS}
-    ratio = curves['fourier'][1] / curves['native'][1]
     cosines = gate(json.loads(rf.GRADIENTS.read_text(encoding='utf-8')))
-    m = {**training_macros(runs, costs), **learned_macros(learned), **failures(errors), **reference_macros(table),
+
+    plt, figures = style(), args.out_dir / 'figures'
+    exp66 = rf.pinned(args.exp66, json.loads(rf.NUMBERS.read_text(encoding='utf-8'))['inputs']['exp66']['sha256'])
+    draw_method(plt, np.load(args.stage, allow_pickle=False), *rf.pelvic_example(exp66, args.cache), cosines['femur'][0], figures / 'fig1_method.pdf')
+    draw_results(plt, costs, curves, starts, figures / 'fig2_training.pdf')
+    cohorts = {label: error_bins([r for r in learned if r['dataset'] == d]) for d, label in (('deepfluoro', 'Pelvis'), ('femur', 'Femur'))}
+    draw_registration(plt, cohorts, figures / 'fig3_registration.pdf')
+
+    if cf.paired_losses({}, learned):
+        raise ValueError('another method recovered a start that the Fourier-first search lost, and the text says none did')
+    table, control, sources = reference_results(args.sweep_root, summary['rows'])
+    with zipfile.ZipFile(rf.pinned(args.training_root / VIEWS[0], VIEWS[1])) as z:
+        spread = pose_spread(z, rf.landmarks('/'.join(PATIENT) + '/fiducials.pt', args.cache), sum(map(is_patient, learned)) // 2)
+    ratio = curves['fourier'][1] / curves['native'][1]
+    m = {**training_macros(runs, costs), **learned_macros(learned), **misses(learned_errors(learned)), 'LearnHardSpread': above(spread),
+         **cloud_coverage(learned), **reference_macros(table),
          **{name: cf.pair((control['success'][arm], control['n'])) for name, arm in (('VCtlC', BASE), ('VCtlH', HYBRID), ('VCtlR', cf.CONTROL))},
          **{f'Gate{name}{part}': f'{v:.2f}'.replace('-', '$-$') for dataset, name in (('deepfluoro', 'Pelvis'), ('femur', 'Femur'))
             for part, v in zip(('Rot', 'Trans'), cosines[dataset])},
          'CurveRatio': cf.span(ratio, 2), 'VCtlSpeed': f"{control['pipeline_ratio']['median']:.1f}"}
 
-    plt, figures = style(), args.out_dir / 'figures'
-    draw_method(plt, np.load(args.stage, allow_pickle=False), cosines['femur'][0], figures / 'fig1_method.pdf')
-    draw_results(plt, costs, curves, starts, figures / 'fig2_training.pdf')
-    chosen = median_start(learned)
-    reference, columns = example(chosen, args.views_zip, args.training_root / BUDGETS[2000][0], args.cache)
-    cohorts = {label: error_bins([r for r in learned if r['dataset'] == d]) for d, label in (('deepfluoro', 'Pelvis'), ('femur', 'Femur'))}
-    draw_registration(plt, reference, columns, cohorts, figures / 'fig3_registration.pdf')
-
     write_lf(args.evidence, json.dumps(dict(
         schema='DFVR-EMBC-LEARNING-FIGURES-1',
-        inputs=dict(exp67_summary=sha256(args.summary), exp67_views=sha256(args.views_zip), stage=sha256(args.stage), gradients=sha256(rf.GRADIENTS),
-                    training={str(k): v[1] for k, v in BUDGETS.items()}, **cf.SWEEP, **cf.VESSEL_CONTROL),
+        inputs=dict(exp67_summary=text_digest(args.summary.resolve()), exp67_views=sha256(args.views_zip), exp67_views_femur04=VIEWS[1],
+                    stage=sha256(args.stage), gradients=sha256(rf.GRADIENTS), training={str(k): v[1] for k, v in BUDGETS.items()}, **sources),
         excluded=dict(case=SHARED_WITH_ARRAY, starts=2, reason='identical to a pair of the related Array manuscript',
                       outcomes={r['tier']: outcomes(r) for r in views if r['case_id'] == SHARED_WITH_ARRAY}),
         omitted='pelvic starts around the reference pose, which the Array manuscript evaluates',
@@ -473,8 +493,7 @@ def run(args):
         view_starts_mm={str(k): {' '.join(key): v for key, v in view_starts(runs[k]).items()} for k in runs},
         learned=cf.learned_table(learned), bins={k: [dict(b, high=None if np.isinf(b['high']) else b['high']) for b in v] for k, v in cohorts.items()},
         bins_note='edges chosen after the outcomes were known', capture=table, vessel_control=control,
-        example=dict(case=chosen['case_id'], initializer=chosen['tier'], rule='median initial error of the femur starts from the Fourier-trained network',
-                     mtre_mm={name: error for name, _, _, error in columns}), macros=m), indent=1) + '\n')
+        example=dict(case=rf.PELVIS, start='first wide', archive=sha256(args.exp66)), macros=m), indent=1) + '\n')
     lines = ['% Generated by experiments/make_embc2027_learning_figures.py; do not edit by hand.']
     write_lf(args.out_dir / 'learning_numbers.tex', '\n'.join(lines + [f'\\newcommand{{\\{k}}}{{{v}}}' for k, v in m.items()]) + '\n')
     return m
@@ -482,10 +501,11 @@ def run(args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--summary', type=Path, required=True, help='exp67 summary.json, aggregated from both launches')
+    p.add_argument('--summary', type=Path, required=True, help="exp67 summary with Femur04's repeat")
     p.add_argument('--views-zip', type=Path, required=True, help='exp67 results zip of the learned starts')
-    p.add_argument('--training-root', type=Path, required=True, help='folder with nine-patients and nine-patients-2000')
-    p.add_argument('--sweep-root', type=Path, required=True, help='folder with <run>/retrieved/<archive>.zip of sweep and vessel control')
+    p.add_argument('--training-root', type=Path, default=RUNS, help='folder with nine-patients, nine-patients-2000 and femur04-repeat')
+    p.add_argument('--exp66', type=Path, required=True, help='exp66 bone results zip, for the example of Fig. 1(b)')
+    p.add_argument('--sweep-root', type=Path, help='folder with <run>/retrieved/<archive>.zip of sweep and vessel control; without it, the published counts are used')
     p.add_argument('--stage', type=Path, required=True, help='stages.npz from make_embc2027_fig1_example.py')
     p.add_argument('--cache', type=Path, required=True, help='folder of the public landmark and pose files')
     p.add_argument('--out-dir', type=Path, required=True)

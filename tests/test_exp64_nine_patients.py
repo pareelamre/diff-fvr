@@ -102,6 +102,12 @@ def summary(arm='cached', steps=500, subject='subject02', **changes):
                              n_samples=500, lr=.001, weight_ncc=1., weight_geo=.01, weight_dice=0., weight_haus=0.),
                  imports_start=dict(diffdrr_files={'a.py': '1'}), imports_end=dict(diffdrr_files={'a.py': '1'}),
                  diffdrr_source={'a.py': '1'}, gpu_uuid='GPU-1', setup_s=20.0, training_loop_s=250.0, checkpoint_sha256='c' * 64)
+    if arm == 'pose':  # exp68: XVR's geodesic_only step has no predicted-pose render, no image gradient and no image term
+        value['counts']['prediction'] = 0
+        del value['image_to_pose_probe']
+        value['config'].update(weight_ncc=0., geodesic_only=True)
+        for row in rows:
+            row.update(image_loss_gradient_norm=None, metrics=dict(mncc=0.0, dgeo=40.0, loss=0.4, kept=1.0))
     if arm == 'fourier2':
         value['fourier_config'] = dict(blocks=[2] * 3, block_res=64, pad_mult=2, spectra_real_imag_dtype='torch.float32')
     value.update(changes)
@@ -155,6 +161,41 @@ class Training(unittest.TestCase):  # R3
             validate_training(value, value['rows'], *receipts(pid=8), self.job(), pid=7)
         with self.assertRaisesRegex(ValueError, 'cold'):
             validate_training(value, value['rows'], *receipts(cache_files={'x': '1'}), self.job(), pid=7)
+
+    def test_pose_only_job_validates_and_fails_closed(self):
+        """exp68: the pose-only job is accepted only if no update rendered or differentiated a predicted image."""
+        from experiments.exp64_nine_patients import training_command, validate_training
+        job = self.job('pose', 2000)
+        for steps in (32, 2000):
+            value = summary('pose', steps)
+            validate_training(value, value['rows'], *receipts(), self.job('pose', steps), pid=7)
+        text = ' '.join(training_command(job, Path('/o/x'), Path('/o/x-env.json'), LongBudget.PATHS))
+        self.assertIn('--arm pose ', text)
+        base = summary('pose', 2000)
+
+        def changed_row(**values):
+            return [*base['rows'][:7], dict(base['rows'][7], **values), *base['rows'][8:]]
+        metrics = base['rows'][7]['metrics']
+        cases = {'image term kept': dict(config=dict(base['config'], weight_ncc=1.)),
+                 'not the pose-only mode': dict(config={k: v for k, v in base['config'].items() if k != 'geodesic_only'}),
+                 'another pose weight': dict(config=dict(base['config'], weight_geo=1.)),
+                 'prediction rendered': dict(counts=dict(target=2000, prediction=2000, model=2000)),
+                 'image gradient seen': dict(rows=changed_row(image_loss_gradient_norm=0.1)),
+                 'image similarity logged': dict(rows=changed_row(metrics=dict(metrics, mncc=0.5))),
+                 'loss is not the pose term': dict(rows=changed_row(metrics=dict(metrics, loss=0.9))),
+                 'more than the pose term with a blank sample': dict(rows=changed_row(metrics=dict(metrics, kept=0.9375, loss=0.43))),
+                 'Fourier backend used': dict(rows=changed_row(backend=dict(triton_slice=1, triton_warp=0, torch_slice=0, torch_warp=0))),
+                 'nonfinite update': dict(rows=changed_row(metrics=dict(metrics, dgeo=float('nan'))))}
+        for name, change in cases.items():
+            value = dict(base, **change)
+            with self.subTest(name), self.assertRaises(ValueError):
+                validate_training(value, value['rows'], *receipts(), job, pid=7)
+        partly_blank = dict(base, rows=changed_row(metrics=dict(metrics, kept=0.9375, loss=0.39)))
+        validate_training(partly_blank, partly_blank['rows'], *receipts(), job, pid=7)  # XVR leaves blank samples out of the loss
+        value = summary('cached', 2000)
+        value['config']['geodesic_only'] = True
+        with self.assertRaisesRegex(ValueError, 'recipe'):  # an image-trained arm must not be a pose-only run
+            validate_training(value, value['rows'], *receipts(), self.job('cached', 2000), pid=7)
 
     def test_order_is_counterbalanced_and_command_carries_subject(self):
         from experiments.exp64_nine_patients import training_command, training_order
@@ -402,17 +443,19 @@ class LoadPatient(unittest.TestCase):  # R8
     def test_protocols_must_agree(self):
         from experiments.exp64_nine_patients import ROSTER, check_protocols
         from experiments.learning_protocol import subject_identity
+        from experiments.validation_protocol import registration_recipe
         roster = hashlib.sha256(ROSTER.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
 
         def protocol(dataset, subject, **changes):
             pinned = subject_identity(dataset, subject)
-            p = dict(schema='s', dataset=dataset, subject=subject, roster_sha256=roster, recipe=dict(n_itrs=[100, 50, 25]), smoke=False,
+            p = dict(schema='s', dataset=dataset, subject=subject, roster_sha256=roster, recipe=registration_recipe(dataset, 'native', subject), smoke=False,
                      mask_sha256=pinned['mask_sha256'], warp_sha256=pinned['warp_sha256'], search=dict(candidates=64), sha256='x' + subject)
             return dict(p, **changes)
         good = {('deepfluoro', 'subject02'): protocol('deepfluoro', 'subject02'), ('deepfluoro', 'subject03'): protocol('deepfluoro', 'subject03'),
-                ('femur', 'subject02'): protocol('femur', 'subject02', recipe=dict(n_itrs=[200, 100, 50]))}
+                ('femur', 'subject02'): protocol('femur', 'subject02'), ('femur', 'subject04'): protocol('femur', 'subject04')}
         check_protocols(good)
-        bad = {'other budget': (('deepfluoro', 'subject03'), dict(recipe=dict(n_itrs=[100, 50, 5]))),
+        bad = {'other budget': (('deepfluoro', 'subject03'), dict(recipe=dict(good['deepfluoro', 'subject03']['recipe'], n_itrs=[100, 50, 5]))),
+               'subject04 linearized twice': (('femur', 'subject04'), dict(recipe=good['femur', 'subject02']['recipe'])),
                'other search': (('femur', 'subject02'), dict(search=dict(candidates=8))),
                'other roster': (('deepfluoro', 'subject02'), dict(roster_sha256='0' * 64)),
                'other mask': (('deepfluoro', 'subject02'), dict(mask_sha256='0' * 64)),
@@ -422,6 +465,58 @@ class LoadPatient(unittest.TestCase):  # R8
                 changed = dict(good)
                 changed[key] = dict(good[key], **change)
                 check_protocols(changed)
+
+
+class AcquiredIntensity(unittest.TestCase):
+    """XVR's scripts give femur subject04's X-rays no intensity steps, because the files are already linearized."""
+    STEPS = ('linearize', 'subtract_background', 'equalize')
+
+    def test_only_femur_subject04_skips_the_steps(self):
+        from experiments.exp35_coverage import ALREADY_LINEARIZED_SUBJECTS
+        from experiments.exp64_nine_patients import PATIENTS
+        from experiments.validation_protocol import registration_recipe
+        for dataset, subject in (*PATIENTS, ('deepfluoro', 'subject01'), ('femur', 'subject01')):
+            usual, own = registration_recipe(dataset, 'native', 'subject01'), registration_recipe(dataset, 'native', subject)
+            stored_linear = (dataset, subject) == ('femur', 'subject04')
+            self.assertEqual(stored_linear, (dataset, subject) in ALREADY_LINEARIZED_SUBJECTS)
+            self.assertEqual(own, dict(usual, **dict.fromkeys(self.STEPS, False)) if stored_linear else usual)
+
+    def test_the_protocols_of_the_other_patients_are_the_archived_ones(self):
+        from experiments.exp64_nine_patients import PATIENTS, ROSTER, protocol
+        archived = json.loads((ROSTER.parent / '2026-12-22-exp68-reference.json').read_text(encoding='utf-8'))['protocol_sha256']
+
+        def digest(path):  # the workers' checkouts have LF line ends
+            return hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
+        with patch('experiments.exp64_nine_patients.sha256_file', digest), patch('experiments.exp55_end_to_end_success.sha256_file', digest):
+            changed = [p for p in PATIENTS if protocol(*p, False)[0]['sha256'] != archived['/'.join(p)]]
+        self.assertEqual(changed, [('femur', 'subject04')])
+
+    def test_the_network_gets_the_recipes_image_and_never_a_blank_one(self):
+        import torch
+        from experiments.validation_protocol import read_network_xray
+        calls = []
+
+        def read_xray(path, **kw):
+            calls.append((path, kw))
+            return (torch.zeros if path == 'blank' else torch.rand)(1, 1, 4, 4), dict(sdd=1.0), False
+        for subject, steps in (('subject02', True), ('subject04', False)):
+            image, intrinsics = read_network_xray(read_xray, 'x.dcm', 'femur', subject, 20)
+            self.assertEqual((tuple(image.shape), intrinsics), ((1, 1, 4, 4), dict(sdd=1.0)))
+            self.assertEqual(calls[-1], ('x.dcm', dict(crop=20, subtract_background=steps, linearize=steps)))
+        read_network_xray(read_xray, 'x.dcm', 'deepfluoro', 'subject02', 100)
+        self.assertEqual(calls[-1][1], dict(crop=100, subtract_background=False, linearize=True))
+        with self.assertRaisesRegex(ValueError, 'blank'):
+            read_network_xray(read_xray, 'blank', 'femur', 'subject04', 20)
+
+    def test_training_and_registration_use_them(self):  # neither runs without a GPU, so this reads their calls
+        import ast
+        from experiments.exp64_nine_patients import ROOT
+        for name, views in (('exp64_nine_patients', 2), ('exp50_fourier_training_speed', 0)):
+            calls = [n for n in ast.walk(ast.parse((ROOT / f'experiments/{name}.py').read_text(encoding='utf-8'))) if isinstance(n, ast.Call)]
+            named = [(c.func.id, {k.arg for k in c.keywords}) for c in calls if isinstance(c.func, ast.Name)]
+            self.assertEqual([n for n, _ in named].count('read_network_xray'), 1)
+            self.assertNotIn('read_xray', [n for n, _ in named])
+            self.assertEqual([k for n, k in named if n == '_load_deepfluoro_view'], [{'H', 'device', 'already_linearized'}] * views)
 
 
 class Subject01Rows(unittest.TestCase):  # R8
@@ -505,6 +600,25 @@ class LongBudget(unittest.TestCase):  # R9: exp65 reruns the nine patients with 
             checkpoints(training, 'deepfluoro', 'subject03', False)
         training['steps'] = 32
         checkpoints(training, 'deepfluoro', 'subject03', True, steps=2000)  # smoke runs train 32 updates whatever the budget
+
+    def test_other_initializers_load_only_when_named(self):
+        """exp68 registers and loads one pose-only network; the default stays exp64's native and Fourier pair."""
+        from experiments.exp64_nine_patients import checkpoints, initializer_order, load_patient
+        pose = {'pose': 'pose'}
+        training, result, journal = patient_record()
+        training['jobs'] = [dict(training['jobs'][0], arm='pose', checkpoint='/p/pose/checkpoint.pt')]
+        rows = [dict(r, initializer='pose') for r in result['rows'] if r['initializer'] == 'native']
+        result.update(rows=rows, checkpoints=dict(pose='a' * 64))
+        self.assertEqual(list(checkpoints(training, 'deepfluoro', 'subject03', False, initializers=pose)), ['pose'])
+        with self.assertRaisesRegex(ValueError, 'arm'):
+            checkpoints(training, 'deepfluoro', 'subject03', False)
+        self.assertEqual(initializer_order('deepfluoro', 'subject03', '000', pose), ['pose'])
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = write_patient(Path(tmp), training, result, rows)
+            unused_key, loaded, times, unused_setup, unused_meta = load_patient(folder, initializers=pose)
+            self.assertEqual((len(loaded), times), (10, dict(pose=500.0)))
+            with self.assertRaises(ValueError):
+                load_patient(folder)
 
     def test_aggregation_checks_the_training_budget(self):
         from experiments.exp64_nine_patients import load_patient
