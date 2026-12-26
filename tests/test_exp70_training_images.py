@@ -1,6 +1,7 @@
 """Behavior locks for exp70 (docs/plans/2026-12-25-exp70-training-image-renderers.md). No CT, image or checkpoint is read."""
 from argparse import Namespace
 import copy
+from importlib.util import find_spec
 import json
 from pathlib import Path
 import tempfile
@@ -33,6 +34,7 @@ class Renderers(unittest.TestCase):  # R1: the same rays, volume and contrast as
         density = transform_hu_to_density(self.hu, contrast)
         return density, render_xvr_spatial(self.drr, density, None, self.pose)[0]
 
+    @unittest.skipUnless(find_spec('nanodrr'), 'NanoDRR is not installed')
     def test_nanodrr_reproduces_xvrs_images(self):
         from experiments.training_inputs import NanoInputs, agreement
         renderer = NanoInputs(self.drr, .1, backend='torch')
