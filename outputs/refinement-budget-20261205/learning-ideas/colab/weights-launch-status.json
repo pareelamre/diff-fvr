@@ -1,0 +1,187 @@
+{
+ "archive_sha256": "6bcdc601729db70cbdeabab1485ebe9fba1b4e8eb39b953b0d3b052dc30bcf6f",
+ "origin": {
+  "origin": "b6f891f7b8a23220462514ec076ae58686b451a0",
+  "dirty": []
+ },
+ "tasks": [
+  [
+   "range-plain",
+   "deepfluoro_subject01_009-069"
+  ],
+  [
+   "range-flat",
+   "deepfluoro_subject01_009-069"
+  ],
+  [
+   "range-learned",
+   "deepfluoro_subject01_009-069"
+  ],
+  [
+   "range-plain",
+   "deepfluoro_subject02_089-097"
+  ],
+  [
+   "range-flat",
+   "deepfluoro_subject02_089-097"
+  ],
+  [
+   "range-learned",
+   "deepfluoro_subject02_089-097"
+  ],
+  [
+   "range-plain",
+   "deepfluoro_subject03_016-017"
+  ],
+  [
+   "range-flat",
+   "deepfluoro_subject03_016-017"
+  ],
+  [
+   "range-learned",
+   "deepfluoro_subject03_016-017"
+  ],
+  [
+   "range-plain",
+   "deepfluoro_subject04_016-020"
+  ],
+  [
+   "range-flat",
+   "deepfluoro_subject04_016-020"
+  ],
+  [
+   "range-learned",
+   "deepfluoro_subject04_016-020"
+  ],
+  [
+   "range-plain",
+   "deepfluoro_subject05_014-041"
+  ],
+  [
+   "range-flat",
+   "deepfluoro_subject05_014-041"
+  ],
+  [
+   "range-learned",
+   "deepfluoro_subject05_014-041"
+  ],
+  [
+   "range-plain",
+   "deepfluoro_subject06_007-008"
+  ],
+  [
+   "range-flat",
+   "deepfluoro_subject06_007-008"
+  ],
+  [
+   "range-learned",
+   "deepfluoro_subject06_007-008"
+  ],
+  [
+   "range-plain",
+   "femur_subject01_04-19"
+  ],
+  [
+   "range-flat",
+   "femur_subject01_04-19"
+  ],
+  [
+   "range-learned",
+   "femur_subject01_04-19"
+  ],
+  [
+   "range-plain",
+   "femur_subject02_06-17"
+  ],
+  [
+   "range-flat",
+   "femur_subject02_06-17"
+  ],
+  [
+   "range-learned",
+   "femur_subject02_06-17"
+  ],
+  [
+   "range-plain",
+   "femur_subject03_09-20"
+  ],
+  [
+   "range-flat",
+   "femur_subject03_09-20"
+  ],
+  [
+   "range-learned",
+   "femur_subject03_09-20"
+  ],
+  [
+   "range-plain",
+   "femur_subject04_08-21"
+  ],
+  [
+   "range-flat",
+   "femur_subject04_08-21"
+  ],
+  [
+   "range-learned",
+   "femur_subject04_08-21"
+  ],
+  [
+   "range-plain",
+   "femur_subject05_09-24"
+  ],
+  [
+   "range-flat",
+   "femur_subject05_09-24"
+  ],
+  [
+   "range-learned",
+   "femur_subject05_09-24"
+  ]
+ ],
+ "started": 1798260392.4986904,
+ "smoke": {
+  "weights/all": 0
+ },
+ "full": {
+  "range-plain/deepfluoro_subject01_009-069": 0,
+  "range-flat/deepfluoro_subject01_009-069": 0,
+  "range-learned/deepfluoro_subject01_009-069": 0,
+  "range-plain/deepfluoro_subject02_089-097": 0,
+  "range-flat/deepfluoro_subject02_089-097": 0,
+  "range-learned/deepfluoro_subject02_089-097": 0,
+  "range-plain/deepfluoro_subject03_016-017": 0,
+  "range-flat/deepfluoro_subject03_016-017": 0,
+  "range-learned/deepfluoro_subject03_016-017": 0,
+  "range-plain/deepfluoro_subject04_016-020": 0,
+  "range-flat/deepfluoro_subject04_016-020": 0,
+  "range-learned/deepfluoro_subject04_016-020": 0,
+  "range-plain/deepfluoro_subject05_014-041": 0,
+  "range-flat/deepfluoro_subject05_014-041": 0,
+  "range-learned/deepfluoro_subject05_014-041": 0,
+  "range-plain/deepfluoro_subject06_007-008": 0,
+  "range-flat/deepfluoro_subject06_007-008": 0,
+  "range-learned/deepfluoro_subject06_007-008": 0,
+  "range-plain/femur_subject01_04-19": 0,
+  "range-flat/femur_subject01_04-19": 0,
+  "range-learned/femur_subject01_04-19": 0,
+  "range-plain/femur_subject02_06-17": 0,
+  "range-flat/femur_subject02_06-17": 0,
+  "range-learned/femur_subject02_06-17": 0,
+  "range-plain/femur_subject03_09-20": 0,
+  "range-flat/femur_subject03_09-20": 0,
+  "range-learned/femur_subject03_09-20": 0,
+  "range-plain/femur_subject04_08-21": 0,
+  "range-flat/femur_subject04_08-21": 0,
+  "range-learned/femur_subject04_08-21": 0,
+  "range-plain/femur_subject05_09-24": 0,
+  "range-flat/femur_subject05_09-24": 0,
+  "range-learned/femur_subject05_09-24": 0
+ },
+ "not_run": [],
+ "snapshot": "9a18ecade09fe31bf369abf519f2930777a08779",
+ "hardware": "0, Tesla T4, GPU-e0d66434-31e6-82a2-0fc5-1a6571f1ba7c, 15360 MiB, 580.82.07\n",
+ "inputs_fetched": 66,
+ "preparation_s": 70.88126730918884,
+ "wall_s": 4378.010859012604,
+ "ok": true
+}
