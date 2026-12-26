@@ -48,6 +48,22 @@ def registration_protocol():
     return P
 
 
+def roster_starts(case_id):
+    """The given starts of the `views` study by name; every other study draws its own."""
+    return exp67.view_case(case_id)[1] if exp67.active_study()=='views' else {}
+
+
+def given_start(start,reference,fids):
+    """A start from a roster (exp73) in place of a random one; its recorded error must hold for this pair's first view."""
+    import torch
+    from diffdrr.pose import RigidTransform
+    from experiments.exp32_reviewer_rebuttal_gpu import _compute_mtre
+    pose=torch.tensor(start['initial_pose'],device=fids.device,dtype=torch.float32).reshape(1,4,4)
+    if start['view']!='frontal' or not math.isclose(_compute_mtre(RigidTransform(pose),reference,fids),start['init_mtre_mm'],rel_tol=0,abs_tol=.02):
+        raise ValueError('The given start does not belong to the first view of this pair')
+    return pose
+
+
 def worker(a):
     stages={};sync=lambda:None
     @contextmanager
@@ -137,6 +153,7 @@ def worker(a):
             P['polish']['schedule'],micro_batch=L['micro_batch'],**pol_lr))
         details['candidate_counts']=dict(spectral=len(pool.theta),screened=min(len(pool.theta),P['candidates']),polish=min(len(screened),P['polish']['survivors']))
         return _se3_exp(polished.theta[:1])@centre,float(polished.losses[0]),details
+    given=roster_starts(case['id'])
     rows=[];starts=exp67.arm_starts(P,a.arm,a.smoke);index=int(a.subject.removeprefix('subject'));base_seed=case_seed('ljubljana',a.subject,case['views'])
     with (a.output/'trials.jsonl').open('x') as journal:
         for tier_index,(tier,rlim,tlim,_,_) in enumerate(P['tiers']):
@@ -150,6 +167,8 @@ def worker(a):
                     delta=np.concatenate([rng.uniform(-rlim,rlim,(1,3)),rng.uniform(-tlim,tlim,(1,3))],axis=1)
                     perturb=torch.tensor(delta,device=device,dtype=torch.float32)
                     initial=convert(perturb[:,:3],perturb[:,3:],parameterization='euler_angles',convention='ZYX').matrix@poseA.matrix
+                    if given:
+                        initial=given_start(given[tier],poseA,fids);delta=initial.detach().cpu().numpy()
                     seed_recipe=dict(candidates=P['candidates'],seed=base_seed+3000+offset,rotation_deg=sr,translation_mm=st,keep_zero=keep_start)
                     seeds=(_sample_multistart_theta(P['candidates'],device,seed_recipe['seed'],sr,st,keep_zero=keep_start)
                            if a.arm in exp67.SPATIAL_ARMS else None)
@@ -180,7 +199,8 @@ def worker(a):
         gpu_uuid=str(torch.cuda.get_device_properties(0).uuid),gpu_name=torch.cuda.get_device_name(0),protocol=P,
         geometry=[metaA,metaB],software=software,status='complete' if all(r['status']=='complete' for r in rows) else 'completed_with_failures',
         warmup='No discarded warmup; first trial includes compilation',
-        limits=['Reference-centred synthetic starts and known relative biplanar geometry','Exposed development cohort; no autonomous XVR initializer']))
+        limits=['Starts of a roster and known relative biplanar geometry','Exposed development cohort'] if given else
+               ['Reference-centred synthetic starts and known relative biplanar geometry','Exposed development cohort; no autonomous XVR initializer']))
 
 
 def run(a):

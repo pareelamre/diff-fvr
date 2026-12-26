@@ -276,20 +276,26 @@ class Patient:
         import torch
         from diffdrr.data import read
         from experiments.exp36_xvr_learning import PROFILES
-        from experiments.learning_protocol import safe_foundation_checkpoint, subject_identity, use_upstream, verify_development_inputs, verify_warp
+        from experiments.learning_protocol import safe_foundation_checkpoint, use_upstream
         use_upstream(args.shared / 'xvr')
         import xvr.model.trainer as module
         self.module, self.dataset, self.subject = module, *args.case_id.split('-')
         self.folder = args.data_root / self.dataset / self.subject
-        self.views = subject_identity(self.dataset, self.subject)['views']
-        verify_development_inputs(args.data_root, self.dataset, self.subject, self.views)
-        verify_warp(self.folder / 'warp.txt', self.dataset, self.subject)
+        self.views = self.checked_views(args.data_root)
         args.private.mkdir(parents=True, exist_ok=True)
         self.foundation, self.output, self.profile = args.private / 'foundation.pt', args.output, PROFILES[self.dataset]
         if not self.foundation.exists():
             safe_foundation_checkpoint(args.shared / 'foundation.pth', self.foundation)
         self.volume, self.inputs, self.contrast = read(str(self.folder / 'volume.nii.gz'), orientation='AP'), None, [None]
         self.fiducials = torch.load(self.folder / 'fiducials.pt', weights_only=True, map_location='cpu').float().cuda()
+
+    def checked_views(self, data_root):
+        """The acquired X-rays, once every input is the pinned one."""
+        from experiments.learning_protocol import subject_identity, verify_development_inputs, verify_warp
+        views = subject_identity(self.dataset, self.subject)['views']
+        verify_development_inputs(data_root, self.dataset, self.subject, views)
+        verify_warp(self.folder / 'warp.txt', self.dataset, self.subject)
+        return views
 
     def trainer(self, updates, state=None):
         """exp50's pose-only recipe with a schedule of ``updates``; the images come from PoU-FVR."""
@@ -335,13 +341,13 @@ class Patient:
         return out
 
 
-def seed_all():
+def seed_all(seed=SEED):
     import random
     import numpy as np
     import torch
-    torch.manual_seed(SEED)
-    np.random.seed(SEED)
-    random.seed(SEED)
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    random.seed(seed)
 
 
 def networks(args):

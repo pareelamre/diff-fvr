@@ -66,11 +66,28 @@ def standard_pose(profile, alpha):
                    parameterization='euler_angles', convention='ZXY', degrees=True)
 
 
+def fixed_starts(patient, angles, views):
+    """Starts without a network, placed like XVR's training poses: at the CT's center, without the alignment of the network's output."""
+    import torch
+    center, found = patient.module.make_translation(torch.tensor(patient.volume.volume.get_center(), dtype=torch.float32)[None]), {}
+    for name, alpha in angles.items():
+        pose = standard_pose(patient.profile, alpha).compose(center).cuda().matrix
+        found[name] = {v: dict(pose=pose.detach().cpu().reshape(4, 4).tolist(), mtre_mm=patient.error(pose.detach(), v)) for v in views}
+    return found
+
+
+def add_updates(patient, found):
+    """Adds to every start what the search would have to find, for the report only."""
+    import numpy as np
+    from experiments.coverage import load_camera
+    for poses in found.values():
+        for view, start in poses.items():
+            reference = np.array(load_camera(patient.folder / 'xrays' / f'{view}.pt')['pose'], float).reshape(4, 4)
+            start['update'] = exp67.reference_update(reference @ np.linalg.inv(np.array(start['pose'], float)))
+
+
 def starts(args):
     """The starts of one patient, as the roster that exp66's worker reads. The X-rays' reference poses only measure the starts."""
-    import numpy as np
-    import torch
-    from experiments.coverage import load_camera
     from experiments.learning_protocol import verify_development_inputs
     from experiments.native_density_cache import density_patch
     patient, cases = exp72.Patient(args), pairs(tuple(args.case_id.split('-')))
@@ -80,23 +97,17 @@ def starts(args):
         with density_patch(patient.module, patient.density):
             exp72.seed_all()
             found['public'] = patient.predict(patient.trainer(0), views)
-    center = patient.module.make_translation(torch.tensor(patient.volume.volume.get_center(), dtype=torch.float32)[None])
-    for name, alpha in STANDARD[patient.dataset].items():  # placed like XVR's training poses: at the CT's center, without the alignment of the network's output
-        pose = standard_pose(patient.profile, alpha).compose(center).cuda().matrix
-        found[name] = {v: dict(pose=pose.detach().cpu().reshape(4, 4).tolist(), mtre_mm=patient.error(pose.detach(), v)) for v in views}
-    reference = {v: np.array(load_camera(patient.folder / 'xrays' / f'{v}.pt')['pose'], float).reshape(4, 4) for v in views}
-    for poses in found.values():
-        for view, start in poses.items():
-            start['update'] = exp67.reference_update(reference[view] @ np.linalg.inv(np.array(start['pose'], float)))
+    found.update(fixed_starts(patient, STANDARD[patient.dataset], views))
+    add_updates(patient, found)
     exp72.write(args.output / 'roster.json', roster(cases, found))
 
 
-def roster(cases, found):
+def roster(cases, found, names=None):
     """``found``: {start name: {view: dict(pose, mtre_mm, update)}}; the update is what the search would have to find, for the report only."""
     def start(name, view):
         s = found[name][view]
         return dict(view=view, initial_pose=s['pose'], init_mtre_mm=s['mtre_mm'], checkpoint_sha256=None, xvr_single_view_mtre_mm=None, reference_update=s['update'])
-    return dict(schema='DFVR-EXP73-ROSTER-1', cases=[dict(c, starts={n: start(n, c['views'][0]) for n in start_names(c['dataset'])}) for c in cases])
+    return dict(schema='DFVR-EXP73-ROSTER-1', cases=[dict(c, starts={n: start(n, c['views'][0]) for n in names or start_names(c['dataset'])}) for c in cases])
 
 
 # ------------------------------------------------------------------------------------------ search and one task of the kernel
