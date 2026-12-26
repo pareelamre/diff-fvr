@@ -1,0 +1,78 @@
+{
+ "archive_sha256": "fd9dd865011fc0c46fe5c3ce8308935c9bc78d996bcca3a42024a89c458182b4",
+ "origin": {
+  "origin": "f136b1f4d957d8fb9426a092728ad1b1793e34e3",
+  "dirty": []
+ },
+ "tasks": [
+  [
+   "across",
+   "femur-subject01"
+  ],
+  [
+   "across",
+   "ljubljana-subject01"
+  ],
+  [
+   "across",
+   "ljubljana-subject02"
+  ],
+  [
+   "across",
+   "ljubljana-subject03"
+  ],
+  [
+   "across",
+   "ljubljana-subject04"
+  ],
+  [
+   "across",
+   "ljubljana-subject05"
+  ],
+  [
+   "across",
+   "ljubljana-subject06"
+  ],
+  [
+   "across",
+   "ljubljana-subject07"
+  ],
+  [
+   "across",
+   "ljubljana-subject08"
+  ],
+  [
+   "across",
+   "ljubljana-subject09"
+  ],
+  [
+   "across",
+   "ljubljana-subject10"
+  ]
+ ],
+ "started": 1798294110.3093686,
+ "smoke": {
+  "across/femur-subject01": 0,
+  "across/ljubljana-subject02": 0
+ },
+ "full": {
+  "across/femur-subject01": 0,
+  "across/ljubljana-subject01": 0,
+  "across/ljubljana-subject02": 0,
+  "across/ljubljana-subject03": 0,
+  "across/ljubljana-subject04": 0,
+  "across/ljubljana-subject05": 1,
+  "across/ljubljana-subject06": 0,
+  "across/ljubljana-subject07": 0,
+  "across/ljubljana-subject08": 0,
+  "across/ljubljana-subject09": 0,
+  "across/ljubljana-subject10": 0
+ },
+ "not_run": [],
+ "snapshot": "399c99c083c8cc1ef991bc4f9edae85df8946fee",
+ "hardware": "0, Tesla T4, GPU-81f2eb43-e1dd-4934-47e2-55d8c98cd225, 15360 MiB, 580.82.07\n",
+ "inputs_fetched": 93,
+ "preparation_s": 65.49202084541321,
+ "wall_s": 5050.251209020615,
+ "ok": false
+}

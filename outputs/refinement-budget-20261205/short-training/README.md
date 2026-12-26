@@ -48,6 +48,8 @@ Checked after the rule, on the pairs that both experiments share:
 Consequence for step 2: its third condition asks for at least 5 femur pairs more than `standard`, so a mean of at least 37 of 40. The other three
 patients can add at most one pair to their 29, so the mean on subject01 alone would have to reach 7 of 10, and a pass would rest mostly on that patient.
 
+**Outcome, later on 26 December:** 100 updates solved 5 of 10 pairs of subject01, so step 2 is not run (`anatomies/README.md`).
+
 ## Notes
 
 - The first launch was stopped after two pairs because the fixed starts were misplaced by about 330 mm; neither pair was solved. The plan's last
