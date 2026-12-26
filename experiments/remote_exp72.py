@@ -13,7 +13,8 @@ from experiments import exp67_capture_studies as exp67, exp72_learning_ideas as 
 from experiments.remote_exp64 import check_launch, source_archive, write_kernel
 
 CPU_TESTS = ('test_exp72_learning_ideas.py', 'test_spectral_search.py', 'test_exp67_capture_studies.py')
-EXTRAS = sorted({*remote_exp67.EXTRAS, *remote_exp64.EXTRAS, *(f'tests/{t}' for t in CPU_TESTS), 'tests/test_xvr_learning.py', exp72.PLAN})
+EXTRAS = sorted({*remote_exp67.EXTRAS, *remote_exp64.EXTRAS, *(f'tests/{t}' for t in CPU_TESTS), 'tests/test_xvr_learning.py', exp72.PLAN,
+                  exp72.ARCHIVE})
 BODY = remote_exp67.BODY.replace("'experiments.exp67_capture_studies', 'run'", "'experiments.exp72_learning_ideas', 'run'")
 RESERVE_S = {'patient': 3600, 'weights': 2400, **{f'range-{v}': 1200 for v in exp72.VARIANTS}}
 SESSION_S = 6 * 3600

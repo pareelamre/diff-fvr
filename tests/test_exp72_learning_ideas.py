@@ -280,7 +280,7 @@ class WholeRun(unittest.TestCase):
         return folder
 
     def verdict(self, folder, **archives):
-        return exp72.aggregate(argparse.Namespace(**{'starts': None, 'weights': None, **archives}, archived=exp72.ROOT / 'docs/evidence/2026-12-20-exp67-summary.json',
+        return exp72.aggregate(argparse.Namespace(**{'starts': None, 'weights': None, **archives}, archived=exp72.ROOT / exp72.ARCHIVE,
                                                   camera_root=self.cameras(folder / 'cameras') if 'starts' in archives else None, out=folder / 'summary.json'))
 
     def test_ideas_one_and_two(self):

@@ -27,6 +27,7 @@ from experiments import exp67_capture_studies as exp67
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = 'DFVR-EXP72-LEARNING-IDEAS-1'
 PLAN = 'docs/plans/2026-12-26-exp72-learning-ideas.md'
+ARCHIVE = 'docs/evidence/2026-12-20-exp67-summary.json'
 INVENTORY = 'outputs/coverage-20261130/acquisition-v4/roster.json'
 SEED = 20261226
 SUCCESS_MM = 2.0
@@ -640,7 +641,7 @@ def main(argv=None):
     g = sub.add_parser('aggregate')
     g.add_argument('--starts', type=Path)
     g.add_argument('--weights', type=Path)
-    g.add_argument('--archived', type=Path, required=True, help="exp67's summary (its femur subject04 rows are not used)")
+    g.add_argument('--archived', type=Path, default=ROOT / ARCHIVE, help="exp67's summary (its femur subject04 rows are not used)")
     g.add_argument('--camera-root', type=Path)
     g.add_argument('--out', type=Path, required=True)
     args = p.parse_args(argv)
