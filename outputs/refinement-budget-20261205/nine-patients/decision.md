@@ -1,5 +1,8 @@
 # exp64 decision note (2026-12-08)
 
+**Correction, 25 December 2026:** the rows of femur subject04 come from wrongly converted X-rays. Successes and decisions do not change, but its
+start errors, final errors and times do, and with them the medians and time ratios below. Corrected version: [../femur04-repeat/final/exp64/report.md](../femur04-repeat/final/exp64/report.md).
+
 Final. The preregistered `aggregate` (plan `docs/plans/2026-12-07-exp64-nine-patient-extension.md`) was run unchanged on all
 nine patients; output in `final/report.md` and `final/summary.json`. Success = final mTRE < 2 mm.
 

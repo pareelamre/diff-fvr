@@ -1,5 +1,8 @@
 # exp68: fine-tuning without the image loss
 
+**Correction, 25 December 2026:** the rows of femur subject04 come from wrongly converted X-rays. Successes and decisions do not change, but its
+start errors, final errors and times do. Corrected version: [../../femur04-repeat/final/exp68/report.md](../../femur04-repeat/final/exp68/report.md).
+
 Success = final mTRE < 2 mm after XVR's native refinement, 2000 updates. D = image-trained minus pose-only; intervals resample patients (10,000 resamples, seed 64), not training seeds: there is one per network. Plan: `docs/plans/2026-12-22-exp68-pose-only-control.md`.
 
 Reading fixed in the plan: **image term not shown to be needed**.
