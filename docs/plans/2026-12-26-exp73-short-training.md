@@ -19,8 +19,8 @@ What stored results already say (femur without subject04, 30 pairs):
 ## Patients and pairs
 
 All eleven bone patients, one pair per X-ray, paired as in exp67. Nine patients have archived pairs (91). DeepFluoro subject01 (26 X-rays) and
-femur subject01 (10) were not part of exp72; their X-rays are those of exp61. No public patient with femur X-rays is left that this
-project has never used, so this is not a test on unseen patients.
+femur subject01 (10) were not part of exp72; their X-rays are those of exp61. The femur dataset has five patients and this project has
+used all of them, so this is not a test on unseen patients.
 
 - **Main group:** femur without subject04, 40 pairs in four patients. Subject04 (9 pairs) ends at the 2 mm limit from every start and is reported apart.
 - Pelvis: 78 pairs in six patients.
@@ -85,4 +85,4 @@ One private Colab T4, one job at a time, because times are reported. No tuning a
 
 XVR (arXiv 2503.16309) reports 5 minutes of patient-specific training. Chen and Kong (arXiv 2607.23343) report success for pretraining plus shorter
 fine-tuning; their shortest setting takes 0.04 h and loses accuracy (single view, DeepFluoro 42.4% against 84.7%). Neither describes a
-candidate search after the network. Their numbers must be checked in the PDF before they are quoted.
+candidate search after the network in the parts read so far. Both PDFs must be checked before anything is quoted.
