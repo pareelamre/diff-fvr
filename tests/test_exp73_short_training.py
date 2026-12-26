@@ -93,14 +93,19 @@ class Starts(unittest.TestCase):
 
     def run_starts(self, patient):
         """`starts` with XVR, the network and the GPU replaced; the CT alignment is a known shift."""
-        shift = torch.eye(4)
-        shift[0, 3] = 7.0
-        made = []
+        from diffdrr.pose import RigidTransform
+
+        def make_translation(xyz):
+            matrix = torch.eye(4)[None]
+            matrix[0, :3, 3] = xyz[0]
+            return RigidTransform(matrix)
+        center, made = (7.0, -3.0, 2.0), []
 
         class Fake:
             def __init__(self, args):
                 self.dataset, self.subject = args.case_id.split('-')
-                self.profile, self.folder, self.module, self.density = PROFILES[self.dataset], Path('data'), None, None
+                self.profile, self.folder, self.module, self.density = PROFILES[self.dataset], Path('data'), SimpleNamespace(make_translation=make_translation), None
+                self.volume = SimpleNamespace(volume=SimpleNamespace(get_center=lambda: center))
 
             def trainer(self, updates):
                 made.append(updates)
@@ -112,8 +117,7 @@ class Starts(unittest.TestCase):
             def error(self, matrix, view):
                 return float(matrix.reshape(4, 4)[0, 3])
         inference = ModuleType('xvr.model.inference')
-        inference._correct_pose = lambda pose, warp, volume, invert: SimpleNamespace(matrix=pose.matrix @ shift, asked=(warp, volume, invert))
-        from diffdrr.pose import RigidTransform
+        inference._correct_pose = mock.Mock(side_effect=AssertionError('the CT alignment belongs to the output of the network'))
         from contextlib import nullcontext
         with tempfile.TemporaryDirectory() as t, mock.patch.object(exp72, 'Patient', Fake), mock.patch.object(exp72, 'seed_all'), \
                 mock.patch.dict(sys.modules, {'xvr': ModuleType('xvr'), 'xvr.model': ModuleType('xvr.model'), 'xvr.model.inference': inference}), \
@@ -121,17 +125,17 @@ class Starts(unittest.TestCase):
                 mock.patch('experiments.coverage.load_camera', lambda path: dict(pose=torch.eye(4).numpy()[None])), \
                 mock.patch.object(RigidTransform, 'cuda', lambda self: self, create=True):
             exp73.starts(argparse.Namespace(case_id='-'.join(patient), output=Path(t) / 'starts', data_root=Path('data')))
-            return json.loads((Path(t) / 'starts/roster.json').read_text()), made, verified, shift
+            return json.loads((Path(t) / 'starts/roster.json').read_text()), made, verified, make_translation(torch.tensor([center]))
 
     def test_the_femur_gets_the_public_network_and_three_standard_starts(self):
-        roster, made, verified, shift = self.run_starts(('femur', 'subject01'))
+        roster, made, verified, to_center = self.run_starts(('femur', 'subject01'))
         self.assertEqual(made, [0])
         self.assertEqual([c['id'] for c in roster['cases']], [c['id'] for c in exp73.pairs(('femur', 'subject01'))])
         self.assertEqual(set(verified.call_args.args[3]), {c['views'][0] for c in roster['cases']})
         for c in roster['cases']:
             self.assertEqual(list(c['starts']), ['public', 'standard-105', 'standard-172', 'standard-240'])
             self.assertTrue(all(s['view'] == c['views'][0] for s in c['starts'].values()))
-            want = exp73.standard_pose(PROFILES['femur'], 240.0).matrix[0] @ shift
+            want = exp73.standard_pose(PROFILES['femur'], 240.0).compose(to_center).matrix[0]  # Trainer.step of XVR
             np.testing.assert_allclose(c['starts']['standard-240']['initial_pose'], want, atol=1e-4)
             self.assertAlmostEqual(c['starts']['standard-240']['init_mtre_mm'], float(want[0, 3]), places=3)
             self.assertAlmostEqual(exp73.turn(c['starts']['standard-172']), 172.5, delta=0.1)  # the made-up reference is not turned

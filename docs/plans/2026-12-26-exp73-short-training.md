@@ -1,6 +1,6 @@
 # exp73: is a few seconds of patient training enough when the Fourier search follows?
 
-Written on 26 December 2026 and frozen by the commit that adds step 1's code, before any run. It follows idea 1 of exp72
+Written on 26 December 2026 and frozen by the commit that adds step 1's code, before any run; corrected once, see the last section. It follows idea 1 of exp72
 (`outputs/refinement-budget-20261205/learning-ideas/README.md`), whose runs are not counted here.
 
 ## Question and claim
@@ -34,7 +34,7 @@ repeated if the machine or the session failed, and otherwise counted as failed a
 Fourier-first search with the 35-degree grid of exp72:
 
 - `public`: from the public network's prediction. Femur.
-- `standard`: no network. The start is the middle of XVR's training range, placed with the same CT alignment the network gets. Femur views
+- `standard`: no network. The start is the middle of XVR's training range, placed in the patient's CT as XVR places its training poses. Femur views
   span up to 195 degrees, so three starts (105, 172.5, 240 degrees) are searched and the result with the lowest image loss counts. Pelvis: one
   start (180 degrees). The other angles and the position are the middle of the range (femur 0, 0 degrees and 0, 800, 50 mm; pelvis 0, 0 and 0, 725, 0).
   How often any of the three starts succeeded is reported too, but does not count, because choosing it would need the reference. A start whose
@@ -45,7 +45,7 @@ If `standard` solves at least 74 of 77 pelvis pairs, the pelvis is not used as e
 not show that the pelvis needs a network, because the only start may lie too far away. The number of pairs whose reference lies outside the grid of
 every standard start is therefore reported for both regions; it changes no rule.
 
-Known before the run: without the CT alignment, every femur view lies at most 33 degrees per axis of the grid from its nearest standard start, and 8 of the 366
+Known before the run: every femur view lies at most 33 degrees per axis of the grid from its nearest standard start, and 8 of the 366
 pelvis views lie more than 35 degrees from theirs. The no-network search therefore has a real chance. The starts were set by XVR's range, not by these numbers.
 
 ## Step 2: the experiment (about 5 GPU hours)
@@ -96,3 +96,13 @@ One private Colab T4, one job at a time, because times are reported. No tuning a
 XVR (arXiv 2503.16309) reports 5 minutes of patient-specific training. Chen and Kong (arXiv 2607.23343) report success for pretraining plus shorter
 fine-tuning; their shortest setting takes 0.04 h and loses accuracy (single view, DeepFluoro 42.4% against 84.7%). Neither describes a
 candidate search after the network in the parts read so far. Both PDFs must be checked before anything is quoted.
+
+## Correction during step 1 (26 December 2026)
+
+The first version placed the standard starts with the CT alignment that XVR applies to the output of its network. That was wrong: XVR draws its
+training poses directly in the patient's CT, moved to its center, and only the network's prediction is aligned. The wrong starts were about
+330 mm away along the body. This showed in the trial run: all three starts had nearly the same error of about 400 mm.
+
+The run was stopped after two pairs (femur subject02 04-17 in the trial, femur subject01 04-19); neither was solved from any start. The start errors
+of femur subject01 and subject02 had been seen as well. The run is repeated from the beginning with the corrected starts. Pairs, search, success
+limit and stop rule are unchanged, and the public network's starts were not affected.

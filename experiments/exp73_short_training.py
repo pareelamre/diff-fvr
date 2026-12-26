@@ -69,19 +69,20 @@ def standard_pose(profile, alpha):
 def starts(args):
     """The starts of one patient, as the roster that exp66's worker reads. The X-rays' reference poses only measure the starts."""
     import numpy as np
+    import torch
     from experiments.coverage import load_camera
     from experiments.learning_protocol import verify_development_inputs
     from experiments.native_density_cache import density_patch
     patient, cases = exp72.Patient(args), pairs(tuple(args.case_id.split('-')))
-    from xvr.model.inference import _correct_pose
     views, found = sorted({c['views'][0] for c in cases}), {}
     verify_development_inputs(args.data_root, patient.dataset, patient.subject, views)
     if 'public' in start_names(patient.dataset):
         with density_patch(patient.module, patient.density):
             exp72.seed_all()
             found['public'] = patient.predict(patient.trainer(0), views)
-    for name, alpha in STANDARD[patient.dataset].items():  # placed by the CT alignment that corrects the network's output
-        pose = _correct_pose(standard_pose(patient.profile, alpha).cuda(), str(patient.folder / 'warp.txt'), str(patient.folder / 'volume.nii.gz'), invert=False).matrix
+    center = patient.module.make_translation(torch.tensor(patient.volume.volume.get_center(), dtype=torch.float32)[None])
+    for name, alpha in STANDARD[patient.dataset].items():  # placed like XVR's training poses: at the CT's center, without the alignment of the network's output
+        pose = standard_pose(patient.profile, alpha).compose(center).cuda().matrix
         found[name] = {v: dict(pose=pose.detach().cpu().reshape(4, 4).tolist(), mtre_mm=patient.error(pose.detach(), v)) for v in views}
     reference = {v: np.array(load_camera(patient.folder / 'xrays' / f'{v}.pt')['pose'], float).reshape(4, 4) for v in views}
     for poses in found.values():
