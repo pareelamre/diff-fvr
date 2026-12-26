@@ -1,6 +1,6 @@
 # exp73: is a few seconds of patient training enough when the Fourier search follows?
 
-Draft of 26 December 2026, for approval. It is frozen by the commit that adds its code, before any run. It follows idea 1 of exp72
+Written on 26 December 2026 and frozen by the commit that adds step 1's code, before any run. It follows idea 1 of exp72
 (`outputs/refinement-budget-20261205/learning-ideas/README.md`), whose runs are not counted here.
 
 ## Question and claim
@@ -18,14 +18,16 @@ What stored results already say (femur without subject04, 30 pairs):
 
 ## Patients and pairs
 
-All eleven bone patients, one pair per X-ray, paired as in exp67. Nine patients have archived pairs (91). DeepFluoro subject01 (26 X-rays) and
-femur subject01 (10) were not part of exp72; their X-rays are those of exp61. The femur dataset has five patients and this project has
+All eleven bone patients, one pair per X-ray, paired as in exp67. Nine patients have archived pairs (91). DeepFluoro subject01 (25 X-rays) and
+femur subject01 (10) were not part of exp72; their X-rays are those of exp61, without DeepFluoro's 003, which XVR's authors flagged (no other
+flagged X-ray is in a pair either). Their pairs are in `docs/plans/2026-12-26-exp73-pairs.json`. The femur dataset has five patients and this project has
 used all of them, so this is not a test on unseen patients.
 
 - **Main group:** femur without subject04, 40 pairs in four patients. Subject04 (9 pairs) ends at the 2 mm limit from every start and is reported apart.
-- Pelvis: 78 pairs in six patients.
+- Pelvis: 77 pairs in six patients.
 
-Success is a final mTRE below 2 mm. A start that fails counts as a failure. Results are given per patient as well.
+Success is a final mTRE below 2 mm. A start whose search raises an error counts as a failure. If a whole pair has no result, the analysis stops: it is
+repeated if the machine or the session failed, and otherwise counted as failed and explained. Results are given per patient as well.
 
 ## Step 1: can the search do without patient training? (about 2 GPU hours)
 
@@ -33,10 +35,18 @@ Fourier-first search with the 35-degree grid of exp72:
 
 - `public`: from the public network's prediction. Femur.
 - `standard`: no network. The start is the middle of XVR's training range, placed with the same CT alignment the network gets. Femur views
-  span 195 degrees, so three starts (105, 172.5, 240 degrees) are searched and the result with the lowest image loss counts. Pelvis: one start.
+  span up to 195 degrees, so three starts (105, 172.5, 240 degrees) are searched and the result with the lowest image loss counts. Pelvis: one
+  start (180 degrees). The other angles and the position are the middle of the range (femur 0, 0 degrees and 0, 800, 50 mm; pelvis 0, 0 and 0, 725, 0).
+  How often any of the three starts succeeded is reported too, but does not count, because choosing it would need the reference. A start whose
+  search failed cannot be chosen; the number of failed starts is reported.
 
 **Stop rule:** if `public` or `standard` solves at least 36 of the 40 femur pairs, patient training is not needed and step 2 is not run.
-If `standard` solves at least 75 of 78 pelvis pairs, the pelvis is not used as evidence for learning, whatever step 2 gives.
+If `standard` solves at least 74 of 77 pelvis pairs, the pelvis is not used as evidence for learning, whatever step 2 gives. Fewer solved pairs would
+not show that the pelvis needs a network, because the only start may lie too far away. The number of pairs whose reference lies outside the grid of
+every standard start is therefore reported for both regions; it changes no rule.
+
+Known before the run: without the CT alignment, every femur view lies at most 33 degrees per axis of the grid from its nearest standard start, and 8 of the 366
+pelvis views lie more than 35 degrees from theirs. The no-network search therefore has a real chance. The starts were set by XVR's range, not by these numbers.
 
 ## Step 2: the experiment (about 5 GPU hours)
 
@@ -52,7 +62,7 @@ Networks: XVR's pose-only recipe with training images drawn by PoU-FVR, as in ex
 **Passes** if all four hold:
 
 1. Each of the three runs solves at least 36 of the 40 femur pairs, and at most 3 fewer than 2000 updates.
-2. Each run solves at least 75 of the 78 pelvis pairs.
+2. Each run solves at least 74 of the 77 pelvis pairs.
 3. The mean of the three runs is at least 5 femur pairs above `public` and above `standard`.
 4. The first run solves at least 5 more femur pairs with Fourier-first than with the spatial search from the same starts.
 

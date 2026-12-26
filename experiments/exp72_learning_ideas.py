@@ -467,9 +467,9 @@ def fetch_shared(folder):
     (folder / 'foundation.pth').write_bytes(Path(hf_hub_download('eigenvivek/xvr', 'wbct/model.pth', revision=FOUNDATION_REVISION, token=False)).read_bytes())
 
 
-def child(args, command, output, *extra):
+def child(args, command, output, *extra, module='experiments.exp72_learning_ideas'):
     """A step in its own process; its log lies beside its output. Returns the exit code."""
-    cmd = [sys.executable, '-u', '-m', 'experiments.exp72_learning_ideas', command, '--data-root', str(args.data_root), '--output', str(output), *map(str, extra)]
+    cmd = [sys.executable, '-u', '-m', module, command, '--data-root', str(args.data_root), '--output', str(output), *map(str, extra)]
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(args.gpu_index), WANDB_MODE='disabled')
     from experiments.allocator_training_protocol import CACHES
     for key in CACHES:
