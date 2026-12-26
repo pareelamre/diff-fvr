@@ -27,7 +27,7 @@ So the experiment asks about a **short Fourier search with two X-rays**, whose k
 
 ## Step 1: short searches from stored predictions (about 1.8 GPU hours, no training)
 
-exp72 stored the pose that every network predicted. Step 1 uses them unchanged.
+exp72 stored the pose that every network predicted. Step 1 uses them unchanged (`2026-12-26-exp74-starts.json`, code in `experiments/exp74_short_search.py`).
 
 - **Pairs:** the 59 X-rays that did not teach exp72's networks, each with its partner from exp67. Main group: 54 without femur subject04 (36 pelvis, 18 femur).
   Subject04 (5) ends at the 2 mm limit from every start and is reported apart.
@@ -48,7 +48,9 @@ exp72 stored the pose that every network predicted. Step 1 uses them unchanged.
     lowest image loss counts, and all its searches count towards its time.
 
 Success is a final mTRE below 2 mm. A start whose search raises an error counts as a failure. A missing pair stops the analysis. The order of `taught` and
-`control` alternates from pair to pair. Times leave out the first start of each process, because it includes compilation.
+`control` alternates from pair to pair. Times leave out the first start of each process, because it includes compilation. The time of a search is the median
+over the main group of the second start of its process: candidate search, screening and refinement, without loading the CT (about 15 s per process). The order of
+the three searches rotates from pair to pair. A search that raises an error leaves no time; the number of timed pairs is reported.
 
 **Step 2 is run only if all four hold in the main group:**
 
@@ -76,6 +78,10 @@ The turn between a start and the reference, in the grid's own axes, decides whic
 - **The third is doubtful.** `slim` reaches 52 of 54 `control` starts, so it must fail for another reason, such as too few candidates.
   Idea 2 is more likely to end here than to pass. That is why step 1 comes first and trains nothing.
 - These 59 X-rays and the predictions are the ones that made idea 2 look good, so a pass in step 1 is a reason for step 2 and not a result.
+- **The second X-ray of most femur pairs had already been registered.** This holds for 15 of the 18 femur pairs of the main group, for all 5 of subject04 and for
+  no pelvis pair, because exp67's rule often picks the same second X-ray. Where the position relative to a registered X-ray is known, the new pose follows
+  without any search. No search here uses this, so they can still be compared, but these pairs only stand in for two new X-rays. Found while the code of
+  step 1 was written, before any run; step 2 was changed accordingly.
 
 ## Step 2: the full test (about 5.4 GPU hours, only if step 1 passes)
 
@@ -88,7 +94,8 @@ The turn between a start and the reference, in the grid's own axes, decides whic
     downloaded. Two early scripts (exp31, exp32) read all 366 to choose pairs by viewing direction, but registered only pairs that are left out here.
     From each patient 12, evenly spaced in the sequence, are registered with a partner from the same new X-rays (exp67's rule), and all 10 of
     subject06: 70 pairs. The network's own error is measured on all 229.
-  - Femur: every X-ray that did not teach: 24 in four patients, and 5 of subject04 apart. All femur X-rays were used before.
+  - Femur: every X-ray that did not teach: 24 in four patients, and 5 of subject04 apart, each with a partner that did not teach either (exp67's rule among these
+    X-rays). All femur X-rays were used before.
   - The list is written from file names and camera data and committed before the run. The archives are searched for these X-rays once more before that.
 - **Runs:** `taught` and `control` with `slim` and `quick` in both repeats; `full` from both in the first repeat; `registered` once.
 
