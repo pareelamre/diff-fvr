@@ -47,7 +47,7 @@ viewing direction, but registered only pairs that are left out here.)
   X-ray that exp67's rule gives them. It has been used before and is only about 10 degrees away.
 - 73 new X-rays of subjects 01 and 02 stay untouched for a later question.
 
-Only file names and camera data decide. The list is committed with the code, before the run.
+Only file names and camera data decide. The list is `docs/plans/2026-12-27-exp75-pairs.json`, with the 229 new X-rays, and is committed with the code, before the run.
 
 ## Runs
 
@@ -56,18 +56,23 @@ Only file names and camera data decide. The list is committed with the code, bef
 - **Starts, both in every process:**
   - `trained`: that network. **The main comparison.**
   - `public`: XVR's public network without any training on the patient. Its starts tend to lie further off; `full` solved 50 of 52 older pelvis pairs from it.
-- **Searches:** `full` and `slim`, exactly as in exp74, each in its own process. The order of the searches and of the starts alternates from pair to pair.
+- **Searches:** `full` and `slim`, exactly as in exp74, each in its own process. Which search and which start comes first alternates, so that all four
+  combinations occur equally often; both searches of a pair have the same order of starts.
 - **NanoDRR for comparison:** the same two searches with NanoDRR in place of the Fourier renderer for candidate search and screening (exp66's control), on 10
   pairs: the first and the middle one of each patient of the main group, on the same GPU.
 
-A start whose search raises an error counts as unsolved. Times are those of the second start of each process, without loading the CT and without compilation, as in exp74. The
+**Small run before the full one:** the network of subject03 and its first pair with all four searches, unshortened. It shows nothing of the main group.
+
+A start whose search raises an error counts as unsolved. If a whole process stops with an error, all searches of that pair run once more and
+only the second attempt counts; starts of a process that stops again count as unsolved. Both cases are reported. Times are those of the second start of each process, without loading the CT and without compilation, as in exp74; the times of `trained` thus come
+from the half of the pairs in which it runs second, those of `public` from the other half, and always from pairs that both searches completed. The
 time of the whole process is reported next to them: with about 15 s of loading, `slim` shortens a single cold registration only from about 25 to 19 s. Its gain
 counts when the CT is already loaded, as during an operation.
 
 ## Rule
 
-A pair is **lost** if `full` ends below 2 mm and `slim` does not, or ends more than 0.5 mm further from the reference than `full`. Pairs that only `slim` solves
-are reported and do not make up for lost ones.
+A pair is **lost** if `full` solves it (ends below 2 mm) and `slim` either does not solve it or ends more than 0.5 mm further from the reference. A pair that
+`full` does not solve cannot be lost. Pairs that only `slim` solves are reported and do not make up for lost ones.
 
 The short search **passes** if all three hold for `trained` in the main group:
 
@@ -110,4 +115,4 @@ From measured Tesla T4 times (exp66, exp72, exp74):
 | **Together** | **3.2** |
 
 One private Colab T4, one job at a time, because times are reported. The X-rays (about 0.7 GB) and the six CTs are loaded onto that machine, none onto the laptop. No tuning after results are
-seen. A pair is repeated only if the machine or the session failed, and then with both searches.
+seen. No pair is repeated because of its result. If the session ends early, the missing pairs run in a second session, each with all its searches.
