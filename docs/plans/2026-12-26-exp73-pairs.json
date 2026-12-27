@@ -1,0 +1,425 @@
+{
+ "schema": "DFVR-EXP73-PAIRS-1",
+ "cases": [
+  {
+   "id": "deepfluoro_subject01_000-028",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "000",
+    "028"
+   ],
+   "angle_deg": 35.632885235723506,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 80509766
+  },
+  {
+   "id": "deepfluoro_subject01_001-028",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "001",
+    "028"
+   ],
+   "angle_deg": 35.83299924211475,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 26862836
+  },
+  {
+   "id": "deepfluoro_subject01_002-077",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "002",
+    "077"
+   ],
+   "angle_deg": 37.48761625344267,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 214056858
+  },
+  {
+   "id": "deepfluoro_subject01_004-077",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "004",
+    "077"
+   ],
+   "angle_deg": 37.487341609270565,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 147974756
+  },
+  {
+   "id": "deepfluoro_subject01_009-069",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "009",
+    "069"
+   ],
+   "angle_deg": 36.71986625557142,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 55345275
+  },
+  {
+   "id": "deepfluoro_subject01_014-059",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "014",
+    "059"
+   ],
+   "angle_deg": 35.65600160442071,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 232207484
+  },
+  {
+   "id": "deepfluoro_subject01_019-028",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "019",
+    "028"
+   ],
+   "angle_deg": 34.863540834005235,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 185744717
+  },
+  {
+   "id": "deepfluoro_subject01_024-069",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "024",
+    "069"
+   ],
+   "angle_deg": 35.42645586714264,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 123192499
+  },
+  {
+   "id": "deepfluoro_subject01_029-028",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "029",
+    "028"
+   ],
+   "angle_deg": 37.49336288638306,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 167700017
+  },
+  {
+   "id": "deepfluoro_subject01_034-028",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "034",
+    "028"
+   ],
+   "angle_deg": 34.63232733269168,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 13801250
+  },
+  {
+   "id": "deepfluoro_subject01_039-069",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "039",
+    "069"
+   ],
+   "angle_deg": 38.69355916354161,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 204590449
+  },
+  {
+   "id": "deepfluoro_subject01_044-066",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "044",
+    "066"
+   ],
+   "angle_deg": 35.999023074163205,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 128724345
+  },
+  {
+   "id": "deepfluoro_subject01_049-017",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "049",
+    "017"
+   ],
+   "angle_deg": 32.55942040216384,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 19115599
+  },
+  {
+   "id": "deepfluoro_subject01_054-069",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "054",
+    "069"
+   ],
+   "angle_deg": 37.73293545813273,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 213290498
+  },
+  {
+   "id": "deepfluoro_subject01_059-109",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "059",
+    "109"
+   ],
+   "angle_deg": 36.1400754980336,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 262621829
+  },
+  {
+   "id": "deepfluoro_subject01_064-069",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "064",
+    "069"
+   ],
+   "angle_deg": 34.7685486253675,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 221979633
+  },
+  {
+   "id": "deepfluoro_subject01_069-009",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "069",
+    "009"
+   ],
+   "angle_deg": 36.71986625557142,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 216095213
+  },
+  {
+   "id": "deepfluoro_subject01_074-069",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "074",
+    "069"
+   ],
+   "angle_deg": 35.506064285380425,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 8492008
+  },
+  {
+   "id": "deepfluoro_subject01_079-066",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "079",
+    "066"
+   ],
+   "angle_deg": 35.931073951045164,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 199052956
+  },
+  {
+   "id": "deepfluoro_subject01_084-069",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "084",
+    "069"
+   ],
+   "angle_deg": 34.57129161507825,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 236128148
+  },
+  {
+   "id": "deepfluoro_subject01_089-069",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "089",
+    "069"
+   ],
+   "angle_deg": 35.58613378566425,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 65435615
+  },
+  {
+   "id": "deepfluoro_subject01_094-028",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "094",
+    "028"
+   ],
+   "angle_deg": 33.35626033982819,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 101628543
+  },
+  {
+   "id": "deepfluoro_subject01_099-069",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "099",
+    "069"
+   ],
+   "angle_deg": 36.909182971188145,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 260536418
+  },
+  {
+   "id": "deepfluoro_subject01_104-045",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "104",
+    "045"
+   ],
+   "angle_deg": 38.16288299449124,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 239616059
+  },
+  {
+   "id": "deepfluoro_subject01_109-069",
+   "dataset": "deepfluoro",
+   "subject": "subject01",
+   "views": [
+    "109",
+    "069"
+   ],
+   "angle_deg": 36.82303365779727,
+   "rule": "nearest_two_thirds_of_specimen_maximum",
+   "seed": 66649961
+  },
+  {
+   "id": "femur_subject01_04-19",
+   "dataset": "femur",
+   "subject": "subject01",
+   "views": [
+    "04",
+    "19"
+   ],
+   "angle_deg": 89.70589914442249,
+   "rule": "largest_separation_from_first_view",
+   "seed": 101613279
+  },
+  {
+   "id": "femur_subject01_08-19",
+   "dataset": "femur",
+   "subject": "subject01",
+   "views": [
+    "08",
+    "19"
+   ],
+   "angle_deg": 72.22305190657892,
+   "rule": "largest_separation_from_first_view",
+   "seed": 55079822
+  },
+  {
+   "id": "femur_subject01_09-19",
+   "dataset": "femur",
+   "subject": "subject01",
+   "views": [
+    "09",
+    "19"
+   ],
+   "angle_deg": 63.593079161640524,
+   "rule": "largest_separation_from_first_view",
+   "seed": 186243838
+  },
+  {
+   "id": "femur_subject01_11-19",
+   "dataset": "femur",
+   "subject": "subject01",
+   "views": [
+    "11",
+    "19"
+   ],
+   "angle_deg": 54.06070052321076,
+   "rule": "largest_separation_from_first_view",
+   "seed": 96240934
+  },
+  {
+   "id": "femur_subject01_12-19",
+   "dataset": "femur",
+   "subject": "subject01",
+   "views": [
+    "12",
+    "19"
+   ],
+   "angle_deg": 45.24241875545389,
+   "rule": "largest_separation_from_first_view",
+   "seed": 105210570
+  },
+  {
+   "id": "femur_subject01_15-04",
+   "dataset": "femur",
+   "subject": "subject01",
+   "views": [
+    "15",
+    "04"
+   ],
+   "angle_deg": 53.02234145020624,
+   "rule": "largest_separation_from_first_view",
+   "seed": 51079986
+  },
+  {
+   "id": "femur_subject01_16-04",
+   "dataset": "femur",
+   "subject": "subject01",
+   "views": [
+    "16",
+    "04"
+   ],
+   "angle_deg": 62.43557343997237,
+   "rule": "largest_separation_from_first_view",
+   "seed": 74893376
+  },
+  {
+   "id": "femur_subject01_17-04",
+   "dataset": "femur",
+   "subject": "subject01",
+   "views": [
+    "17",
+    "04"
+   ],
+   "angle_deg": 71.76597501653183,
+   "rule": "largest_separation_from_first_view",
+   "seed": 159905341
+  },
+  {
+   "id": "femur_subject01_18-04",
+   "dataset": "femur",
+   "subject": "subject01",
+   "views": [
+    "18",
+    "04"
+   ],
+   "angle_deg": 80.70374843352938,
+   "rule": "largest_separation_from_first_view",
+   "seed": 13682122
+  },
+  {
+   "id": "femur_subject01_19-04",
+   "dataset": "femur",
+   "subject": "subject01",
+   "views": [
+    "19",
+    "04"
+   ],
+   "angle_deg": 89.70589914442249,
+   "rule": "largest_separation_from_first_view",
+   "seed": 61332604
+  }
+ ]
+}

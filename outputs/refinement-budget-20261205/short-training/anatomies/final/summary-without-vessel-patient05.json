@@ -1,0 +1,618 @@
+{
+ "schema": "DFVR-EXP73-ANATOMIES-1",
+ "plan": "docs/plans/2026-12-26-exp73-across-anatomies.md",
+ "femur_open": false,
+ "vessels_served": true,
+ "vessels_need_training": false,
+ "femur": {
+  "n": 10,
+  "short": 5
+ },
+ "vessels": {
+  "n": 9,
+  "short": 9,
+  "standard": 9,
+  "any_standard": 9
+ },
+ "failed_starts": 0,
+ "search_s": {
+  "femur": 12.953908589500088,
+  "ljubljana": 95.46416081999973
+ },
+ "training": {
+  "femur-subject01": {
+   "training_s": 11.894492697000032,
+   "kept": 1.0,
+   "image_check": {
+    "median_ncc": 0.9753031730651855,
+    "median_gradient_ncc": 0.48392830789089203,
+    "poses": 16,
+    "visible": 16,
+    "kept_xvr": 1.0,
+    "kept_fourier": 1.0
+   },
+   "public_mm": 188.5076446533203,
+   "short_mm": 89.2718276977539
+  },
+  "ljubljana-subject01": {
+   "training_s": 11.96319845700009,
+   "kept": 1.0,
+   "image_check": {
+    "median_ncc": 0.961617648601532,
+    "median_gradient_ncc": 0.7284181416034698,
+    "poses": 16,
+    "visible": 16,
+    "kept_xvr": 1.0,
+    "kept_fourier": 1.0
+   },
+   "public_mm": 677.047119140625,
+   "short_mm": 10.567476272583008
+  },
+  "ljubljana-subject02": {
+   "training_s": 11.509800421999898,
+   "kept": 1.0,
+   "image_check": {
+    "median_ncc": 0.9218900501728058,
+    "median_gradient_ncc": 0.6755622923374176,
+    "poses": 16,
+    "visible": 16,
+    "kept_xvr": 1.0,
+    "kept_fourier": 1.0
+   },
+   "public_mm": 669.17041015625,
+   "short_mm": 15.71023178100586
+  },
+  "ljubljana-subject03": {
+   "training_s": 11.73395451899978,
+   "kept": 1.0,
+   "image_check": {
+    "median_ncc": 0.9418781697750092,
+    "median_gradient_ncc": 0.7094391584396362,
+    "poses": 16,
+    "visible": 16,
+    "kept_xvr": 1.0,
+    "kept_fourier": 1.0
+   },
+   "public_mm": 495.7533874511719,
+   "short_mm": 14.054534912109375
+  },
+  "ljubljana-subject04": {
+   "training_s": 10.842598618000011,
+   "kept": 1.0,
+   "image_check": {
+    "median_ncc": 0.9366441071033478,
+    "median_gradient_ncc": 0.6403568983078003,
+    "poses": 16,
+    "visible": 16,
+    "kept_xvr": 1.0,
+    "kept_fourier": 1.0
+   },
+   "public_mm": 697.3065185546875,
+   "short_mm": 38.69202423095703
+  },
+  "ljubljana-subject06": {
+   "training_s": 12.23822237100012,
+   "kept": 1.0,
+   "image_check": {
+    "median_ncc": 0.9329997599124908,
+    "median_gradient_ncc": 0.6603516042232513,
+    "poses": 16,
+    "visible": 16,
+    "kept_xvr": 1.0,
+    "kept_fourier": 1.0
+   },
+   "public_mm": 289.0404357910156,
+   "short_mm": 11.502254486083984
+  },
+  "ljubljana-subject07": {
+   "training_s": 11.274779397999737,
+   "kept": 1.0,
+   "image_check": {
+    "median_ncc": 0.9701576232910156,
+    "median_gradient_ncc": 0.7220121324062347,
+    "poses": 16,
+    "visible": 16,
+    "kept_xvr": 1.0,
+    "kept_fourier": 1.0
+   },
+   "public_mm": 714.6753540039062,
+   "short_mm": 9.613783836364746
+  },
+  "ljubljana-subject08": {
+   "training_s": 11.379689172000326,
+   "kept": 1.0,
+   "image_check": {
+    "median_ncc": 0.9361197650432587,
+    "median_gradient_ncc": 0.6916401982307434,
+    "poses": 16,
+    "visible": 16,
+    "kept_xvr": 1.0,
+    "kept_fourier": 1.0
+   },
+   "public_mm": 297.6665954589844,
+   "short_mm": 40.10861587524414
+  },
+  "ljubljana-subject09": {
+   "training_s": 10.711403631000394,
+   "kept": 1.0,
+   "image_check": {
+    "median_ncc": 0.9311501979827881,
+    "median_gradient_ncc": 0.7051156759262085,
+    "poses": 16,
+    "visible": 16,
+    "kept_xvr": 1.0,
+    "kept_fourier": 1.0
+   },
+   "public_mm": 715.4535522460938,
+   "short_mm": 12.904898643493652
+  },
+  "ljubljana-subject10": {
+   "training_s": 11.24547222899946,
+   "kept": 1.0,
+   "image_check": {
+    "median_ncc": 0.9382715821266174,
+    "median_gradient_ncc": 0.709780365228653,
+    "poses": 16,
+    "visible": 16,
+    "kept_xvr": 1.0,
+    "kept_fourier": 1.0
+   },
+   "public_mm": 72.88707733154297,
+   "short_mm": 7.199776649475098
+  }
+ },
+ "rows": {
+  "femur_subject01_04-19": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 90.9096908569336,
+    "final_mm": 2.481011152267456,
+    "loss": 0.2433018684387207,
+    "search_s": 12.5580206059999,
+    "turn_deg": 3.6064786075721718
+   }
+  },
+  "femur_subject01_08-19": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 77.09907531738281,
+    "final_mm": 0.6488317847251892,
+    "loss": 0.13851356506347656,
+    "search_s": 12.856189393000022,
+    "turn_deg": 3.6673157937189593
+   }
+  },
+  "femur_subject01_09-19": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 68.26165771484375,
+    "final_mm": 0.6390945911407471,
+    "loss": 0.1556646227836609,
+    "search_s": 13.176155991999849,
+    "turn_deg": 5.037474484523162
+   }
+  },
+  "femur_subject01_11-19": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 51.89068603515625,
+    "final_mm": 0.7088754177093506,
+    "loss": 0.21826833486557007,
+    "search_s": 13.190933291999954,
+    "turn_deg": 6.581099120731725
+   }
+  },
+  "femur_subject01_12-19": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 86.38834381103516,
+    "final_mm": 0.8264220356941223,
+    "loss": 0.3657734990119934,
+    "search_s": 14.355545817999882,
+    "turn_deg": 5.984801220614699
+   }
+  },
+  "femur_subject01_15-04": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 135.1620330810547,
+    "final_mm": 0.7454989552497864,
+    "loss": 0.22117000818252563,
+    "search_s": 13.051627786000154,
+    "turn_deg": 3.3042091958789688
+   }
+  },
+  "femur_subject01_16-04": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 139.52700805664062,
+    "final_mm": 17.806480407714844,
+    "loss": 0.42107445001602173,
+    "search_s": 13.160044450999976,
+    "turn_deg": 4.516725652856932
+   }
+  },
+  "femur_subject01_17-04": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 124.2761459350586,
+    "final_mm": 6.331612586975098,
+    "loss": 0.331523597240448,
+    "search_s": 12.603261384000234,
+    "turn_deg": 5.514923864964226
+   }
+  },
+  "femur_subject01_18-04": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 88.62052917480469,
+    "final_mm": 10.85134220123291,
+    "loss": 0.37071454524993896,
+    "search_s": 12.830714460000081,
+    "turn_deg": 3.3895660414588873
+   }
+  },
+  "femur_subject01_19-04": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 89.92312622070312,
+    "final_mm": 5.231797695159912,
+    "loss": 0.33765625953674316,
+    "search_s": 12.839406085999826,
+    "turn_deg": 3.2151854422059554
+   }
+  },
+  "ljubljana_subject01": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 10.567476272583008,
+    "final_mm": 0.4422109127044678,
+    "loss": 0.15182781219482422,
+    "search_s": 105.10751546799975,
+    "turn_deg": 7.120037401330876
+   },
+   "standard-low": {
+    "tier": "standard-low",
+    "status": "complete",
+    "start_mm": 13.337574005126953,
+    "final_mm": 0.44847434759140015,
+    "loss": 0.1518336534500122,
+    "search_s": 101.6426343549997,
+    "turn_deg": 19.33350289166477
+   },
+   "standard-middle": {
+    "tier": "standard-middle",
+    "status": "complete",
+    "start_mm": 41.981285095214844,
+    "final_mm": 0.4492056667804718,
+    "loss": 0.151833176612854,
+    "search_s": 102.17399973700003,
+    "turn_deg": 48.166485632756604
+   },
+   "standard-high": {
+    "tier": "standard-high",
+    "status": "complete",
+    "start_mm": 73.20490264892578,
+    "final_mm": 38.260948181152344,
+    "loss": 0.8200178146362305,
+    "search_s": 98.57670752099966,
+    "turn_deg": 115.66648814442193
+   }
+  },
+  "ljubljana_subject02": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 15.71023178100586,
+    "final_mm": 0.5247544050216675,
+    "loss": 0.1259945034980774,
+    "search_s": 102.29540771099983,
+    "turn_deg": 0.912107510227209
+   },
+   "standard-low": {
+    "tier": "standard-low",
+    "status": "complete",
+    "start_mm": 13.188652992248535,
+    "final_mm": 0.5249617695808411,
+    "loss": 0.1259903907775879,
+    "search_s": 99.86127816199996,
+    "turn_deg": 23.536782387492202
+   },
+   "standard-middle": {
+    "tier": "standard-middle",
+    "status": "complete",
+    "start_mm": 35.09429931640625,
+    "final_mm": 0.5267693400382996,
+    "loss": 0.12598180770874023,
+    "search_s": 100.70283582699994,
+    "turn_deg": 43.96318228733246
+   },
+   "standard-high": {
+    "tier": "standard-high",
+    "status": "complete",
+    "start_mm": 69.61237335205078,
+    "final_mm": 56.3003044128418,
+    "loss": 0.820519208908081,
+    "search_s": 94.26959666599987,
+    "turn_deg": 111.4631404587576
+   }
+  },
+  "ljubljana_subject03": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 14.054534912109375,
+    "final_mm": 0.47258323431015015,
+    "loss": 0.15630841255187988,
+    "search_s": 98.06331289200034,
+    "turn_deg": 3.4387196274756313
+   },
+   "standard-low": {
+    "tier": "standard-low",
+    "status": "complete",
+    "start_mm": 28.95163917541504,
+    "final_mm": 0.4756200909614563,
+    "loss": 0.15629756450653076,
+    "search_s": 95.66787022699964,
+    "turn_deg": 37.10273933764747
+   },
+   "standard-middle": {
+    "tier": "standard-middle",
+    "status": "complete",
+    "start_mm": 32.98613357543945,
+    "final_mm": 0.4703868627548218,
+    "loss": 0.15631061792373657,
+    "search_s": 95.01400804999912,
+    "turn_deg": 30.39716468683292
+   },
+   "standard-high": {
+    "tier": "standard-high",
+    "status": "complete",
+    "start_mm": 61.65017318725586,
+    "final_mm": 24.66737937927246,
+    "loss": 0.7331954836845398,
+    "search_s": 95.26045141299983,
+    "turn_deg": 97.89706378679215
+   }
+  },
+  "ljubljana_subject04": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 38.69202423095703,
+    "final_mm": 0.4466733932495117,
+    "loss": 0.15099602937698364,
+    "search_s": 94.84012356400035,
+    "turn_deg": 11.524663761603783
+   },
+   "standard-low": {
+    "tier": "standard-low",
+    "status": "complete",
+    "start_mm": 33.16453552246094,
+    "final_mm": 0.4486177861690521,
+    "loss": 0.15098613500595093,
+    "search_s": 88.38199887300016,
+    "turn_deg": 37.11855670351433
+   },
+   "standard-middle": {
+    "tier": "standard-middle",
+    "status": "complete",
+    "start_mm": 21.68632698059082,
+    "final_mm": 0.4479978680610657,
+    "loss": 0.1509859561920166,
+    "search_s": 88.42414099400003,
+    "turn_deg": 30.38140286797298
+   },
+   "standard-high": {
+    "tier": "standard-high",
+    "status": "complete",
+    "start_mm": 68.87609100341797,
+    "final_mm": 28.374338150024414,
+    "loss": 0.7754662036895752,
+    "search_s": 84.49979317399948,
+    "turn_deg": 97.88135859748796
+   }
+  },
+  "ljubljana_subject06": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 11.502254486083984,
+    "final_mm": 0.39383092522621155,
+    "loss": 0.13896316289901733,
+    "search_s": 110.30580108799995,
+    "turn_deg": 2.5142161771985543
+   },
+   "standard-low": {
+    "tier": "standard-low",
+    "status": "complete",
+    "start_mm": 16.524658203125,
+    "final_mm": 0.3904241621494293,
+    "loss": 0.1389636993408203,
+    "search_s": 106.76128770000014,
+    "turn_deg": 15.793327549986586
+   },
+   "standard-middle": {
+    "tier": "standard-middle",
+    "status": "complete",
+    "start_mm": 39.65459442138672,
+    "final_mm": 0.39380204677581787,
+    "loss": 0.138965904712677,
+    "search_s": 107.47810464599979,
+    "turn_deg": 51.706630060251285
+   },
+   "standard-high": {
+    "tier": "standard-high",
+    "status": "complete",
+    "start_mm": 81.29584503173828,
+    "final_mm": 80.18550872802734,
+    "loss": 0.820784330368042,
+    "search_s": 99.17808791499965,
+    "turn_deg": 119.2066038295326
+   }
+  },
+  "ljubljana_subject07": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 9.613783836364746,
+    "final_mm": 0.27090534567832947,
+    "loss": 0.20714902877807617,
+    "search_s": 101.4109470100002,
+    "turn_deg": 5.201914346034063
+   },
+   "standard-low": {
+    "tier": "standard-low",
+    "status": "complete",
+    "start_mm": 18.2652587890625,
+    "final_mm": 0.2723351716995239,
+    "loss": 0.20714902877807617,
+    "search_s": 98.42289034499936,
+    "turn_deg": 23.52234415443981
+   },
+   "standard-middle": {
+    "tier": "standard-middle",
+    "status": "complete",
+    "start_mm": 38.5479621887207,
+    "final_mm": 0.3096030652523041,
+    "loss": 0.21454650163650513,
+    "search_s": 98.3681956649998,
+    "turn_deg": 43.97761775725892
+   },
+   "standard-high": {
+    "tier": "standard-high",
+    "status": "complete",
+    "start_mm": 73.79734802246094,
+    "final_mm": 35.134883880615234,
+    "loss": 0.645317018032074,
+    "search_s": 95.85579369500101,
+    "turn_deg": 111.47755677777506
+   }
+  },
+  "ljubljana_subject08": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 40.10861587524414,
+    "final_mm": 0.4519144296646118,
+    "loss": 0.17832833528518677,
+    "search_s": 96.96661902100004,
+    "turn_deg": 5.318354935996875
+   },
+   "standard-low": {
+    "tier": "standard-low",
+    "status": "complete",
+    "start_mm": 40.3790168762207,
+    "final_mm": 0.4539709985256195,
+    "loss": 0.17832690477371216,
+    "search_s": 94.5016888199998,
+    "turn_deg": 37.22646927335346
+   },
+   "standard-middle": {
+    "tier": "standard-middle",
+    "status": "complete",
+    "start_mm": 34.14238357543945,
+    "final_mm": 0.45673319697380066,
+    "loss": 0.17832481861114502,
+    "search_s": 93.99632099799965,
+    "turn_deg": 30.273480142676885
+   },
+   "standard-high": {
+    "tier": "standard-high",
+    "status": "complete",
+    "start_mm": 72.83381652832031,
+    "final_mm": 46.713653564453125,
+    "loss": 0.7678020000457764,
+    "search_s": 93.97905008599992,
+    "turn_deg": 97.77341734606398
+   }
+  },
+  "ljubljana_subject09": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 12.904898643493652,
+    "final_mm": 0.5915727615356445,
+    "loss": 0.1278069019317627,
+    "search_s": 87.48317891900024,
+    "turn_deg": 5.828129817013221
+   },
+   "standard-low": {
+    "tier": "standard-low",
+    "status": "complete",
+    "start_mm": 32.14497375488281,
+    "final_mm": 0.5909624099731445,
+    "loss": 0.12780731916427612,
+    "search_s": 84.95113223800035,
+    "turn_deg": 37.69892254367044
+   },
+   "standard-middle": {
+    "tier": "standard-middle",
+    "status": "complete",
+    "start_mm": 21.370344161987305,
+    "final_mm": 0.590611457824707,
+    "loss": 0.12780719995498657,
+    "search_s": 84.66716863399961,
+    "turn_deg": 29.79913679456302
+   },
+   "standard-high": {
+    "tier": "standard-high",
+    "status": "complete",
+    "start_mm": 64.2516860961914,
+    "final_mm": 54.608375549316406,
+    "loss": 0.7705272436141968,
+    "search_s": 83.9276288280007,
+    "turn_deg": 97.29695312608976
+   }
+  },
+  "ljubljana_subject10": {
+   "short": {
+    "tier": "short",
+    "status": "complete",
+    "start_mm": 7.199776649475098,
+    "final_mm": 0.587670087814331,
+    "loss": 0.09315645694732666,
+    "search_s": 91.51487390700004,
+    "turn_deg": 2.180071399750463
+   },
+   "standard-low": {
+    "tier": "standard-low",
+    "status": "complete",
+    "start_mm": 25.696937561035156,
+    "final_mm": 0.5870059728622437,
+    "loss": 0.0931556224822998,
+    "search_s": 88.77696861600089,
+    "turn_deg": 37.86835452679942
+   },
+   "standard-middle": {
+    "tier": "standard-middle",
+    "status": "complete",
+    "start_mm": 23.012287139892578,
+    "final_mm": 0.5875456929206848,
+    "loss": 0.09315627813339233,
+    "search_s": 88.59292691200062,
+    "turn_deg": 29.631588138959824
+   },
+   "standard-high": {
+    "tier": "standard-high",
+    "status": "complete",
+    "start_mm": 59.61271286010742,
+    "final_mm": 33.88656234741211,
+    "loss": 0.6580899953842163,
+    "search_s": 87.27634185900024,
+    "turn_deg": 97.13152504282785
+   }
+  }
+ }
+}
