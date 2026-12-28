@@ -220,6 +220,26 @@ class Layout(unittest.TestCase):
         self.check(fig, texts)
         plt.close(fig)
 
+    def test_training_figure_names_both_networks_and_how_often_each_is_closer(self):
+        cost = {arm: dict(target=0.376, network=0.01, prediction=p, rest=0.2) for arm, p in (('native', 0.378), ('fourier', 0.007))}
+        minutes = np.linspace(1, 30, 5)
+        curves = {arm: (minutes, 100 / minutes + 30, 90 / minutes + 30, 110 / minutes + 30) for arm in cost}
+        starts = {('deepfluoro', 'subject02', '01'): (30.0, 10.0), ('deepfluoro', 'subject02', '02'): (40.0, 20.0), ('femur', 'subject02', '06'): (5.0, 20.0)}
+        plt, fig = drawn(lf.draw_results, cost, curves, starts)
+        right = fig.axes[2]
+        self.assertEqual((right.get_xlabel(), right.get_ylabel()), ('Native-trained (mm)', 'PoU-FVR-trained (mm)'))
+        words = [t.get_text().replace('\n', ' ') for t in right.texts]
+        self.assertIn('PoU-FVR closer: 2 of 3', words)
+        self.assertIn('Native closer: 1 of 3', words)
+        points = {(x, y): line.get_color() for line in right.lines if line.get_marker() in ('o', '^') for x, y in zip(*line.get_data())}
+        self.assertEqual(points, {(30.0, 10.0): lf.COLORS[H], (40.0, 20.0): lf.COLORS[H], (5.0, 20.0): lf.COLORS[C]})
+        self.check(fig, [*right.texts, *right.get_legend().get_texts()])
+        plt.close(fig)
+
+    def test_training_figure_refuses_a_tie_that_no_count_would_show(self):
+        with self.assertRaisesRegex(ValueError, 'equally close'):
+            lf.draw_predictions(None, {('femur', 'subject02', '06'): (5.0, 5.0)})
+
     def test_registration_figure_fits_one_column(self):
         rows = [row(init=i, xvr=1.0, **{H: True, C: i < 40, M: False}) for i in (10.0, 30.0, 50.0, 90.0)]
         plt, fig = drawn(lf.draw_registration, {'Pelvis': lf.error_bins(rows), 'Femur': lf.error_bins(rows)})

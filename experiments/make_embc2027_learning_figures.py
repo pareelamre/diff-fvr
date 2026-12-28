@@ -55,6 +55,7 @@ WINDOW = 50  # updates in the running median of the training pose error
 POSE_WEIGHT = 0.01
 EDGES = (0, 20, 40, 80, np.inf)  # mm of initial mTRE; chosen after the outcomes were known
 LIMITS = (1.3, 300)  # mm, axes of the predicted poses
+TEXT = {BASE: '#1a62b8', HYBRID: '#b8480c'}  # darker shades of COLORS, readable as small text
 METHODS = (XVR, BASE, MATCHED, HYBRID)
 GRADIENT_NOTE = ('Rotation gradients', 'of the image loss', 'disagree (femur,', 'median cosine)')
 LINES = {**cf.LINES, HYBRID: ('Fourier-first search', *cf.LINES[HYBRID][1:]), XVR: ("XVR's own refinement (one view)", MUTED, 'D', '-', MUTED)}
@@ -253,6 +254,30 @@ def draw_method(plt, stage, row, points, cosine, path):
     plt.close(s.fig)
 
 
+def draw_predictions(ax, starts):
+    """Fig. 2(c): the error of both networks on every view, in the color of the network that is closer."""
+    if any(n == f for n, f in starts.values()):
+        raise ValueError('a view on which both networks are equally close has no color')
+    ax.plot(LIMITS, LIMITS, color=MUTED, lw=0.7, zorder=0)
+    for dataset, mark, label in (('deepfluoro', 'o', 'Pelvis'), ('femur', '^', 'Femur')):
+        for color, wins in ((COLORS[BASE], lambda n, f: n < f), (COLORS[HYBRID], lambda n, f: f < n)):
+            xy = np.array([v for key, v in starts.items() if key[0] == dataset and wins(*v)]).reshape(-1, 2)
+            if xy.size and (xy.min() < LIMITS[0] or xy.max() > LIMITS[1]):
+                raise ValueError(f'{dataset}: a predicted pose lies outside the axes')
+            ax.plot(*xy.T, mark, ms=3.0, color=color, mfc=color if mark == 'o' else 'white', mec=color if mark == '^' else 'white', mew=0.7 if mark == '^' else 0.3, ls='none')
+        ax.plot([], [], mark, ms=3.0, mfc=MUTED if mark == 'o' else 'white', mec=MUTED, mew=0.6, ls='none', label=label)
+    count, total = closer(starts)['views']
+    ax.text(0.03, 0.97, f'Native closer:\n{total - count} of {total}', transform=ax.transAxes, ha='left', va='top', fontsize=6.5, linespacing=1.05, color=TEXT[BASE])
+    ax.text(1.0, 0.285, f'PoU-FVR\ncloser:\n{count} of {total}', transform=ax.transAxes, ha='right', va='top', fontsize=6.5, linespacing=1.05, color=TEXT[HYBRID])
+    ax.set(xscale='log', yscale='log', xlim=LIMITS, ylim=LIMITS, aspect='equal')
+    ax.set_xlabel('Native-trained (mm)', color=TEXT[BASE])
+    ax.set_ylabel('PoU-FVR-trained (mm)', color=TEXT[HYBRID])
+    for axis in (ax.set_xticks, ax.set_yticks):
+        axis([2, 10, 50, 200], ['2', '10', '50', '200'])
+    ax.minorticks_off()
+    ax.legend(frameon=False, fontsize=6.5, loc='upper left', bbox_to_anchor=(0, 0.79), handletextpad=0.1, borderpad=0, borderaxespad=0.1, labelspacing=0.2)
+
+
 def draw_results(plt, cost, curves, starts, path):
     """Fig. 2: cost of an update, pose error against training time, and predicted poses on the acquired views."""
     fig, (left, mid, right) = plt.subplots(1, 3, figsize=(7.16, 1.72), layout='constrained', width_ratios=(1.35, 1.15, 0.85))
@@ -285,17 +310,7 @@ def draw_results(plt, cost, curves, starts, path):
     mid.set(xlabel='Training time (min)', ylabel='Training pose error (mm)', xlim=(0, 38), ylim=(28, 420))
     mid.set_yticks([30, 50, 100, 200, 400], ['30', '50', '100', '200', '400'])
     mid.minorticks_off()
-    for dataset, mark, face, label in (('deepfluoro', 'o', INK, 'Pelvis'), ('femur', '^', 'white', 'Femur')):
-        xy = np.array([v for key, v in starts.items() if key[0] == dataset])
-        if xy.min() < LIMITS[0] or xy.max() > LIMITS[1]:
-            raise ValueError(f'{dataset}: a predicted pose lies outside the axes')
-        right.plot(*xy.T, mark, ms=2.9, mfc=face, mec=INK, mew=0.5, ls='none', label=label, alpha=0.8)
-    right.plot(LIMITS, LIMITS, color=MUTED, lw=0.7, zorder=0)
-    right.set(xscale='log', yscale='log', xlim=LIMITS, ylim=LIMITS, xlabel='Native-trained (mm)', ylabel='Fourier-trained (mm)', aspect='equal')
-    for axis in (right.set_xticks, right.set_yticks):
-        axis([2, 10, 50, 200], ['2', '10', '50', '200'])
-    right.minorticks_off()
-    right.legend(frameon=False, fontsize=6.5, loc='upper left', handletextpad=0.1, borderpad=0, borderaxespad=0.1, labelspacing=0.2)
+    draw_predictions(right, starts)
     for ax, letter, title in ((left, 'a', 'Cost of one update'), (mid, 'b', 'Same samples, less time'), (right, 'c', 'Predicted poses')):
         ax.set_title(f'({letter}) {title}', fontsize=8.5, fontweight='bold', loc='left')
     save(fig, path)
