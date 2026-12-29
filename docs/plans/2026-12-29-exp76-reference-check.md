@@ -47,7 +47,7 @@ Everything else is exp67's: camera data, pairs, settings, seeds, and the start p
 never uses DiffDRR images, only PoU-FVR and NanoDRR.
 
 - `clean`: DiffDRR image of the CT, all 91 pairs.
-- `altered`: bone attenuation times 2.5, Gaussian blur of 1 pixel, the intensity curve x^0.7 and 2% Gaussian noise; the 40 femur
+- `altered`: bone attenuation times 2.5, Gaussian blur of 1 pixel, the intensity curve x^0.7 and 2% Gaussian noise; the 39 femur
   pairs. It imitates images that differ from the CT's projection without moving anything.
 
 The common shift is computed as for the archived registrations.
@@ -61,7 +61,7 @@ its direction agrees with the shift found (cosine at least 0.7). Otherwise undec
 For every X-ray of a specimen, M is fitted without any pair that contains this X-ray. DiffDRR images (256 by 256) at the archived reference
 pose R and at the corrected pose M R are compared with the acquired X-ray by two measures that our search does not optimize:
 normalized mutual information (32 bins) and the correlation of the plain intensities. The search's own edge measure is reported as well,
-without a role in the rule. As a yardstick, the same is done for 40 shifts of the same size as M in random directions (seed 20261229).
+without a role in the rule. A border of 1/8 of the image is left out, as in the search. As a yardstick, the same is done for 40 shifts of the same size as M in random directions (seed 20261229).
 
 **Rule, for Femur04 (9 X-rays):** *passed* if M R is better than R in normalized mutual information on at least 8 of 9 X-rays (one-sided
 sign test: p = 0.02) and in the mean over the X-rays M R beats at least 38 of the 40 random shifts. The intensity correlation is
@@ -89,4 +89,4 @@ The other eight specimens get the same numbers without a verdict.
 4. If open, the paper says only that the errors are common to all pairs of the specimen.
 5. A run is repeated only if it fails technically. Nothing is tuned.
 
-Expected time on one T4: 131 searches of about 35 s and 9 image tasks of about 60 s, 1.5 hours with preparation.
+Expected time on one T4: 130 searches of about 35 s and 9 image tasks of about 60 s, 1.5 hours with preparation.
