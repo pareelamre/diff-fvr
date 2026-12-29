@@ -1,0 +1,99 @@
+{
+ "torch": "2.14.1+cu130",
+ "gpu": "Tesla T4",
+ "rows": [
+  {
+   "arm": "image loss, native",
+   "reproducibility_mode": false,
+   "repeat": 1,
+   "update_ms": 312.8,
+   "training_images_ms": 43.7,
+   "predicted_render_ms": 42.5
+  },
+  {
+   "arm": "image loss, PoU-FVR predicted render",
+   "reproducibility_mode": false,
+   "repeat": 1,
+   "update_ms": 191.8,
+   "training_images_ms": 43.7,
+   "predicted_render_ms": 6.6
+  },
+  {
+   "arm": "pose only, native",
+   "reproducibility_mode": false,
+   "repeat": 1,
+   "update_ms": 120.1,
+   "training_images_ms": 43.2
+  },
+  {
+   "arm": "image loss, native",
+   "reproducibility_mode": true,
+   "repeat": 1,
+   "update_ms": 941.1,
+   "training_images_ms": 343.8,
+   "predicted_render_ms": 342.1
+  },
+  {
+   "arm": "image loss, PoU-FVR predicted render",
+   "reproducibility_mode": true,
+   "repeat": 1,
+   "update_ms": 512.0,
+   "training_images_ms": 347.1,
+   "predicted_render_ms": 7.1
+  },
+  {
+   "arm": "pose only, native",
+   "reproducibility_mode": true,
+   "repeat": 1,
+   "update_ms": 437.0,
+   "training_images_ms": 348.1
+  },
+  {
+   "arm": "image loss, native",
+   "reproducibility_mode": false,
+   "repeat": 2,
+   "update_ms": 324.1,
+   "training_images_ms": 46.5,
+   "predicted_render_ms": 44.9
+  },
+  {
+   "arm": "image loss, PoU-FVR predicted render",
+   "reproducibility_mode": false,
+   "repeat": 2,
+   "update_ms": 210.2,
+   "training_images_ms": 45.4,
+   "predicted_render_ms": 6.6
+  },
+  {
+   "arm": "pose only, native",
+   "reproducibility_mode": false,
+   "repeat": 2,
+   "update_ms": 121.3,
+   "training_images_ms": 44.8
+  },
+  {
+   "arm": "image loss, native",
+   "reproducibility_mode": true,
+   "repeat": 2,
+   "update_ms": 951.8,
+   "training_images_ms": 349.7,
+   "predicted_render_ms": 348.8
+  },
+  {
+   "arm": "image loss, PoU-FVR predicted render",
+   "reproducibility_mode": true,
+   "repeat": 2,
+   "update_ms": 513.9,
+   "training_images_ms": 349.3,
+   "predicted_render_ms": 7.1
+  },
+  {
+   "arm": "pose only, native",
+   "reproducibility_mode": true,
+   "repeat": 2,
+   "update_ms": 435.8,
+   "training_images_ms": 347.6
+  }
+ ],
+ "tool_images": "ValueError: create the trainer with geodesic_only=True (and weight_ncc=0): only the pose term is supported"
+}

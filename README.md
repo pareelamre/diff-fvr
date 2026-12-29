@@ -79,11 +79,13 @@ The method was tested, with this repository's experiment code, on nine specimens
 
 ## Train XVR with Fourier images
 
-`use_fourier_images(trainer, "ct.nii.gz")` makes [XVR](https://github.com/eigenvivek/xvr)'s own trainer render its training images with PoU-FVR. The trainer must use one CT and train on the pose term only (`geodesic_only=True`). It was written for XVR commit `e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c`; see [`examples/train_xvr_faster.py`](examples/train_xvr_faster.py).
+`use_fourier_images(trainer, "ct.nii.gz")` makes [XVR](https://github.com/eigenvivek/xvr)'s own trainer render its training images with PoU-FVR. The trainer must use one CT and train on the pose term only (`geodesic_only=True`). It was written for XVR commit `e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c`; see [`examples/train_xvr_fourier_images.py`](examples/train_xvr_fourier_images.py).
 
-In our test on three CTs and one Tesla T4, an update with a batch of 16 images took 0.13 s instead of 0.43 s with XVR's own renderer, and as many X-rays were registered afterwards (13 of 30 against 11 of 30). Training images from NanoDRR were as fast and did as well, so this is a gain over XVR's own renderer, not over every fast renderer ([record](outputs/refinement-budget-20261205/three-patients-2000-training-images/README.md)).
+What it gains depends on the batch size. On one pelvis CT and a Tesla T4 (15 GB), an update with 16 images took 0.12 s, against 0.13 s with XVR's own renderer. With XVR's default batch of 116 images it took 0.45 s and 8.5 GB, while XVR's own renderer ran out of memory ([record](outputs/registration-tool-20261229/README.md)). In a test on three CTs with batches of 16, as many X-rays were registered after training on PoU-FVR images as with XVR's own (13 of 30 against 11 of 30), and NanoDRR's images did as well ([record](outputs/refinement-budget-20261205/three-patients-2000-training-images/README.md)).
 
 ## Evidence and limitations
+
+**Training times:** the training comparisons below ran in PyTorch's reproducibility mode, which makes XVR's own renderer about eight times slower. In a check on one pelvis CT without it, replacing the render of the predicted poses made an update 1.5 to 1.6 times faster, not 1.8 ([record](outputs/registration-tool-20261229/README.md)).
 
 | Study | Scope and finding | Reproducible record |
 |---|---|---|

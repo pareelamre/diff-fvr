@@ -2,7 +2,7 @@
 
     pip install "diff-fvr[registration]"
     pip install git+https://github.com/eigenvivek/xvr@e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c
-    python examples/train_xvr_faster.py ct.nii.gz output_folder [network.pth warp.nii.gz]
+    python examples/train_xvr_fourier_images.py ct.nii.gz output_folder [network.pth warp.nii.gz]
 
 Needs a CUDA GPU (XVR's trainer does). The camera, the pose ranges and the 2000 updates below are the ones the
 experiments used for pelvis X-rays (DeepFluoro): change them to match your own C-arm and anatomy. The experiments

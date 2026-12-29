@@ -1,0 +1,88 @@
+{
+ "package": "/tmp/tool2/src/fvr/__init__.py",
+ "real": {
+  "deepfluoro_subject02_015-098": {
+   "to_expected_mm": 0.1283054146336872,
+   "error_mm": 0.7257260970134171,
+   "archived_error_mm": 0.7781650424003601,
+   "loss": 0.24966537952423096,
+   "ncc": 0.9787277281284332,
+   "same_counts": true
+  },
+  "deepfluoro_subject05_015-040": {
+   "to_expected_mm": 0.0005530662699470293,
+   "error_mm": 0.872343776408867,
+   "archived_error_mm": 1.21461820602417,
+   "loss": 0.2788369655609131,
+   "ncc": 0.9785209000110626,
+   "same_counts": true
+  },
+  "femur_subject02_08-17": {
+   "to_expected_mm": 0.01841439123683113,
+   "error_mm": 0.3354032272414865,
+   "archived_error_mm": 0.3300253748893738,
+   "loss": 0.16270321607589722,
+   "ncc": 0.9949867427349091,
+   "same_counts": true
+  },
+  "femur_subject04_15-21": {
+   "to_expected_mm": 0.022529223586670397,
+   "error_mm": 2.466997944546617,
+   "archived_error_mm": 2.4780170917510986,
+   "loss": 0.36162716150283813,
+   "ncc": 0.9920913279056549,
+   "same_counts": true
+  }
+ },
+ "simulated": {
+  "deepfluoro_subject02_015-098": {
+   "error_mm": 0.027917722314434918,
+   "loss": 0.027060747146606445,
+   "ncc": 0.9787277281284332
+  },
+  "deepfluoro_subject03_000-016": {
+   "error_mm": 0.06925791263652192,
+   "loss": 0.026156187057495117,
+   "ncc": 0.9870436787605286
+  },
+  "deepfluoro_subject04_000-036": {
+   "error_mm": 0.17657056714242042,
+   "loss": 0.03127473592758179,
+   "ncc": 0.9891577363014221
+  },
+  "deepfluoro_subject05_015-040": {
+   "error_mm": 0.16401041606798578,
+   "loss": 0.02514815330505371,
+   "ncc": 0.9785209000110626
+  },
+  "deepfluoro_subject06_000-006": {
+   "error_mm": 0.1487057006288868,
+   "loss": 0.028819143772125244,
+   "ncc": 0.9939978420734406
+  }
+ },
+ "training": {
+  "batch 16, fourier": {
+   "update_s": 0.12047559300117427,
+   "first": 9.134815979003907,
+   "last": 3.550704765319824,
+   "peak_gb": 4.662413312
+  },
+  "batch 16, native": {
+   "update_s": 0.13257434499973897,
+   "first": 9.082319593429565,
+   "last": 3.762040138244629,
+   "peak_gb": 4.128689152
+  },
+  "batch 116, fourier": {
+   "update_s": 0.44628340999952343,
+   "first": 8.959498023986816,
+   "last": 3.3828627109527587,
+   "peak_gb": 8.460371456
+  },
+  "batch 116, native": {
+   "error": "CUDA out of memory. Tried to allocate 3.54 GiB. GPU 0 has a total capacity of 14.56 GiB of which 3.49 GiB is free. Including non-PyTorch memory, this process has 11.07 GiB memory in use. Of the allocated memory 10.91 GiB is allocated by PyTorch, and 5.24 MiB is reserved by PyTorch but unallocated. I"
+  }
+ },
+ "passed": true
+}
