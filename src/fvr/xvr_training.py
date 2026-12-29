@@ -7,8 +7,10 @@
 Only the pose term is trained (``geodesic_only=True``): the images are training inputs and are never
 differentiated. Written against XVR commit e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c, whose ``Trainer.step``
 calls ``transform_hu_to_density(volume, contrast)`` and then ``render_samples(density, seg, world2grid, pose)``.
+Both are replaced for this trainer, the first only while a step runs: train one CT per process.
 The images and the rule that keeps them are those of the repository's experiments.
 """
+import inspect
 from pathlib import Path
 import sys
 
@@ -37,7 +39,8 @@ def use_fourier_images(trainer, subject_or_path, blocks=4, block_res=64):
     if getattr(trainer, '_fourier_images', False):
         raise ValueError('this trainer already renders with PoU-FVR')
     module = sys.modules.get(type(trainer).__module__)
-    if not hasattr(module, 'transform_hu_to_density'):
+    if (not hasattr(module, 'transform_hu_to_density') or not hasattr(trainer, 'img_threshold')
+            or [*inspect.signature(trainer.render_samples).parameters] != ['tmp', 'seg', 'world2grid', 'pose']):
         raise ValueError(f'this XVR version is not supported; use commit {XVR_COMMIT}')
     drr = trainer.drr
     detector = drr.detector

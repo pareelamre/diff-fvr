@@ -89,6 +89,10 @@ class FourierTrainingImages(unittest.TestCase):
         use_fourier_images(trainer, subject, **SMALL)
         with self.assertRaisesRegex(ValueError, 'already'):
             use_fourier_images(trainer, subject, **SMALL)
+        trainer, _ = _trainer(subject)
+        type(trainer).render_samples = lambda self, density, pose: None
+        with self.assertRaisesRegex(ValueError, 'XVR version'):
+            use_fourier_images(trainer, subject, **SMALL)
 
     def test_refuses_another_ct(self):
         trainer, _ = _trainer(_subject())

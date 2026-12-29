@@ -70,16 +70,18 @@ from fvr import CameraView, register_two_views
 view_a = CameraView(image=xray_a, sdd=1020.0, delx=1.5, pose=camera_a)  # line integrals, mm, 4x4 camera-to-world
 view_b = CameraView(image=xray_b, sdd=1020.0, delx=1.5, pose=camera_b)
 result = register_two_views("ct.nii.gz", view_a, view_b, initial_pose)
-print(result.pose)
+print(result.pose, result.loss)
 ```
 
-Read the conventions in [`src/fvr/registration.py`](src/fvr/registration.py) before using your own images: the pose direction, the image polarity and left-right order, and the need for a known pose between the two views. CT voxels must be isotropic. A CPU works but is slow; Triton is optional.
+Read the conventions in [`src/fvr/registration.py`](src/fvr/registration.py) before using your own images: the pose direction, the image polarity and left-right order, and the need for a known pose between the two views. CT voxels must be isotropic. A CPU works but is slow; Triton is optional. The function always returns a pose, so check `result.loss`: on our real X-rays good registrations ended at 0.14 to 0.41, but a few failed ones reached 0.24 too.
 
-The method was tested, with the paper's experiment code, on nine cadaveric specimens (pelvis and distal femur) with known geometry between the two views. It is not for clinical use. The shorter search (`search="short"`) was tested on the pelvis only.
+The method was tested, with this repository's experiment code, on nine specimens (five pelves and four femurs) with known geometry between the two views. It is not for clinical use. The shorter search (`search="short"`) was tested on the pelvis only.
 
 ## Train XVR with Fourier images
 
 `use_fourier_images(trainer, "ct.nii.gz")` makes [XVR](https://github.com/eigenvivek/xvr)'s own trainer render its training images with PoU-FVR. The trainer must use one CT and train on the pose term only (`geodesic_only=True`). It was written for XVR commit `e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c`; see [`examples/train_xvr_faster.py`](examples/train_xvr_faster.py).
+
+In our test on three CTs and one Tesla T4, an update took 0.13 s instead of 0.43 s with XVR's own renderer, and as many X-rays were registered afterwards (13 of 30 against 11 of 30). Training images from NanoDRR were as fast and did as well, so this is a gain over XVR's own renderer, not over every fast renderer ([record](outputs/refinement-budget-20261205/three-patients-2000-training-images/README.md)).
 
 ## Evidence and limitations
 

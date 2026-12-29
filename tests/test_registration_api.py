@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import warnings
 
 import numpy as np
 import torch
@@ -212,6 +213,42 @@ class Validation(unittest.TestCase):
         self._rejects('sdd', sdd=-1.0)
         self._rejects('x0', x0=float('inf'))
 
+    def test_a_view_keeps_its_own_copies(self):
+        pose = torch.eye(4)
+        view = registration.CameraView(**dict(self.good, pose=pose))
+        first = float(view.image[0, 0])
+        pose[0, 3], self.image[0, 0] = 99.0, 7.0
+        self.assertEqual((float(view.pose[0, 3]), float(view.image[0, 0])), (0.0, first))
+
+    def test_poses_may_be_diffdrr_transforms(self):
+        view = registration.CameraView(**dict(self.good, pose=convert_matrix(torch.eye(4)[None])))
+        self.assertEqual(view.pose.shape, (4, 4))
+
+    def test_starting_poses_that_do_not_look_at_the_ct(self):
+        good, radius = _pose([0.2, 0., 0., 10., 850., 0.])[0], 120.0
+        registration._check_aim(good, 1020.0, radius, 'view A')
+        metres = good.clone()
+        metres[:3, 3] /= 1000
+        aside = good.clone()
+        aside[:3, 3] += 300 * good[:3, 0]
+        for wrong in (torch.linalg.inv(good), metres, aside):
+            with self.assertRaisesRegex(ValueError, 'view A does not look at the CT'):
+                registration._check_aim(wrong, 1020.0, radius, 'view A')
+
+    def test_two_nearly_equal_views_give_a_warning(self):
+        first = _pose([0., 0., 0., 0., 850., 0.])[0]
+        with self.assertWarnsRegex(UserWarning, 'almost the same direction'):
+            registration._check_angle(first, _pose([0.03, 0., 0., 0., 850., 0.])[0])
+        with warnings.catch_warnings():
+            warnings.simplefilter('error')
+            registration._check_angle(first, _pose([0.18, 0., 0., 0., 850., 0.])[0])  # 10 degrees, as in DeepFluoro
+
+    def test_images_that_lose_their_content_when_resized(self):
+        image = torch.zeros(256, 256)
+        image[:, 0] = 1.0
+        with self.assertRaisesRegex(ValueError, 'constant at 32 pixels'):
+            registration._resize(image, 1.0, 32)
+
     def test_call_arguments(self):
         view = registration.CameraView(**self.good)
         with self.assertRaisesRegex(ValueError, 'search'):
@@ -222,6 +259,9 @@ class Validation(unittest.TestCase):
             registration.register_two_views('nothing.nii.gz', view, view, torch.zeros(4, 4))
         with self.assertRaisesRegex(ValueError, 'CameraView'):
             registration.register_two_views('nothing.nii.gz', view, self.image, torch.eye(4))
+        if not torch.cuda.is_available():
+            with self.assertRaisesRegex(ValueError, 'CUDA'):
+                registration.register_two_views('nothing.nii.gz', view, view, torch.eye(4), device='cuda')
 
 
 class OptionalPackages(unittest.TestCase):
@@ -278,6 +318,20 @@ class EndToEnd(unittest.TestCase):
             subject.density.affine = oblique
             with self.assertRaisesRegex(ValueError, 'axis-aligned'):
                 registration._load_ct(subject)
+            subject = read(path, orientation='AP')
+            self.assertGreater(registration._check_ct(subject), 60)
+            import torchio as tio
+            away = tio.ScalarImage(tensor=subject.volume.data, affine=np.diag([3.0, 3.0, 3.0, 1.0]))
+            with self.assertRaisesRegex(ValueError, 'centre'):
+                registration._check_ct(read(away, orientation='AP', center_volume=False))
+            with self.assertRaisesRegex(ValueError, 'density'):
+                registration._check_ct(read(path, orientation='AP', bone_attenuation_multiplier=2.0))
+            flat = tio.ScalarImage(tensor=subject.volume.data, affine=np.diag([3.0, 3.0, 2.0, 1.0]))
+            with self.assertRaisesRegex(ValueError, 'isotropic'):
+                registration._check_ct(read(flat, orientation='AP'))
+            shifted = tio.ScalarImage(tensor=subject.volume.data + 1024, affine=subject.volume.affine)
+            with self.assertWarnsRegex(UserWarning, 'Hounsfield'):
+                registration._check_ct(read(shifted, orientation='AP'))
         self.assertTrue(torch.equal(from_subject.image, from_path.image))
         torch.testing.assert_close(from_subject.isocenter, torch.zeros(3))
         shift = from_path.voxel_to_world - from_subject.voxel_to_world
@@ -290,8 +344,10 @@ class EndToEnd(unittest.TestCase):
             truth = view_a.pose[None]
             offset = _pose_search.se3_exp(torch.tensor([[0.05, -0.04, 0.045, 4.0, -3.0, 3.0]]))
             initial = offset @ truth
-            result = registration.register_two_views(path, view_a, view_b, initial[0], search='short', height=48,
-                                                     device='cpu')
+            with torch.no_grad(), warnings.catch_warnings():  # a caller's no_grad must not stop the optimisation
+                warnings.simplefilter('error', UserWarning)
+                result = registration.register_two_views(path, view_a, view_b, initial[0], search='short', height=48,
+                                                         device='cpu')
         corners = torch.cartesian_prod(*[torch.tensor([-20., 20.])] * 3)
 
         def error(pose):
@@ -301,6 +357,8 @@ class EndToEnd(unittest.TestCase):
         print(f'\nphantom mean target error: start {start:.2f} mm, final {final:.3f} mm; seconds {result.seconds}')
         self.assertGreater(start, 4.0)
         self.assertLess(final, self.TOLERANCE_MM)
+        relative = torch.linalg.inv(view_a.pose) @ view_b.pose
+        torch.testing.assert_close(result.pose_b, result.pose @ relative, atol=1e-3, rtol=0)
         self.assertEqual(result.candidates['screened'], 8)
         self.assertEqual(result.candidates['refined'], 2)
         self.assertEqual(set(result.seconds), {'setup', 'spectral_search', 'screen', 'refinement'})

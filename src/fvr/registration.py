@@ -24,7 +24,16 @@ Conventions
 
 Only the relative pose of the two views, ``view_a.pose^-1 @ view_b.pose``, is used, so the two view
 poses may be given in any common frame (for example the C-arm's). ``initial_pose`` and the result are
-view A's camera in the CT world frame.
+view A's camera in the CT world frame. The relative pose is taken as exact: the patient must not move
+between the two X-rays.
+
+Reach of the search
+-------------------
+The full and the short search turn the CT about the axes of the world frame through its centre, by up to
+15 degrees each, and solve the shift from the images. A start that is further off is not recovered, and a
+result is always returned: check it. On 91 pairs of real X-rays (pelvis and femur), every registration that
+ended near its reference had ``loss`` 0.14 to 0.41, and failed searches had a median of 0.65, but some of
+them only 0.24. A high loss means a failure; a low one does not prove success.
 
 The settings were tested with source-to-detector distances of about 1 m and CT volumes centred between
 source and detector. Not for clinical use.
@@ -32,10 +41,13 @@ source and detector. Not for clinical use.
 from dataclasses import dataclass
 import importlib
 import math
+from numbers import Integral
 from pathlib import Path
 import time
+import warnings
 
 INSTALL = 'pip install "diff-fvr[registration]"'
+POOR_LOSS = .5  # above every good registration of the experiments' 91 real pairs (at most 0.41)
 
 _FULL = dict(
     height=256, candidates=64, screen_pool=8, screen_chunk=64, screen_steps=35, screen_grid=(2, 2, 2), block_res=64,
@@ -63,9 +75,9 @@ def _require(name, install=INSTALL):
 
 
 def _rigid(value, name):
-    """A finite 4x4 rigid matrix as float32."""
+    """A finite 4x4 rigid matrix as float32, from an array or a DiffDRR ``RigidTransform``. Always a copy."""
     torch = _require('torch')
-    matrix = torch.as_tensor(value).detach().to(dtype=torch.float32, device='cpu')
+    matrix = torch.as_tensor(getattr(value, 'matrix', value)).detach().to(dtype=torch.float32, device='cpu', copy=True)
     if matrix.shape == (1, 4, 4):
         matrix = matrix[0]
     if matrix.shape != (4, 4):
@@ -98,7 +110,7 @@ class CameraView:
 
     def __post_init__(self):
         torch = _require('torch')
-        image = torch.as_tensor(self.image).detach().to(dtype=torch.float32, device='cpu')
+        image = torch.as_tensor(self.image).detach().to(dtype=torch.float32, device='cpu', copy=True)
         if image.ndim == 4 and image.shape[:2] == (1, 1):
             image = image[0, 0]
         if image.ndim != 2 or image.shape[0] != image.shape[1] or image.shape[0] < 2:
@@ -118,10 +130,12 @@ class CameraView:
 
 @dataclass(frozen=True, eq=False)
 class RegistrationResult:
-    """pose: view A's estimated 4x4 camera-to-world matrix in the CT world frame (view B's is
-    ``pose @ view_a.pose^-1 @ view_b.pose``). loss: final edge loss (0 is a perfect match).
-    seconds and candidates: per stage. calibration_ncc: agreement of NanoDRR with DiffDRR."""
+    """pose, pose_b: the estimated 4x4 camera-to-world matrices of the two views in the CT world frame.
+    loss: final edge loss (0 is a perfect match; see the module docstring for typical values).
+    seconds, candidates: per stage, for information; their keys may change.
+    calibration_ncc: agreement of NanoDRR with DiffDRR."""
     pose: object
+    pose_b: object
     loss: float
     seconds: dict
     candidates: dict
@@ -132,7 +146,46 @@ def _resize(image, delx, height):
     """(N, N) -> (1, 1, height, height) and the matching pixel spacing."""
     F = _require('torch').nn.functional
     out = F.interpolate(image[None, None], size=(height, height), mode='bilinear', align_corners=False)
+    if out.min() == out.max():
+        raise ValueError(f'image is constant at {height} pixels: there is nothing to register')
     return out, delx * (image.shape[-1] / height)
+
+
+def _check_ct(subject):
+    """Refuse a subject that breaks the conventions; returns the half diagonal of the volume in mm."""
+    torch = _require('torch')
+    if getattr(subject, 'orientation', None) != 'AP':
+        raise ValueError("the subject must come from diffdrr.data.read(..., orientation='AP')")
+    affine = torch.as_tensor(subject.density.affine, dtype=torch.float64)[:3, :3]
+    spacing = torch.diagonal(affine)
+    if not torch.allclose(affine, torch.diag(spacing), atol=1e-5):
+        raise ValueError('the CT affine must be axis-aligned (no oblique or swapped axes): resample the volume first')
+    if float(spacing.abs().max() - spacing.abs().min()) >= 1e-3:
+        raise ValueError(f'CT voxels must be isotropic, got {[round(float(s), 4) for s in spacing.abs()]} mm: resample the volume first')
+    if max(abs(float(c)) for c in subject.volume.get_center()) > .01:
+        raise ValueError('the centre of the volume must be the world origin: read the CT with center_volume=True')
+    volume = subject.volume.data
+    if not torch.allclose(_require('diffdrr.data').transform_hu_to_density(volume, 1.0), subject.density.data.float(), atol=1e-4):
+        raise ValueError('the density of the subject is not that of its CT (bone_attenuation_multiplier, labels or an edit)')
+    if float(volume.min()) > -200:
+        warnings.warn('the CT has no value below -200: is it in Hounsfield units?', stacklevel=3)
+    return .5 * float((torch.tensor(volume.shape[-3:]) * spacing.abs()).norm())
+
+
+def _check_aim(pose, sdd, radius, name):
+    """Catch inverted poses, metres and wrong frames: the CT centre lies between source and detector, near the central ray."""
+    source, ray = pose[:3, 3], -pose[:3, 1]
+    depth = -float(source @ ray)
+    miss = float((source + depth * ray).norm())
+    if not (.1 * sdd < depth < sdd and miss < radius):
+        raise ValueError(f'{name} does not look at the CT: its centre is {depth:.0f} mm along the central ray (expected between {.1 * sdd:.0f} and '
+                         f'{sdd:.0f}) and {miss:.0f} mm beside it. Poses are camera-to-world, in mm, with the CT centre as origin')
+
+
+def _check_angle(pose_a, pose_b):
+    angle = math.degrees(math.acos(max(-1., min(1., float(pose_a[:3, 1] @ pose_b[:3, 1])))))
+    if min(angle, 180 - angle) < 5:
+        warnings.warn(f'the two views have almost the same direction ({angle:.1f} degrees apart): the depth is poorly determined', stacklevel=3)
 
 
 def _load_ct(subject_or_path):
@@ -148,46 +201,52 @@ def _load_ct(subject_or_path):
         ct = nano.Subject.from_filepath(str(path))
     else:
         subject = subject_or_path
-        if getattr(subject, 'orientation', None) != 'AP':
-            raise ValueError("the subject must come from diffdrr.data.read(..., orientation='AP')")
+        _check_ct(subject)
         tio = _require('torchio')
         ct = nano.Subject.from_images(tio.ScalarImage(tensor=subject.volume.data, affine=subject.volume.affine))
-    affine = torch.as_tensor(subject.density.affine, dtype=torch.float64)[:3, :3]
-    if not torch.allclose(affine, torch.diag(torch.diagonal(affine)), atol=1e-5):
-        raise ValueError('the CT affine must be axis-aligned (no oblique or swapped axes): resample the volume first')
     return subject, ct
 
 
-def register_two_views(subject_or_path, view_a, view_b, initial_pose, search='full', device=None, height=256):
+def register_two_views(subject_or_path, view_a, view_b, initial_pose, *, search='full', device=None, height=256):
     """Estimate view A's camera pose from two calibrated X-rays.
 
     Args:
         subject_or_path: CT in Hounsfield units, as a file (any format torchio reads) or a subject from
             ``diffdrr.data.read(..., orientation='AP')``. Voxels must be isotropic and the affine axis-aligned.
         view_a, view_b: ``CameraView``s with a known relative pose.
-        initial_pose: rough 4x4 pose of view A in the CT world frame. The full search tries rotations up to
-            15 degrees about each axis around it.
+        initial_pose: rough 4x4 pose of view A in the CT world frame (see "Reach of the search" above).
         search: ``'full'`` (the paper's search) or ``'short'`` (fewer candidates and updates; tested on the
             pelvis only).
-        device: default: CUDA when available, else CPU (slow). Triton is used on CUDA when installed.
+        device: default: CUDA when available, else CPU (slow). Triton is used on CUDA when installed. The
+            Fourier volumes have half precision on CUDA, so results differ slightly from the CPU's.
         height: working resolution in pixels (the paper's value is 256); both images are resampled to it.
 
     Returns:
         ``RegistrationResult``.
     """
     torch = _require('torch')
-    pose_module = _require('diffdrr.pose')
-    DRR = _require('diffdrr.drr').DRR
     S = _settings(search)
-    if isinstance(height, bool) or not isinstance(height, int) or height < 32:
+    if isinstance(height, bool) or not isinstance(height, Integral) or height < 32:
         raise ValueError(f'height must be a whole number of at least 32 pixels, got {height!r}')
     if not isinstance(view_a, CameraView) or not isinstance(view_b, CameraView):
         raise ValueError('view_a and view_b must be CameraView objects')
-    initial = _rigid(initial_pose, 'initial_pose')
+    initial, height = _rigid(initial_pose, 'initial_pose'), int(height)
+    device = torch.device(device if device is not None else ('cuda' if torch.cuda.is_available() else 'cpu'))
+    if device.type == 'cuda' and not torch.cuda.is_available():
+        raise ValueError('CUDA is not available')
+    _require('diffdrr.drr')
+    _require('nanodrr')
+    with torch.inference_mode(False), torch.enable_grad():  # the search optimises, whatever mode the caller is in
+        return _register(subject_or_path, view_a, view_b, initial, S, device, height)
+
+
+def _register(subject_or_path, view_a, view_b, initial, S, device, height):
+    import torch
+    from diffdrr import pose as pose_module
+    from diffdrr.drr import DRR
     from . import _pose_search as steps
     from .cone_beam_fvr import PerspectiveSlabFVR
 
-    device = torch.device(device if device is not None else ('cuda' if torch.cuda.is_available() else 'cpu'))
     seconds = {}
     clock = [time.perf_counter()]
 
@@ -198,6 +257,11 @@ def register_two_views(subject_or_path, view_a, view_b, initial_pose, search='fu
         seconds[name], clock[0] = now - clock[0], now
 
     subject, ct = _load_ct(subject_or_path)
+    radius = _check_ct(subject)
+    relative = torch.linalg.inv(view_a.pose) @ view_b.pose
+    _check_aim(initial, view_a.sdd, radius, 'initial_pose (view A)')
+    _check_aim(initial @ relative, view_b.sdd, radius, 'view B, placed relative to initial_pose,')
+    _check_angle(view_a.pose, view_b.pose)
     ct = ct.to(dtype=torch.float32, device=device)
     half = height // S['sds']['height_div']
 
@@ -224,9 +288,8 @@ def register_two_views(subject_or_path, view_a, view_b, initial_pose, search='fu
     latB_s = pou.cache_diffdrr_geometry(drr_s, half)
     del drrA, drrB, drr_s
 
-    relative = torch.linalg.inv(view_a.pose.to(device)[None]) @ view_b.pose.to(device)[None]
     centre = initial.to(device)[None]
-    centre_b = centre @ relative
+    centre_b = centre @ relative.to(device)
 
     def search_render(theta):
         dT = steps.se3_exp(theta)
@@ -260,6 +323,9 @@ def register_two_views(subject_or_path, view_a, view_b, initial_pose, search='fu
     lap('refinement')
     if not (math.isfinite(loss) and bool(torch.isfinite(pose).all())):
         raise RuntimeError('registration produced a non-finite pose or loss')
+    if loss > POOR_LOSS:
+        warnings.warn(f'the images still differ after the registration (loss {loss:.2f}; good ones ended below {POOR_LOSS}): check the '
+                      'starting pose and whether the X-rays are line integrals in the right left-right order', stacklevel=3)
     counts = dict(spectral=len(pool.theta), screened=min(len(pool.theta), S['candidates']),
                   refined=min(len(screened), survivors), spectral_renders=pool.renders)
-    return RegistrationResult(pose=pose, loss=loss, seconds=seconds, candidates=counts, calibration_ncc=float(ncc))
+    return RegistrationResult(pose=pose, pose_b=pose @ relative, loss=loss, seconds=seconds, candidates=counts, calibration_ncc=float(ncc))
