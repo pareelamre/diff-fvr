@@ -2,6 +2,7 @@
 
 covers: R1, R2, R3
 """
+import itertools
 import importlib.util
 import math
 from pathlib import Path
@@ -290,7 +291,7 @@ class OptionalPackages(unittest.TestCase):
 class EndToEnd(unittest.TestCase):
     TOLERANCE_MM = 2.0  # fixed before the first run
 
-    def test_calibration_is_the_experiment_calibration(self):
+    def test_calibration_is_the_experiment_calibration_without_its_offset(self):
         with tempfile.TemporaryDirectory() as tmp:
             subject, path = _phantom_subject(tmp)
             drr = DRR(subject, sdd=1020.0, height=32, delx=7.2)
@@ -301,12 +302,34 @@ class EndToEnd(unittest.TestCase):
             from nanodrr.data import Subject
             ct = Subject.from_filepath(path).to(dtype=torch.float32)
             ours = _pose_search.calibrate_nanodrr_pair(ct, drr, poses[0], intr, drr, poses[1], intr, min_ncc=0.9)
-        self.assertTrue(torch.equal(ours[2], theirs[4]))
-        self.assertAlmostEqual(ours[3], theirs[5], places=5)
+        self.assertTrue(torch.equal(ours[2], ct.isocenter))
+        self.assertLessEqual(ours[3], theirs[5] + 1e-6)
+        self.assertGreater(ours[3], theirs[5] - .01)
         for mine, original in zip(ours[:2], theirs[2:4]):
             self.assertTrue(torch.equal(mine.k_inv, original.k_inv))
         with self.assertRaisesRegex(RuntimeError, 'calibration'):
             _pose_search.calibrate_nanodrr_pair(ct, drr, poses[0], intr, drr, poses[1], intr, min_ncc=1.01)
+
+    def test_both_renderers_place_the_ct_at_the_same_point(self):
+        # The experiments chose among half-voxel offsets by image similarity and could so move the CT by half a voxel.
+        # With one density in both renderers, similarity has its maximum at no offset, for even and odd sizes.
+        import torchio as tio
+        from nanodrr.data import Subject
+        poses = [convert_matrix(_pose(v)) for v in registration._settings('full')['canonical_poses']]
+        for shape in ((50, 26, 44), (49, 25, 43)):
+            i, j, k = torch.meshgrid(*[torch.linspace(-1, 1, n) for n in shape], indexing='ij')
+            hu = torch.full(shape, -1000.0)
+            hu[(i / .9) ** 2 + (j / .85) ** 2 < 1] = 40.0
+            hu[((i - .4) / .25) ** 2 + ((j + .2) / .3) ** 2 + ((k - .2) / .5) ** 2 < 1] = 800.0
+            hu[((i + .5) / .2) ** 2 + ((j - .3) / .2) ** 2 + ((k + .3) / .3) ** 2 < 1] = 1200.0
+            subject = read(tio.ScalarImage(tensor=hu[None], affine=np.diag([4.0, 4.0, 4.0, 1.0])), orientation='AP')
+            ct = Subject.from_images(tio.ScalarImage(tensor=subject.density.data, affine=subject.volume.affine), convert_to_mu=False)
+            drr, intr = DRR(subject, sdd=1020.0, height=48, delx=5.0), dict(sdd=1020.0, delx=5.0, x0=0.0, y0=0.0, H=48)
+            scores, centre = {}, ct.isocenter.clone()
+            for offset in itertools.product((-2.0, 0.0, 2.0), repeat=3):
+                ct.isocenter = centre + torch.tensor(offset)
+                scores[offset] = _pose_search.calibrate_nanodrr_pair(ct, drr, poses[0], intr, drr, poses[1], intr, min_ncc=0.5)[3]
+            self.assertEqual(max(scores, key=scores.get), (0.0, 0.0, 0.0))
 
     def test_a_loaded_subject_gives_the_same_volume_about_the_origin(self):
         with tempfile.TemporaryDirectory() as tmp:

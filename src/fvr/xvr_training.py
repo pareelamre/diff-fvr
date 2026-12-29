@@ -48,7 +48,7 @@ def use_fourier_images(trainer, subject_or_path, blocks=4, block_res=64):
         raise ValueError('only square detectors are supported')
     subject = (data.read(str(subject_or_path), orientation='AP') if isinstance(subject_or_path, (str, Path))
                else subject_or_path)
-    device = drr.density.device
+    device = drr.affine_inverse.matrix.device  # not density: XVR sets it to None
     volume = trainer.load(None, torch.float32, device)[0]
     affine = torch.as_tensor(subject.volume.affine, dtype=torch.float32, device=device)
     mine = subject.volume.data.squeeze(0).to(device=device, dtype=volume.dtype)

@@ -81,7 +81,7 @@ The method was tested, with this repository's experiment code, on nine specimens
 
 `use_fourier_images(trainer, "ct.nii.gz")` makes [XVR](https://github.com/eigenvivek/xvr)'s own trainer render its training images with PoU-FVR. The trainer must use one CT and train on the pose term only (`geodesic_only=True`). It was written for XVR commit `e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c`; see [`examples/train_xvr_faster.py`](examples/train_xvr_faster.py).
 
-In our test on three CTs and one Tesla T4, an update took 0.13 s instead of 0.43 s with XVR's own renderer, and as many X-rays were registered afterwards (13 of 30 against 11 of 30). Training images from NanoDRR were as fast and did as well, so this is a gain over XVR's own renderer, not over every fast renderer ([record](outputs/refinement-budget-20261205/three-patients-2000-training-images/README.md)).
+In our test on three CTs and one Tesla T4, an update with a batch of 16 images took 0.13 s instead of 0.43 s with XVR's own renderer, and as many X-rays were registered afterwards (13 of 30 against 11 of 30). Training images from NanoDRR were as fast and did as well, so this is a gain over XVR's own renderer, not over every fast renderer ([record](outputs/refinement-budget-20261205/three-patients-2000-training-images/README.md)).
 
 ## Evidence and limitations
 

@@ -42,6 +42,7 @@ def _trainer(subject, pose_only=True, single=True):
         def __init__(self):
             self.geodesic_only, self.single_subject, self.img_threshold = pose_only, single, 0.10
             self.drr = DRR(subject, sdd=1020.0, height=32, delx=7.0)
+            self.drr.density = None  # XVR drops it and computes a density in every step
             self.hu = subject.volume.data.squeeze(0).float()
             self.contrast, self.pose = 3.5, None
 

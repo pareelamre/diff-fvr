@@ -2,7 +2,8 @@
 
 Copied from the repository's experiment scripts (spectral_search, success_search, refinement_policies,
 exp32 and exp33) so that the installed package does not depend on them; tests/test_registration_api.py
-checks that both give the same numbers. Needs torch; calibration also needs DiffDRR and NanoDRR.
+checks that both give the same numbers, except for one step left out on purpose (`calibrate_nanodrr_pair`).
+Needs torch; calibration also needs DiffDRR and NanoDRR.
 
 A pose update ``theta`` is (B, 6): axis-angle rotation in radians, then translation in mm. A ``render``
 callable returns one image per view, each (B, 1, h, w).
@@ -329,11 +330,15 @@ def _ncc_2d(a, b):
 
 
 def calibrate_nanodrr_pair(ct, drrA, poseA, intrA, drrB, poseB, intrB, min_ncc):
-    """Match NanoDRR to DiffDRR's detector frame: principal-point signs and half-voxel isocentre offsets.
+    """Match NanoDRR to DiffDRR's detector frame: the signs of the principal point.
 
     ``ct`` is a NanoDRR Subject on the working device, ``drr*`` DiffDRR modules, ``pose*`` two fixed
     RigidTransforms and ``intr*`` dicts (sdd, delx, x0, y0, H). Returns (nanoA, nanoB, isocentre, ncc)
     and raises when the best mean NCC of the two views is below ``min_ncc``.
+
+    Both renderers put the CT's centre at the same point. The experiments also tried half-voxel offsets of
+    it and kept the most similar images; as the renderers convert Hounsfield units differently, this moved
+    five of the six pelvic CTs by half a voxel along one or two axes. That step is left out here.
     """
     from nanodrr.camera import make_k_inv
     from nanodrr.drr import DRR as NanoDRR
@@ -341,32 +346,24 @@ def calibrate_nanodrr_pair(ct, drrA, poseA, intrA, drrB, poseB, intrB, min_ncc):
     iso = ct.isocenter.to(dtype=torch.float32)
     device = iso.device
     C_cam = C_CAM_NANO_TO_DIFF.to(device)
-    vox_sp = getattr(ct, 'spacing', torch.ones(3, device=device))
-    vox_sp = torch.as_tensor(vox_sp, device=device, dtype=torch.float32).flatten()[:3]
     H = int(intrA['H'])
     backend = 'torch' if device.type != 'cuda' else 'auto'
-    offsets = torch.tensor([[ix, iy, iz] for ix in (-0.5, 0.0, 0.5) for iy in (-0.5, 0.0, 0.5) for iz in (-0.5, 0.0, 0.5)],
-                           device=device, dtype=torch.float32) * vox_sp.unsqueeze(0)
-    iso_batch = iso.unsqueeze(0) + offsets
     with torch.no_grad():
         refs = drrA(poseA), drrB(poseB)
         best_ncc, best = -1.0, None
         for x_sign, y_sign in itertools.product((1.0, -1.0), repeat=2):
-            renderers, images = [], []
-            for pose, intr in ((poseA, intrA), (poseB, intrB)):
+            renderers, value = [], 0.0
+            for pose, intr, ref in ((poseA, intrA, refs[0]), (poseB, intrB, refs[1])):
                 k_inv = make_k_inv(sdd=float(intr['sdd']), delx=float(intr['delx']), dely=float(intr['delx']),
                                    x0=x_sign * float(intr['x0']), y0=y_sign * float(intr['y0']), height=H, width=H).to(device)
                 nano = NanoDRR(k_inv=k_inv, sdd=torch.tensor([float(intr['sdd'])], device=device), height=H, width=H)
-                rt = torch.eye(4, device=device, dtype=torch.float32).unsqueeze(0).repeat(len(iso_batch), 1, 1)
+                rt = torch.eye(4, device=device, dtype=torch.float32).unsqueeze(0)
                 rt[:, :3, :3] = pose.matrix[0][:3, :3] @ C_cam
-                rt[:, :3, 3] = pose.matrix[0][:3, 3].unsqueeze(0) + iso_batch
+                rt[:, :3, 3] = pose.matrix[0][:3, 3] + iso
                 renderers.append(nano)
-                # three offsets at a time: all 27 at once needs more than 10 GB at 256 pixels
-                images.append(torch.cat([nano(ct, part, n_samples=500, backend=backend) for part in rt.split(3)]))
-            for m in range(len(iso_batch)):
-                value = 0.5 * (_ncc_2d(images[0][m:m + 1], refs[0]) + _ncc_2d(images[1][m:m + 1], refs[1]))
-                if value > best_ncc:
-                    best_ncc, best = value, (*renderers, iso_batch[m].clone())
+                value += 0.5 * _ncc_2d(nano(ct, rt, n_samples=500, backend=backend), ref)
+            if value > best_ncc:
+                best_ncc, best = value, tuple(renderers)
     if best is None or best_ncc < min_ncc:
         raise RuntimeError(f'NanoDRR calibration against DiffDRR failed: best NCC {best_ncc:.4f} < {min_ncc}')
-    return (*best, best_ncc)
+    return (*best, iso, best_ncc)
