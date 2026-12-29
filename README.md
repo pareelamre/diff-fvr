@@ -55,6 +55,32 @@ Rotations are in degrees and CLI translations are in millimetres. For NumPy inpu
 
 The parallel-beam CLI does not directly register acquired cone-beam images. Perspective studies use PoU-FVR with calibrated camera geometry and their own frozen protocols. Dataset-specific preprocessing matters: pelvic fluoroscopy, femur radiographs and vessel angiograms are evaluated separately.
 
+## Register two X-rays
+
+`register_two_views` takes a CT, two X-rays with their camera data and a rough starting pose, and returns the pose of the first view. It runs a candidate search and screen with PoU-FVR, then refines the best candidates with NanoDRR.
+
+```bash
+python -m pip install -e ".[registration]"
+python examples/register_two_xrays.py   # makes its own phantom, no downloads
+```
+
+```python
+from fvr import CameraView, register_two_views
+
+view_a = CameraView(image=xray_a, sdd=1020.0, delx=1.5, pose=camera_a)  # line integrals, mm, 4x4 camera-to-world
+view_b = CameraView(image=xray_b, sdd=1020.0, delx=1.5, pose=camera_b)
+result = register_two_views("ct.nii.gz", view_a, view_b, initial_pose)
+print(result.pose)
+```
+
+Read the conventions in [`src/fvr/registration.py`](src/fvr/registration.py) before using your own images: the pose direction, the image polarity and left-right order, and the need for a known pose between the two views. CT voxels must be isotropic. A CPU works but is slow; Triton is optional.
+
+The method was tested, with the paper's experiment code, on nine cadaveric specimens (pelvis and distal femur) with known geometry between the two views. It is not for clinical use. The shorter search (`search="short"`) was tested on the pelvis only.
+
+## Train XVR with Fourier images
+
+`use_fourier_images(trainer, "ct.nii.gz")` makes [XVR](https://github.com/eigenvivek/xvr)'s own trainer render its training images with PoU-FVR. The trainer must use one CT and train on the pose term only (`geodesic_only=True`). It was written for XVR commit `e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c`; see [`examples/train_xvr_faster.py`](examples/train_xvr_faster.py).
+
 ## Evidence and limitations
 
 | Study | Scope and finding | Reproducible record |

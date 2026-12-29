@@ -44,6 +44,8 @@ dependencies = [
 
 [project.optional-dependencies]
 torch = ["torch>=2.0.0"]
+# register_two_views and the XVR training add-on (Triton, from the gpu extra, is optional)
+registration = ["torch>=2.0.0", "diffdrr==0.6.1", "nanodrr==0.1.7"]
 
 # Optional research tests exercise the pinned native HU transfer.
 test = ["diffdrr==0.6.1", "psutil>=5.9.5"]
