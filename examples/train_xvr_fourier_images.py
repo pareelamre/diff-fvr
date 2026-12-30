@@ -1,6 +1,6 @@
 """Train XVR (https://github.com/eigenvivek/xvr) on one CT with training images rendered by PoU-FVR.
 
-    pip install "diff-fvr[registration] @ git+https://github.com/pareelamre/diff-fvr"
+    pip install "diff-fvr[registration]"
     pip install git+https://github.com/eigenvivek/xvr@e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c
     python examples/train_xvr_fourier_images.py ct.nii.gz output_folder [network.pth warp.nii.gz]
 
@@ -12,8 +12,6 @@ them the training starts from an ImageNet network; 2000 updates were not tested 
 import importlib.util
 from pathlib import Path
 import sys
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))  # run from a checkout without installing
 
 PELVIS = dict(sdd=1020.0, height=128, delx=2.1764375,
               alphamin=135.0, alphamax=225.0, betamin=-45.0, betamax=45.0, gammamin=-15.0, gammamax=15.0,
