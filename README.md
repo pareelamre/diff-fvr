@@ -124,7 +124,8 @@ fvr-register --ct path/to/ct-dicom --res 96 --ap ap.png --lat lat.png --out pose
 | `docs/STUDIES.md` | Every study with its finding and record |
 | `docs/plans/`, `docs/evidence/`, `docs/reviews/` | Plans fixed before the runs, numbers, and reviews |
 | `experiments/`, `outputs/` | Study scripts and their results |
-| `benchmarks/`, `paper/`, `research/archive/` | Older reports and retired work, kept for the record |
+| [`benchmarks/fixed-starts/`](https://github.com/pareelamre/diff-fvr/tree/main/benchmarks/fixed-starts) | Shared test set: 312 fixed starting poses and one scoring script, for comparing registration methods |
+| `benchmarks/historical-results.md`, `paper/`, `research/archive/` | Older reports and retired work, kept for the record |
 
 The [browser demo](https://pareelamre.github.io/diff-fvr/) is an illustration with a scripted animation; it does not run the registration.
 

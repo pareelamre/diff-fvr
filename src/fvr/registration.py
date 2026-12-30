@@ -12,11 +12,11 @@ Conventions
   (RAS+), moved so that the centre of the volume is the origin.
 * **Pose**: a 4x4 rigid camera-to-world matrix, the matrix of the ``diffdrr.pose.RigidTransform`` that
   ``diffdrr.drr.DRR`` takes. Its translation ``pose[:3, 3]`` is the X-ray source in world coordinates,
-  the central ray points along ``-pose[:3, 1]``, image columns grow along ``+pose[:3, 0]`` and image
+  the central ray points along ``-pose[:3, 1]``, image columns grow along ``-pose[:3, 0]`` and image
   rows grow along ``-pose[:3, 2]``.
 * **Image**: line integrals (more attenuation = larger value), square, in the pixel layout of
   ``DRR(subject, sdd, height, delx, x0, y0)(pose)``. With the principal point ``(x0, y0)`` in mm, the
-  central ray meets the detector at column ``(N-1)/2 - x0/delx`` and row ``(N-1)/2 + y0/delx``.
+  central ray meets the detector at column ``(N-1)/2 + x0/delx`` and row ``(N-1)/2 + y0/delx``.
 * **Raw X-rays**: a radiograph that stores intensity has to be turned into line integrals first. For the
   DeepFluoro X-rays distributed with XVR the experiments crop to the calibrated square, negate the pixel
   values (not when they are already linearised) and flip the image left to right:

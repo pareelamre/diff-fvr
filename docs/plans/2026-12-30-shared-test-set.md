@@ -1,6 +1,15 @@
 # A shared test set: fixed starting poses and one scoring script
 
-Plan of 30 December 2026. Nothing below has been built, run or published yet.
+Plan of 30 December 2026, written before the build. The result is in [`benchmarks/fixed-starts/`](../../benchmarks/fixed-starts/README.md).
+
+**Corrected during the build, on the same day:**
+
+- The `far` numbers 17 and 25 were in the row "Spatial search, wider cloud". They belong to another version of the spatial search, whose
+  search box was fitted to each level of shift. It now has its own row; the wider cloud was not run on `far`.
+- "Invalid pose" now means `null`, missing or not finite; these count as failures. Unknown names and matrices that are not rigid stop
+  the script with a message, because they are mistakes in the file.
+- Step 3 gave 166 of 180 (`near`), 88 of 108 (`far`) and 18 of 24 (`practice`) starts below 2 mm; the archive has 166, 87 and 18.
+- A third command, `download`, fetches the 256 files. The scores of the committed results are in `scores.json`.
 
 ## Goal
 
@@ -49,7 +58,7 @@ the data set's: the four X-rays that it names as left out by XVR are the four ma
 
 For each start, the mean distance of the specimen's landmarks between the submitted and the reference pose (mTRE), as in the paper.
 
-1. **Starts below 2 mm**, for each part, for pelvis and femur. A missing or invalid pose counts as a failure.
+1. **Starts below 2 mm**, for each part, for pelvis and femur. A missing pose, `null` or a pose that is not finite counts as a failure.
 2. **Starts below 5 mm**: did the method find the right place? Doubts about the references (up to about 2 mm) hardly matter here.
 3. Median error of the starts below 5 mm. It must not be used to rank methods that differ by a few tenths of a millimetre.
 
@@ -64,7 +73,8 @@ Counted again on 30 December from the archived final poses (`near`: 180 starts, 
 | --- | ---: | ---: | ---: | ---: | ---: |
 | XVR's own refinement | 1 | 105 | 158 | not run | not run |
 | Spatial search | 2 | 96 | 104 | not run | not run |
-| Spatial search, wider cloud | 2 | 69 | 77 | 17 | 25 |
+| Spatial search, wider cloud | 2 | 69 | 77 | not run | not run |
+| Spatial search, box fitted to each level | 2 | not run | not run | 17 | 25 |
 | Fourier-first search | 2 | 166 | 180 | 87 | 88 |
 
 The scoring idea works: for all 1624 archived registrations that were scored again (`near`, `far` with practice, exp75, and XVR's), the
@@ -78,7 +88,8 @@ A new folder `benchmarks/fixed-starts/` in this repository. It is not part of th
 - `starts.json`: per start its name, the two X-rays, the part, the mark, and the start itself. `near` stores our networks' poses.
   `far` and `practice` store only the random shift; the script applies it to the reference pose in the user's own download.
   Tested: this gives the archived start errors within 0.0002 mm.
-- `fixed_starts.py` with two commands:
+- `fixed_starts.py` with three commands:
+  - `download --data DIR` fetches the files of the data set, at the version used here.
   - `prepare --data DIR --out cases.json` checks the user's download, and writes everything a method needs in one file: image paths,
     camera values, start poses, and whether an X-ray is stored as raw intensity or already converted (Femur04 is, and we got this
     wrong once ourselves).

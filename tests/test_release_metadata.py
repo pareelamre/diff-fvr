@@ -16,7 +16,7 @@ class ReleaseMetadata(unittest.TestCase):
         version = re.search(r'^version = "(.+)"$', _read('pyproject.toml'), re.M).group(1)
         self.assertEqual(re.search(r'^__version__ = "(.+)"$', _read('src/fvr/__init__.py'), re.M).group(1), version)
         self.assertEqual(re.search(r'^version: "(.+)"$', _read('CITATION.cff'), re.M).group(1), version)
-        self.assertEqual(re.search(r'^## (\S+)', _read('CHANGELOG.md'), re.M).group(1), version)
+        self.assertEqual(re.search(r'^## (\d\S*)', _read('CHANGELOG.md'), re.M).group(1), version)
         self.assertIn(f'**Diff-FVR v{version}**', _read('docs/METHOD_NAMING.md'))
 
     def test_release_date_is_the_same_everywhere(self):
