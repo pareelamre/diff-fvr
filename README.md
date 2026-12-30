@@ -27,8 +27,8 @@
 You need Python 3.10 or later. In a virtual environment:
 
 ```bash
-python -m pip install "diff-fvr[registration]==1.3.0"
-curl -LO https://raw.githubusercontent.com/pareelamre/diff-fvr/v1.3.0/examples/register_two_xrays.py
+python -m pip install "diff-fvr[registration]==1.3.1"
+curl -LO https://raw.githubusercontent.com/pareelamre/diff-fvr/v1.3.1/examples/register_two_xrays.py
 python register_two_xrays.py --picture result.png
 ```
 

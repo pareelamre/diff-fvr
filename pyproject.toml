@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "diff-fvr"
-version = "1.3.0"
+version = "1.3.1"
 description = "Fast registration of a CT to two X-rays (2D/3D) with differentiable Fourier volume rendering"
 readme = "README.md"
 requires-python = ">=3.10"
