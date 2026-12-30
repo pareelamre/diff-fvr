@@ -560,7 +560,7 @@ class LongBudget(unittest.TestCase):  # R9: exp65 reruns the nine patients with 
         """Each budget names its phase and the cosine schedule length; 2000 updates need a 2000-update schedule, because
         XVR's WarmupCosineSchedule raises the learning rate again after t_total. 32 and 500 keep their recorded schedule."""
         from experiments.exp50_fourier_training_speed import BUDGETS
-        self.assertEqual(BUDGETS, {32: ('pilot', 500), 500: ('main', 500), 2000: ('long', 2000)})
+        self.assertEqual(BUDGETS, {32: ('pilot', 500), 110: ('timing', 2000), 500: ('main', 500), 2000: ('long', 2000)})
 
     def test_2000_update_jobs_validate(self):
         from experiments.exp64_nine_patients import validate_training

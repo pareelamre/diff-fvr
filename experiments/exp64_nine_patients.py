@@ -49,7 +49,7 @@ MARGIN = 0.10
 BOOTSTRAP, BOOTSTRAP_SEED = 10000, 64
 FEMUR_ALPHA, FEMUR_MIN_PATIENTS = 0.05, 3
 # 2000 (exp65): exp64's slowest whole training job was 556 s at 500 updates, about 2230 s at 2000; 6000 s leaves 2.7x.
-TRAIN_TIMEOUT_S = {32: 600, 500: 1800, 2000: 6000}
+TRAIN_TIMEOUT_S = {32: 600, 110: 600, 500: 1800, 2000: 6000}
 SOURCES = ['experiments/exp64_nine_patients.py', 'experiments/exp61_staged_pipeline.py', 'experiments/exp55_end_to_end_success.py',
            'experiments/spectral_search.py', 'experiments/success_search.py', 'experiments/exp32_reviewer_rebuttal_gpu.py',
            'experiments/exp33_softspot_fixes_gpu.py', 'experiments/exp43_native_registration.py', 'experiments/validation_protocol.py',
@@ -234,7 +234,7 @@ def validate_training(value, journal, environment, environment_end, job, pid, ca
         raise ValueError('Compilation caches were not cold or not the dedicated ones')
 
 
-def train(args, order=None):
+def train(args, order=None, repro_mode='warn'):
     """The networks of one patient, back to back on GPU0: both initializers in counterbalanced order, or the arms in ``order``."""
     from experiments.learning_protocol import subject_identity
     subject_identity(args.dataset, args.subject)
@@ -253,7 +253,7 @@ def train(args, order=None):
         name = f"{args.steps}-{args.dataset}-{args.subject}-{arm}"
         folder, receipt = out / name, out / f'{name}-environment.json'
         env = dict(os.environ, PYTHONPATH=str(ROOT), PYTORCH_CUDA_ALLOC_CONF=ALLOCATOR, DFVR_COMPARISON_PROTOCOL_SHA256=protocol_sha,
-                   DFVR_REPRO_MODE='warn', CUDA_VISIBLE_DEVICES='0')
+                   DFVR_REPRO_MODE=repro_mode, CUDA_VISIBLE_DEVICES='0')
         env.pop('PYTORCH_ALLOC_CONF', None)
         record = dict(job, name=name, status='failed')
         try:
