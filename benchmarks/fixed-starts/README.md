@@ -25,7 +25,18 @@ Files: [`results/`](results), scores: [`scores.json`](scores.json). The first fi
 
 ## Test your method
 
-You need Python 3.10 or newer, about 1.4 GB for the data, and these packages: `pip install numpy torch pydicom huggingface_hub`. From this folder:
+You need Python 3.10 or newer, about 1.4 GB for the data, and these packages: `pip install numpy torch pydicom huggingface_hub`.
+
+To get only this folder, about 5 MB instead of the whole repository with about 190 MB:
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/pareelamre/diff-fvr.git
+cd diff-fvr
+git sparse-checkout set benchmarks/fixed-starts
+cd benchmarks/fixed-starts
+```
+
+Then, in this folder:
 
 **1. Get the data.** 256 files of [`eigenvivek/xvr-data`](https://huggingface.co/datasets/eigenvivek/xvr-data), at the version used here. Please read [the licenses](#licenses-and-citation) first.
 

@@ -27,17 +27,17 @@ and initialization protocol alongside the identifier.
 
 ## Citing the software
 
-The current release is **Diff-FVR v1.3.0**, released 30 December 2026:
+The current release is **Diff-FVR v1.3.1**, released 30 December 2026:
 
-- Release: <https://github.com/pareelamre/diff-fvr/releases/tag/v1.3.0>
-- Source commit: the one that tag `v1.3.0` points to
+- Release: <https://github.com/pareelamre/diff-fvr/releases/tag/v1.3.1>
+- Source commit: the one that tag `v1.3.1` points to
 - Machine-readable metadata: `CITATION.cff` at the cited release.
 
 Suggested software citation:
 
 > Amre, P. (2026). Diff-FVR: Differentiable Fourier Volume Rendering for 3D-2D
-> Registration (Version 1.3.0) [Computer software].
-> https://github.com/pareelamre/diff-fvr/releases/tag/v1.3.0
+> Registration (Version 1.3.1) [Computer software].
+> https://github.com/pareelamre/diff-fvr/releases/tag/v1.3.1
 
 For work done with v1.2.0 (15 November 2026), cite that release and commit
 `73c60bec9ef5b9951e25d9e0df11c919ffa097f9`. The CFF inside that tag may still say
