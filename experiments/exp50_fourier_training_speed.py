@@ -18,8 +18,8 @@ PLAN='docs/plans/2026-12-04-fourier-training-speed.md'
 SCHEMA='DFVR-FOURIER-TRAINING-SPEED-1'
 SEED=20261205
 # updates -> (phase, XVR n_total_itrs). 32 and 500 keep the recorded schedule. 2000 updates (exp65) need a 2000-update
-# schedule: XVR's WarmupCosineSchedule raises the learning rate again once the step passes t_total.
-BUDGETS={32:('pilot',500),500:('main',500),2000:('long',2000)}
+# schedule: XVR's WarmupCosineSchedule raises the learning rate again once the step passes t_total. 110 updates (exp77) only take times.
+BUDGETS={32:('pilot',500),110:('timing',2000),500:('main',500),2000:('long',2000)}
 
 
 def worker(args):

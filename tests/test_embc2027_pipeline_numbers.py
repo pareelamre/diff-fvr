@@ -124,6 +124,15 @@ def exp68_record():
                 secondary=dict(held_out=held, median_step_s=dict(native=1.0056, fourier=0.5401, pose=0.438)))
 
 
+def exp77_record():
+    """Times without the reproducibility mode, computed from the runs of `exp64_record`: their own ratios are repeated under `old`."""
+    def ratios(training, total):
+        return {k: dict(training_ratio=dict(median=training, min=training - .01, max=training + .01),
+                        time_ratio=dict(median=total, min=total - .1, max=total + .1)) for k in ('deepfluoro', 'femur', 'pooled')}
+    return dict(schema='DFVR-EXP77-TRAINING-TIME-1', formula_within_limit=True, keep_claim=True, cost=dict(pose=dict(update=0.1192)),
+                budgets={'500': dict(old=ratios(1.77, 1.5), new=ratios(1.52, 1.2)), '2000': dict(old=ratios(1.77, 1.5), new=ratios(1.62, 1.4))})
+
+
 def dfviews_record(ids):
     return dict(deepfluoro_extra_views=dict(cases=[dict(id=i) for i in ids]))
 
@@ -454,7 +463,7 @@ class Outputs(unittest.TestCase):
                  exp54_case('femur_subject01_04-19', 'femur', GOOD, TIMES)]
         self.inputs = dict(exp54=write_zip(tmp / 'r.zip', cases), exp66=write_zip66(tmp / 'r66.zip'),
                            exp66_summary=tmp / 's66.json', vessels=tmp / 'v.json', exp64=tmp / 's.json',
-                           exp65=tmp / 's65.json', exp68=tmp / 's68.json', dfviews=tmp / 'dfviews.json')
+                           exp65=tmp / 's65.json', exp68=tmp / 's68.json', exp77=tmp / 's77.json', dfviews=tmp / 'dfviews.json')
         self.inputs['exp66_summary'].write_text(json.dumps(exp66_summary()))
         self.inputs['vessels'].write_text(json.dumps(vessel_record(['subject02'])))
         self.inputs['exp64'].write_text(json.dumps(exp64_record()))
@@ -464,6 +473,7 @@ class Outputs(unittest.TestCase):
         long['pooled']['pipeline']['bootstrap_95'] = [-0.035, 0.0]
         self.inputs['exp65'].write_text(json.dumps(dict(long, training_steps=2000)))
         self.inputs['exp68'].write_text(json.dumps(exp68_record()))
+        self.inputs['exp77'].write_text(json.dumps(exp77_record()))
         self.inputs['dfviews'].write_text(json.dumps(dfviews_record(['deepfluoro_subject01_009-069'])))
         self.out = tmp / 'paper'
 
@@ -496,7 +506,10 @@ class Outputs(unittest.TestCase):
         self.assertIn(r'\newcommand{\PoseNativeInterval}{$-$20.0 to +6.3}', tex)
         self.assertIn(r'\newcommand{\PoseHeldNative}{0.81}', tex)
         self.assertIn(r'\newcommand{\PoseHeldNativeBetter}{2 of 2}', tex)
-        self.assertIn(r'\newcommand{\PoseStep}{438}', tex)
+        self.assertIn(r'\newcommand{\PoseStep}{119}', tex)
+        self.assertIn(r'\newcommand{\XvrTrainSpeed}{1.52}', tex)
+        self.assertIn(r'\newcommand{\XvrLongPipeRange}{1.30--1.50}', tex)
+        self.assertEqual([r.rstrip('}').split(' & ')[5:] for r in rows], [['1.52', '1.20\\\\'], ['1.62', '1.40\\\\']])
         for gone in (r'\PelvisSearch}', r'\FemurSearch}'):  # exp54's L4 search-only ratios are no longer reported
             self.assertNotIn(gone, tex)
         self.assertNotIn('\r', tex)
@@ -505,6 +518,17 @@ class Outputs(unittest.TestCase):
         self.assertEqual(set(evidence['inputs']), set(self.inputs))
         for key, path in self.inputs.items():
             self.assertEqual(evidence['inputs'][key], dict(file=path.name, sha256=pn.sha256(path)))
+
+    def test_refuses_training_times_of_other_runs_or_without_a_passed_check(self):
+        def other(r):
+            r['budgets']['2000']['old']['femur']['time_ratio']['min'] += 0.001
+        for change, message in ((other, 'other runs'), (lambda r: r.update(formula_within_limit=False), 'check'),
+                                (lambda r: r.update(keep_claim=False), 'check'), (lambda r: r.update(schema='x'), 'schema')):
+            record = exp77_record()
+            change(record)
+            self.inputs['exp77'].write_text(json.dumps(record))
+            with self.assertRaisesRegex(ValueError, message):
+                self.run_all()
 
     def test_refuses_bone_and_vessel_times_from_different_gpu_models(self):
         self.inputs['vessels'].write_text(json.dumps(vessel_record(['subject02'], device='NVIDIA L4')))
