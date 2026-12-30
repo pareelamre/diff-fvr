@@ -36,7 +36,7 @@ On Windows, write `curl.exe` instead of `curl`.
 
 The script makes a small phantom CT and two X-rays of it, starts from a wrong pose and registers them. It takes one to three minutes and 1.5 GB of memory on a CPU, and prints the error before and after.
 
-**Coming from version 1.2.0?** The parallel-beam renderer and the DICOM reader changed. Do not mix their results with those from 1.2.0; see the [changelog](https://github.com/pareelamre/diff-fvr/blob/main/CHANGELOG.md).
+**Coming from version 1.2.0?** The parallel-beam renderer gives different results, so do not mix them with older ones. The DICOM reader refuses folders that it cannot read safely. See the [changelog](https://github.com/pareelamre/diff-fvr/blob/main/CHANGELOG.md).
 
 ## Use your own images
 
