@@ -2,6 +2,20 @@
 
 Dated snapshots behind reported numbers. Corrections are listed here, and the old files stay as they were.
 
+## Correction, 30 December 2026: training times
+
+XVR was trained in PyTorch's reproducibility mode, which slows XVR's own renderer about eight times, and the published training times came from
+these runs. All nine specimens were timed again without the mode (exp77): [plan](../plans/2026-12-30-exp77-training-time.md),
+[results](../../outputs/refinement-budget-20261205/training-times/README.md).
+
+| File | What not to use | Use instead |
+| --- | --- | --- |
+| `2026-12-11-` to `2026-12-25-pipeline-numbers.json` | XVR's training and pipeline time ratios, time of a pose-only update | `2026-12-30-pipeline-numbers.json` |
+| `2026-12-22-` and `2026-12-25-learning-figures.json` | cost of a training update | `2026-12-30-learning-figures.json` |
+
+PoU-FVR makes training 1.52 times faster (500 updates) and 1.62 times (2000), not 1.77 and 1.83; with registration 1.26 and 1.50 times, not 1.53 and 1.74.
+Success counts, errors and registration times are unchanged.
+
 ## Correction, 25 December 2026: femur subject04
 
 Our single-view code linearized the X-rays of femur subject04 although they are stored linearized. The networks and XVR's refinement

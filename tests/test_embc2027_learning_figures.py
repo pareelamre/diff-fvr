@@ -89,12 +89,39 @@ class Cost(unittest.TestCase):
 
 
 class Curve(unittest.TestCase):
-    def test_time_is_cumulative_and_the_value_a_running_median(self):
-        logs = [dict(seconds=np.full(200, 2.0), pose=np.r_[np.full(199, 5.0), 1000.0]) for _ in range(3)]
-        minutes, mid, low, high = lf.curve(logs)
+    def test_time_is_cumulative_and_the_value_a_running_median(self):  # R1
+        logs = [dict(seconds=np.full(200, 9.0), pose=np.r_[np.full(199, 5.0), 1000.0]) for _ in range(3)]
+        minutes, mid, low, high = lf.curve(logs, [1.0, 2.0, 7.0])  # the median specimen's time, not the logs' own
         self.assertAlmostEqual(minutes[-1], 200 * 2.0 / 60)
         self.assertTrue(np.all(np.diff(minutes) > 0))
         self.assertTrue(np.allclose(mid, 5.0) and np.allclose(low, 5.0) and np.allclose(high, 5.0))
+
+
+class Times(unittest.TestCase):  # R1
+    def record(self):
+        cost = dict(target=.4, network=.01, prediction=.3, rest=.29, update=1.0, setup=10.)
+        new = dict(target=.05, network=.02, prediction=.05, rest=.2, update=.3, setup=15.)
+        return dict(schema='DFVR-EXP77-TRAINING-TIME-1', formula_within_limit=True, keep_claim=True, cost={'cached': new, 'fourier2': dict(new, prediction=.01)},
+                    per_specimen={'femur/subject02': {'cached': new, 'fourier2': dict(new, update=.2)}},
+                    budgets={'2000': dict(old_cost={'cached': cost, 'fourier2': cost})})
+
+    def load(self, record):
+        log = {k: np.full(40, v) for k, v in dict(seconds=1.0, target=.4, network=.01, prediction=.3).items()}
+        return lf.training_times(record, {('femur', 'subject02'): {a: dict(log=log) for a in lf.TRAINERS}})
+
+    def test_reads_the_cost_and_each_specimen_s_update(self):
+        cost, seconds = self.load(self.record())
+        self.assertEqual((cost['native']['prediction'], cost['fourier']['prediction']), (.05, .01))
+        self.assertEqual(seconds, dict(native=[.3], fourier=[.2]))
+
+    def test_refuses_times_of_other_runs_or_without_a_passed_check(self):
+        for key, value, message in (('schema', 'x', 'schema'), ('formula_within_limit', False, 'check')):
+            with self.assertRaisesRegex(ValueError, message):
+                self.load({**self.record(), key: value})
+        other = self.record()
+        other['budgets']['2000']['old_cost']['cached']['update'] = 1.1
+        with self.assertRaisesRegex(ValueError, 'other runs'):
+            self.load(other)
 
 
 class Gate(unittest.TestCase):
@@ -221,12 +248,14 @@ class Layout(unittest.TestCase):
         plt.close(fig)
 
     def test_training_figure_names_both_networks_and_how_often_each_is_closer(self):
-        cost = {arm: dict(target=0.376, network=0.01, prediction=p, rest=0.2) for arm, p in (('native', 0.378), ('fourier', 0.007))}
-        minutes = np.linspace(1, 30, 5)
+        cost = {arm: dict(target=0.047, network=0.016, prediction=p, rest=r) for arm, p, r in (('native', 0.053, 0.222), ('fourier', 0.007, 0.127))}
+        minutes = np.linspace(1, 11, 5)
         curves = {arm: (minutes, 100 / minutes + 30, 90 / minutes + 30, 110 / minutes + 30) for arm in cost}
         starts = {('deepfluoro', 'subject02', '01'): (30.0, 10.0), ('deepfluoro', 'subject02', '02'): (40.0, 20.0), ('femur', 'subject02', '06'): (5.0, 20.0)}
         plt, fig = drawn(lf.draw_results, cost, curves, starts)
-        right = fig.axes[2]
+        left, _, right = fig.axes
+        self.assertEqual([t.get_text() for t in left.texts if t.get_text().isdigit()], ['47', '53', '222', '47', '7', '127'])
+        self.check(fig, left.texts)
         self.assertEqual((right.get_xlabel(), right.get_ylabel()), ('Native-trained (mm)', 'PoU-FVR-trained (mm)'))
         words = [t.get_text().replace('\n', ' ') for t in right.texts]
         self.assertIn('PoU-FVR closer: 2 of 3', words)

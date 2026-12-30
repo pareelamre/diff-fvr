@@ -21,8 +21,8 @@ new numbers.
 | Median per update (ms) | Published: XVR / PoU-FVR | Without the mode: XVR / PoU-FVR |
 | --- | ---: | ---: |
 | Training images (XVR's renderer in both) | 376 / 376 | 47 / 46 |
-| Network, forward | 13 / 13 | 17 / 16 |
-| Predicted poses | 378 / 7 | 53 / 6.6 |
+| Network, forward | 13 / 13 | 16 / 16 |
+| Predicted poses | 378 / 7 | 52 / 6.6 |
 | Rest, including the backward pass | 244 / 144 | 222 / 127 |
 | Whole update | 1006 / 540 | **340 / 198** |
 | Whole update with the pose term alone | 438 | **119** |
