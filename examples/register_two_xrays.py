@@ -1,11 +1,12 @@
 """Register a CT volume to two X-rays, on a small phantom that this script makes itself (no downloads).
 
-    pip install "diff-fvr[registration]"
-    python examples/register_two_xrays.py
+    pip install "diff-fvr[registration] @ git+https://github.com/pareelamre/diff-fvr"
+    python examples/register_two_xrays.py [--picture result.png]
 
-On a CPU this takes about a minute at the small size used here. With your own data, keep the defaults
+On a CPU this takes about a minute and 1.5 GB of memory at the small size used here. With your own data, keep the defaults
 (search='full', height=256) and run on a CUDA GPU. Conventions: see ``fvr.registration``.
 """
+import argparse
 from pathlib import Path
 import sys
 import tempfile
@@ -43,7 +44,24 @@ def camera(rz):
                    parameterization='euler_angles', convention='ZYX').matrix
 
 
+def save_picture(path, xray, renders):
+    """The first X-ray, with the outline of the CT's bones drawn on it for each titled pose."""
+    from matplotlib.figure import Figure
+
+    figure = Figure(figsize=(3 * len(renders), 3.3), layout='constrained')
+    for axis, (title, image) in zip(figure.subplots(1, len(renders)), renders):
+        axis.imshow(xray, cmap='gray', interpolation='bicubic')
+        axis.contour(image, levels=[.82 * image.max()], colors='#ff7f2a', linewidths=2)
+        axis.set_title(title)
+        axis.set(xlim=(8, 55), ylim=(55, 8))  # the phantom, without the empty border
+        axis.axis('off')
+    figure.savefig(path, dpi=130)
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--picture', help='also save the start and the result as an image')
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
         ct = str(Path(folder) / 'phantom.nii.gz')
         make_phantom(ct)
@@ -61,12 +79,17 @@ def main():
         result = register_two_views(ct, views[0], views[1], offset @ truth, search='short', height=48)
 
     points = torch.cartesian_prod(*[torch.tensor([-20.0, 20.0])] * 3)  # corners of a 40 mm cube at the volume centre
+    renders = []
     for name, pose in (('start', offset @ truth), ('result', result.pose)):
         move = pose @ torch.linalg.inv(truth)
         error = (points @ move[:3, :3].T + move[:3, 3] - points).norm(dim=1).mean()
         print(f'{name}: mean target error {error.item():.2f} mm')
+        with torch.no_grad():
+            renders.append((f'{name.capitalize()}: {error.item():.1f} mm off', drr(RigidTransform(pose[None]))[0, 0].numpy()))
     print(f'final loss {result.loss:.4f}')
     print('seconds per stage', {k: round(v, 1) for k, v in result.seconds.items()})
+    if args.picture:
+        save_picture(args.picture, views[0].image.squeeze().numpy(), renders)
 
 
 if __name__ == '__main__':

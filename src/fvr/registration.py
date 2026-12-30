@@ -46,7 +46,8 @@ from pathlib import Path
 import time
 import warnings
 
-INSTALL = 'pip install "diff-fvr[registration]"'
+# from GitHub: the released package 1.2.0 does not have these functions yet
+INSTALL = 'pip install "diff-fvr[registration] @ git+https://github.com/pareelamre/diff-fvr"'
 POOR_LOSS = .5  # above every good registration of the experiments' 91 real pairs (at most 0.41)
 
 _FULL = dict(

@@ -1,6 +1,6 @@
 """Train XVR (https://github.com/eigenvivek/xvr) on one CT with training images rendered by PoU-FVR.
 
-    pip install "diff-fvr[registration]"
+    pip install "diff-fvr[registration] @ git+https://github.com/pareelamre/diff-fvr"
     pip install git+https://github.com/eigenvivek/xvr@e5d135ca1aa3deb8eb4989dbbbd12d8277128b6c
     python examples/train_xvr_fourier_images.py ct.nii.gz output_folder [network.pth warp.nii.gz]
 
