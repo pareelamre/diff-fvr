@@ -13,6 +13,10 @@ them again, so its networks saw blank or nearly blank images (`docs/plans/2026-1
 and in `final/` say nothing about the networks. The reading rests on update times and stays; without this patient the
 successes are 13 of 21 each against 11 of 21.
 
+**Correction, 29 December 2026:** the 0.43 s of XVR's own renderer holds only in PyTorch's reproducibility mode, which all training here used. Without it the same
+update takes 0.12 s, no longer than with either fast renderer (`outputs/registration-tool-20261229/README.md`). So the reading above, that both cut the update to about
+a third, does not hold for normal use. The registration counts are not affected.
+
 femur subject04: no view succeeded with any training images, and the median start error stayed above 110 mm
 (131 mm with XVR's images, 117 PoU-FVR, 136 NanoDRR).
 

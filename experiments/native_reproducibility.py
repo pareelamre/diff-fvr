@@ -10,6 +10,7 @@ from experiments.learning_protocol import DEVELOPMENT_VIEWS
 
 def study_mode(study):
     value=os.environ.get('DFVR_REPRO_MODE')
+    if study=='fourier-resolution' and value=='off':return 'native'  # exp77 times the training worker without the mode
     if study in ('native-reproducibility','fourier-frequency','fourier-resolution'):
         if value!='warn':raise ValueError('Native reproducibility study requires explicit DFVR_REPRO_MODE=warn')
         return 'warn'

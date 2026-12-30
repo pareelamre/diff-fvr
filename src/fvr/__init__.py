@@ -13,6 +13,8 @@ from .rotation_2d import rotate_2d_fft
 from .dicom_loader import load_dicom_series, create_spine_phantom, hu_to_attenuation
 from .registration_3d2d import compute_mtre_6dof
 from .cli import main_render, main_register
+from .registration import CameraView, RegistrationResult, register_two_views  # optional packages load on use
+from .xvr_training import use_fourier_images
 
 try:
     from .cone_beam_fvr import PerspectiveSlabFVR, SLAB_PRESETS, sample_isocenter_parity_offsets
@@ -45,6 +47,10 @@ __all__ = [
     "create_spine_phantom",
     "hu_to_attenuation",
     "compute_mtre_6dof",
+    "CameraView",
+    "RegistrationResult",
+    "register_two_views",
+    "use_fourier_images",
     "main_render",
     "main_register"
 ]

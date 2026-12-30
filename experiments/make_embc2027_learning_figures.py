@@ -8,7 +8,8 @@ The related Array manuscript evaluates pelvic starts around the reference pose, 
 of its pairs. This paper reports neither: that pair leaves every learned-start count, and the reference starts are femur and
 vessels only. Training logs come from the exp64 and exp65 archives, pinned by SHA-256, and only from the runs behind the
 summaries. Femur04 comes from its repeat with the right X-ray conversion (exp71), in every learned result. exp67's plan forbids
-reporting its times, so none are written.
+reporting its times, so none are written. The runs trained in PyTorch's reproducibility mode, which slows XVR's own renderer, so the
+time of an update comes from exp77, which timed the same three networks without it.
 
   D=outputs/refinement-budget-20261205/femur04-repeat
   python -m experiments.make_embc2027_learning_figures --summary $D/final/exp67-summary.json \
@@ -32,7 +33,7 @@ from experiments.exp71_femur04_repeat import PATIENT, ROSTER, RUNS, is_patient
 from experiments.make_embc2027_pipeline_numbers import BASE, COLORS, HYBRID, INK, MUTED, RULE, SUCCESS_MM, save, sha256, style, write_lf
 
 ROOT = Path(__file__).resolve().parents[1]
-EVIDENCE = ROOT / 'docs/evidence/2026-12-25-learning-figures.json'
+EVIDENCE = ROOT / 'docs/evidence/2026-12-30-learning-figures.json'
 REFERENCE = ROOT / 'docs/evidence/2026-12-22-learning-figures.json'  # published counts of the starts around the reference pose
 MATCHED, XVR = cf.MATCHED, 'xvr-single-view'
 SHARED_WITH_ARRAY = 'deepfluoro_subject03_010-016'
@@ -50,6 +51,7 @@ BUDGETS = {500: ('femur04-repeat/final/exp64/summary.json', {
 VIEWS = 'femur04-repeat/colab/views-results.zip', '7d92efd0193d700c2413f62a681675705c6b93fa15a6dc35878b892ccff35a4a'
 TRAINERS = {'native': 'cached', 'fourier': 'fourier2'}  # initializer: arm name of the training worker
 SEGMENTS = ('target', 'network', 'prediction', 'rest')
+TIMES, SCHEMA77 = 'training-times/final/summary.json', 'DFVR-EXP77-TRAINING-TIME-1'  # exp77, under --training-root
 SKIP = 10  # updates left out of the cost, as in the runs' own steady_step_s
 WINDOW = 50  # updates in the running median of the training pose error
 POSE_WEIGHT = 0.01
@@ -133,11 +135,28 @@ def update_cost(logs):
     return {name: statistics.median(float(np.median(p[name][SKIP:])) for p in parts) for name in parts[0]}
 
 
-def curve(logs):
-    """Minutes of training against the pose error of the training batches: running median, then quartiles over specimens."""
+def training_times(record, runs):
+    """exp77's times without the reproducibility mode: {arm: cost of an update} and {arm: seconds per update, in the order of `runs`}."""
+    if record.get('schema') != SCHEMA77:
+        raise ValueError(f"training times have schema {record.get('schema')!r}")
+    if record['formula_within_limit'] is not True or record['keep_claim'] is not True:
+        raise ValueError('exp77 did not pass its check of the formula or of the claim')
+    for arm, name in TRAINERS.items():
+        old = record['budgets']['2000']['old_cost'][name]
+        if any(not math.isclose(old[k], v, rel_tol=1e-9) for k, v in update_cost(logs(runs, arm)).items()):
+            raise ValueError(f'exp77 compared its {arm} times with other runs')
+    return ({arm: {k: record['cost'][name][k] for k in (*SEGMENTS, 'update')} for arm, name in TRAINERS.items()},
+            {arm: [record['per_specimen']['/'.join(key)][name]['update'] for key in runs] for arm, name in TRAINERS.items()})
+
+
+def curve(logs, seconds):
+    """Minutes of training against the pose error of the training batches: running median, then quartiles over specimens.
+
+    `seconds` holds each specimen's time per update; the time axis is that of the median specimen.
+    """
     kernel = [np.lib.stride_tricks.sliding_window_view(log['pose'], WINDOW) for log in logs]
     error = np.array([np.median(k, axis=1) for k in kernel])
-    minutes = np.median([np.cumsum(log['seconds'])[WINDOW - 1:] for log in logs], axis=0) / 60
+    minutes = statistics.median(seconds) * np.arange(WINDOW, len(logs[0]['pose']) + 1) / 60
     low, mid, high = np.percentile(error, [25, 50, 75], axis=0)
     return minutes, mid, low, high
 
@@ -282,13 +301,14 @@ def draw_results(plt, cost, curves, starts, path):
     """Fig. 2: cost of an update, pose error against training time, and predicted poses on the acquired views."""
     fig, (left, mid, right) = plt.subplots(1, 3, figsize=(7.16, 1.72), layout='constrained', width_ratios=(1.35, 1.15, 0.85))
     arms = dict(native=('Native', COLORS[BASE]), fourier=('PoU-FVR', COLORS[HYBRID]))
+    scale = 1.03 * max(1000 * sum(c[part] for part in SEGMENTS) for c in cost.values())
     names = dict(target='Target\nrender', network=None, prediction='Predicted-\npose render', rest='Backward,\nother')
     for y, (arm, (_, color)) in enumerate(arms.items()):
         x, fill = 0.0, dict(target='#b9d5f5', network='#8f8f8f', prediction=color, rest='#dcdcdc')
         for part in SEGMENTS:
             ms = 1000 * cost[arm][part]
             left.barh(y, ms, left=x, height=0.5, color=fill[part], edgecolor='white', linewidth=0.8)
-            if ms > 100:
+            if ms > 0.1 * scale:
                 left.text(x + ms / 2, y, f'{ms:.0f}', ha='center', va='center', fontsize=7, color='white' if (arm, part) == ('native', 'prediction') else INK)
             elif part == 'prediction':
                 left.annotate(f'{ms:.0f}', (x + ms / 2, y - 0.25), xytext=(x + ms / 2, y - 0.38), ha='center', va='bottom', fontsize=7,
@@ -297,7 +317,7 @@ def draw_results(plt, cost, curves, starts, path):
                 left.text(x + ms / 2, y - 0.32, names[part], ha='center', va='bottom', fontsize=6.5, linespacing=0.95)
             x += ms
     left.set_yticks(range(2), [name for name, _ in arms.values()])
-    left.set(ylim=(1.45, -1.0), xlim=(0, 1030), xlabel='Time per training update (ms)')
+    left.set(ylim=(1.45, -1.0), xlim=(0, scale), xlabel='Time per training update (ms)')
     left.tick_params(axis='y', length=0)
     left.spines['left'].set_visible(False)
     for arm, (name, color) in arms.items():
@@ -305,9 +325,10 @@ def draw_results(plt, cost, curves, starts, path):
         mid.fill_between(minutes, low, high, color=color, alpha=0.18, lw=0)
         mid.plot(minutes, middle, color=color, lw=1.4)
         mid.plot(minutes[-1], middle[-1], 'o', ms=4.5, color=color, mec='white', mew=0.6, clip_on=False)
-        mid.annotate(f'{name}, {minutes[-1]:.0f} min', (minutes[-1], middle[-1]), xytext=(0, -8), textcoords='offset points', ha='center', va='top', fontsize=7)
+        mid.annotate(f'{name}, {minutes[-1]:.0f} min', (minutes[-1], middle[-1]), xytext=(6, -8), textcoords='offset points', ha='right', va='top', fontsize=7)
     mid.set_yscale('log')
-    mid.set(xlabel='Training time (min)', ylabel='Training pose error (mm)', xlim=(0, 38), ylim=(28, 420))
+    mid.set(xlabel='Training time (min)', ylabel='Training pose error (mm)', xlim=(0, 1.13 * max(c[0][-1] for c in curves.values())), ylim=(28, 420))
+    mid.xaxis.set_major_locator(plt.MaxNLocator(5, integer=True))
     mid.set_yticks([30, 50, 100, 200, 400], ['30', '50', '100', '200', '400'])
     mid.minorticks_off()
     draw_predictions(right, starts)
@@ -471,8 +492,9 @@ def run(args):
     for (dataset, subject, view, tier), value in recorded.items():
         if abs(starts[dataset, subject, view][tier == 'fourier'] - value) > rf.POSE_TOLERANCE_MM:
             raise ValueError(f'{dataset} {subject} {view}: exp65 and exp67 disagree on the start')
-    costs = {arm: update_cost(logs(runs[2000], arm)) for arm in TRAINERS}
-    curves = {arm: curve(logs(runs[2000], arm)) for arm in TRAINERS}
+    times = args.training_root / TIMES
+    costs, seconds = training_times(json.loads(times.read_text(encoding='utf-8')), runs[2000])
+    curves = {arm: curve(logs(runs[2000], arm), seconds[arm]) for arm in TRAINERS}
     cosines = gate(json.loads(rf.GRADIENTS.read_text(encoding='utf-8')))
 
     plt, figures = style(), args.out_dir / 'figures'
@@ -493,16 +515,18 @@ def run(args):
          **{name: cf.pair((control['success'][arm], control['n'])) for name, arm in (('VCtlC', BASE), ('VCtlH', HYBRID), ('VCtlR', cf.CONTROL))},
          **{f'Gate{name}{part}': f'{v:.2f}'.replace('-', '$-$') for dataset, name in (('deepfluoro', 'Pelvis'), ('femur', 'Femur'))
             for part, v in zip(('Rot', 'Trans'), cosines[dataset])},
-         'CurveRatio': cf.span(ratio, 2), 'VCtlSpeed': f"{control['pipeline_ratio']['median']:.1f}"}
+         'CostPredictionRatio': f"{costs['native']['prediction'] / costs['fourier']['prediction']:.0f}", 'CurveRatio': cf.span(ratio, 2), 'VCtlSpeed': f"{control['pipeline_ratio']['median']:.1f}"}
 
     write_lf(args.evidence, json.dumps(dict(
         schema='DFVR-EMBC-LEARNING-FIGURES-1',
         inputs=dict(exp67_summary=text_digest(args.summary.resolve()), exp67_views=sha256(args.views_zip), exp67_views_femur04=VIEWS[1],
-                    stage=sha256(args.stage), gradients=sha256(rf.GRADIENTS), training={str(k): v[1] for k, v in BUDGETS.items()}, **sources),
+                    stage=sha256(args.stage), gradients=sha256(rf.GRADIENTS), training_times=text_digest(times), training={str(k): v[1] for k, v in BUDGETS.items()}, **sources),
         excluded=dict(case=SHARED_WITH_ARRAY, starts=2, reason='identical to a pair of the related Array manuscript',
                       outcomes={r['tier']: outcomes(r) for r in views if r['case_id'] == SHARED_WITH_ARRAY}),
         omitted='pelvic starts around the reference pose, which the Array manuscript evaluates',
-        update_cost_s=costs, gate_cosines=cosines, pose_error_ratio_per_update=dict(low=float(ratio.min()), high=float(ratio.max())),
+        update_cost_s=costs, update_cost_in_reproducibility_mode_s={arm: update_cost(logs(runs[2000], arm)) for arm in TRAINERS},
+        training_note='the networks were trained, and training_s measured, in the reproducibility mode; update_cost_s was measured without it',
+        gate_cosines=cosines, pose_error_ratio_per_update=dict(low=float(ratio.min()), high=float(ratio.max())),
         training={str(k): {' '.join(key): {a: dict(training_s=v['training_s'], held_out_mm=v['held_out_mm']) for a, v in arms.items()}
                            for key, arms in runs[k].items()} for k in runs},
         view_starts_mm={str(k): {' '.join(key): v for key, v in view_starts(runs[k]).items()} for k in runs},

@@ -6,7 +6,8 @@
       --vessels prior-codex-results-20261209.json \
       --exp64 outputs/refinement-budget-20261205/femur04-repeat/final/exp64/summary.json \
       --exp65 outputs/refinement-budget-20261205/femur04-repeat/final/exp65/summary.json \
-      --exp68 outputs/refinement-budget-20261205/femur04-repeat/final/exp68/summary.json
+      --exp68 outputs/refinement-budget-20261205/femur04-repeat/final/exp68/summary.json \
+      --exp77 outputs/refinement-budget-20261205/training-times/final/summary.json
 
 Every number comes from those seven files and the pelvis case list (--dfviews); the basename and SHA-256 of all
 eight go into the evidence JSON.
@@ -23,7 +24,8 @@ Multi-start search (biplanar, reference-centred starts, success = final mTRE < 2
     (direct_worker_speedup).
 Learned initialization: exp64's (500 updates) and exp65's (2000 updates) nine-patient summaries (native- vs
 Fourier-trained XVR, both refined natively), on the same patients and views; exp68's control at 2000 updates, trained
-without the image loss on exp65's samples, next to exp65's archived rows.
+without the image loss on exp65's samples, next to exp65's archived rows. Training times and the speed-ups that contain them
+come from exp77, because those runs trained in PyTorch's reproducibility mode, which slows XVR's own renderer.
 """
 import argparse
 import hashlib
@@ -36,11 +38,12 @@ from pathlib import Path, PureWindowsPath
 
 ROOT = Path(__file__).resolve().parents[1]
 PAPER = ROOT / 'paper' / 'embc2027'
-EVIDENCE = ROOT / 'docs/evidence/2026-12-25-pipeline-numbers.json'
+EVIDENCE = ROOT / 'docs/evidence/2026-12-30-pipeline-numbers.json'
 DFVIEWS = ROOT / 'docs/evidence/2026-12-02-dfviews.json'
 SCHEMA54 = 'DFVR-EXP54-SUCCESS-LEVERS-1'
 SCHEMA66 = 'DFVR-EXP66-BONE-PIPELINE-1'
 SCHEMA68 = 'DFVR-EXP68-POSE-ONLY-1'
+SCHEMA77 = 'DFVR-EXP77-TRAINING-TIME-1'
 READING68 = 'image term not shown to be needed'  # the outcome that the manuscript describes: no interval above 0, both below MARGIN68
 MARGIN68 = 0.10
 BASE, HYBRID, CONTROL = 'spatial-C64', 'hybrid-SDS-SH80', 'spatial-SDS-SH80'
@@ -409,6 +412,27 @@ def load_exp68(path, long):
     return out
 
 
+def retime(path, budgets):
+    """Replace the speed-ups of exp64's and exp65's summaries, which contain training in the reproducibility mode, by exp77's.
+
+    exp77 repeats the ratios of the runs that it was computed from; they must be those of `budgets`. Returns the seconds of a pose-only update.
+    """
+    s = read_json(Path(path).read_text(encoding='utf-8'))
+    if s.get('schema') != SCHEMA77:
+        raise ValueError(f'exp77 summary has schema {s.get("schema")!r}')
+    if s['formula_within_limit'] is not True or s['keep_claim'] is not True:
+        raise ValueError('exp77 did not pass its check of the formula or of the claim')
+    for x in budgets:
+        times = s['budgets'][str(x['steps'])]
+        for k in ('deepfluoro', 'femur', 'pooled'):
+            for field, name in (('training_ratio', 'training_ratio'), ('pipeline_ratio', 'time_ratio')):
+                old, new = (ratio(times[era][k][name], f'exp77 {era} {k} {name}') for era in ('old', 'new'))
+                if any(abs(old[v] - x[k][field][v]) > 1e-9 for v in ('median', 'min', 'max')):
+                    raise ValueError(f'exp77 {k} {name} at {x["steps"]} updates was computed from other runs')
+                x[k][f'{field}_in_reproducibility_mode'], x[k][field] = x[k][field], new
+    return finite(s['cost']['pose']['update'], 'pose step', True)
+
+
 def rng(d, digits=1):
     return f'{d["min"]:.{digits}f}--{d["max"]:.{digits}f}'
 
@@ -542,7 +566,7 @@ def make_figure(bone, vessels, path):
 
 
 def write_all(inputs, out_dir, evidence_path, femur_subjects, vessel_subjects, figure=True):
-    """inputs: exp54, exp66, exp66_summary, vessels, exp64, exp65, exp68 and dfviews paths. The macro file is written last,
+    """inputs: exp54, exp66, exp66_summary, vessels, exp64, exp65, exp68, exp77 and dfviews paths. The macro file is written last,
     after figure and evidence."""
     dfviews = read_json(Path(inputs['dfviews']).read_text(encoding='utf-8'))
     pelvis_ids = [c['id'] for c in dfviews['deepfluoro_extra_views']['cases']]
@@ -556,6 +580,7 @@ def write_all(inputs, out_dir, evidence_path, femur_subjects, vessel_subjects, f
     xvr, xvr_long = load_exp64(inputs['exp64'], 500), load_exp64(inputs['exp65'], 2000)
     same_cohort(xvr, xvr_long)
     pose = load_exp68(inputs['exp68'], xvr_long)
+    pose['step_s_in_reproducibility_mode'], pose['step_s'] = pose['step_s'], dict(pose=retime(inputs['exp77'], (xvr, xvr_long)))
     m = macros(bone, vessels, xvr, xvr_long, pose, agree)
     if figure:
         make_figure(bone, vessels, Path(out_dir) / 'figures' / 'fig2_pipeline.pdf')
@@ -570,7 +595,8 @@ def write_all(inputs, out_dir, evidence_path, femur_subjects, vessel_subjects, f
                                   'not re-thresholded here; every start completed (failed = 0)',
                     learned_initialization={'500': xvr, '2000': xvr_long, '2000 without image loss': pose},
                     pose_only='difference = image-trained minus pose-only success; held-out ratio = pose-only / image-trained error; '
-                              'exp68 ran in its own session, so its time per update is not a controlled comparison', macros=m)
+                              'its time per update is from exp77, which timed all three networks in one session',
+                    training_times='exp77: without the reproducibility mode in which the networks were trained', macros=m)
     write_lf(evidence_path, json.dumps(evidence, indent=2) + '\n')
     lines = ['% Generated by experiments/make_embc2027_pipeline_numbers.py; do not edit by hand.']
     lines += [f'\\newcommand{{\\{k}}}{{{v}}}' for k, v in m.items()]
@@ -587,12 +613,13 @@ def main():
     p.add_argument('--exp64', type=Path, required=True, help='exp64 final/summary.json (500 updates)')
     p.add_argument('--exp65', type=Path, required=True, help='exp65 final/summary.json (2000 updates)')
     p.add_argument('--exp68', type=Path, required=True, help='exp68 final/summary.json (2000 updates without the image loss)')
+    p.add_argument('--exp77', type=Path, required=True, help='exp77 final/summary.json (training times without the reproducibility mode)')
     p.add_argument('--dfviews', type=Path, default=DFVIEWS, help='frozen DeepFluoro pair list (pelvis cases)')
     p.add_argument('--out-dir', type=Path, default=PAPER)
     p.add_argument('--evidence', type=Path, default=EVIDENCE)
     args = p.parse_args()
     inputs = dict(exp54=args.exp54, exp66=args.exp66, exp66_summary=args.exp66_summary, vessels=args.vessels,
-                  exp64=args.exp64, exp65=args.exp65, exp68=args.exp68, dfviews=args.dfviews)
+                  exp64=args.exp64, exp65=args.exp65, exp68=args.exp68, exp77=args.exp77, dfviews=args.dfviews)
     m = write_all(inputs, args.out_dir, args.evidence, FEMUR_SUBJECTS, VESSEL_SUBJECTS)
     print('WROTE', args.out_dir / 'pipeline_numbers.tex', 'and', args.evidence, '|', len(m), 'macros')
 
