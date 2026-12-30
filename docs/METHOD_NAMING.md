@@ -27,21 +27,21 @@ and initialization protocol alongside the identifier.
 
 ## Citing the software
 
-The verified release is **Diff-FVR v1.2.0**, released 15 November 2026:
+The current release is **Diff-FVR v1.3.0**, released 30 December 2026:
 
-- Release: <https://github.com/pareelamre/diff-fvr/releases/tag/v1.2.0>
-- Source commit: `73c60bec9ef5b9951e25d9e0df11c919ffa097f9`
+- Release: <https://github.com/pareelamre/diff-fvr/releases/tag/v1.3.0>
+- Source commit: the one that tag `v1.3.0` points to
 - Machine-readable metadata: `CITATION.cff` at the cited release.
 
 Suggested software citation:
 
 > Amre, P. (2026). Diff-FVR: Differentiable Fourier Volume Rendering for 3D-2D
-> Registration (Version 1.2.0) [Computer software].
-> https://github.com/pareelamre/diff-fvr/releases/tag/v1.2.0
+> Registration (Version 1.3.0) [Computer software].
+> https://github.com/pareelamre/diff-fvr/releases/tag/v1.3.0
 
-The working-tree citation metadata was corrected after the release; the tag's
-original CFF may still say 1.1.1. Cite the release URL and exact source commit
-until a subsequent release includes the corrected metadata. Do not rewrite the tag.
+For work done with v1.2.0 (15 November 2026), cite that release and commit
+`73c60bec9ef5b9951e25d9e0df11c919ffa097f9`. The CFF inside that tag may still say
+1.1.1; do not rewrite the tag.
 
 No DOI or accepted journal article is asserted by this citation. If an archive
 later assigns a DOI, add its verified identifier. Cite upstream DiffDRR and

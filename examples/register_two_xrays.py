@@ -1,25 +1,22 @@
 """Register a CT volume to two X-rays, on a small phantom that this script makes itself (no downloads).
 
-    pip install "diff-fvr[registration] @ git+https://github.com/pareelamre/diff-fvr"
-    python examples/register_two_xrays.py [--picture result.png]
+    pip install "diff-fvr[registration]"
+    python register_two_xrays.py [--picture result.png]
 
-On a CPU this takes about a minute and 1.5 GB of memory at the small size used here. With your own data, keep the defaults
+On a CPU this takes one to three minutes and 1.5 GB of memory at the small size used here. With your own data, keep the defaults
 (search='full', height=256) and run on a CUDA GPU. Conventions: see ``fvr.registration``.
 """
 import argparse
 from pathlib import Path
-import sys
 import tempfile
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))  # run from a checkout without installing
+import torch
+import torchio as tio
+from diffdrr.data import read
+from diffdrr.drr import DRR
+from diffdrr.pose import RigidTransform, convert
 
-import torch  # noqa: E402
-import torchio as tio  # noqa: E402
-from diffdrr.data import read  # noqa: E402
-from diffdrr.drr import DRR  # noqa: E402
-from diffdrr.pose import RigidTransform, convert  # noqa: E402
-
-from fvr import CameraView, register_two_views  # noqa: E402
+from fvr import CameraView, register_two_views
 
 SDD, SIZE, DELX = 1020.0, 64, 3.6  # source-to-detector mm, pixels, mm per pixel
 

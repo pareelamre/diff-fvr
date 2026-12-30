@@ -284,7 +284,7 @@ class OptionalPackages(unittest.TestCase):
         done = subprocess.run([sys.executable, '-c', code], cwd=ROOT, capture_output=True, text=True, timeout=300)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(done.stdout.count('needs the package "torch"'), 2, done.stdout)
-        self.assertIn('pip install "diff-fvr[registration] @ git+https://github.com/pareelamre/diff-fvr"', done.stdout)
+        self.assertIn('pip install "diff-fvr[registration]"', done.stdout)
 
 
 @unittest.skipIf(exp32 is None or not HAS_NANODRR, 'needs torch, diffdrr and nanodrr')
