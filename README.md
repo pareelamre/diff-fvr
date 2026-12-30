@@ -16,7 +16,7 @@
 
 | Goal | Start here |
 |---|---|
-| Try it in a minute, without data or GPU | [Try it](#try-it) |
+| Try it without data or a GPU | [Try it](#try-it) |
 | Register your own CT to two X-rays | [Use your own images](#use-your-own-images) |
 | Train an [XVR](https://github.com/eigenvivek/xvr) pose network with Fourier images | [Train XVR](#train-xvr-with-fourier-images) |
 | Work with parallel-beam images on the command line | [Command line](#command-line-parallel-beam) |
@@ -24,7 +24,7 @@
 
 ## Try it
 
-You need Python 3.10 or later. In a virtual environment:
+You need Python 3.10 or later. The download is about 190 MB because it includes the study results; PyTorch comes on top. In a virtual environment:
 
 ```bash
 git clone --depth 1 https://github.com/pareelamre/diff-fvr.git
