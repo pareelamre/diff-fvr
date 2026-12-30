@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Shared test set:** [`benchmarks/fixed-starts/`](benchmarks/fixed-starts/README.md) has 312 fixed starting poses on public pelvis and femur X-rays and one scoring script, for comparing registration methods. It is not part of the package.
+- **Corrected description of `register_two_views`:** image columns grow along **minus** the first column of the pose, and the central ray meets the detector at column `(N-1)/2 + x0/delx`. The text of 1.3.0 had both the other way round. The function itself is unchanged. If you prepared images by that text and not with DiffDRR, mirror them left to right.
+
 ## 1.3.0 (30 December 2026)
 
 ### New
