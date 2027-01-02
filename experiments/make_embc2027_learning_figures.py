@@ -33,7 +33,7 @@ from experiments.exp71_femur04_repeat import PATIENT, ROSTER, RUNS, is_patient
 from experiments.make_embc2027_pipeline_numbers import BASE, COLORS, HYBRID, INK, MUTED, RULE, SUCCESS_MM, save, sha256, style, write_lf
 
 ROOT = Path(__file__).resolve().parents[1]
-EVIDENCE = ROOT / 'docs/evidence/2026-12-30-learning-figures.json'
+EVIDENCE = ROOT / 'docs/evidence/2027-01-02-learning-figures.json'
 REFERENCE = ROOT / 'docs/evidence/2026-12-22-learning-figures.json'  # published counts of the starts around the reference pose
 MATCHED, XVR = cf.MATCHED, 'xvr-single-view'
 SHARED_WITH_ARRAY = 'deepfluoro_subject03_010-016'
@@ -55,8 +55,8 @@ TIMES, SCHEMA77 = 'training-times/final/summary.json', 'DFVR-EXP77-TRAINING-TIME
 SKIP = 10  # updates left out of the cost, as in the runs' own steady_step_s
 WINDOW = 50  # updates in the running median of the training pose error
 POSE_WEIGHT = 0.01
-EDGES = (0, 20, 40, 80, np.inf)  # mm of initial mTRE; chosen after the outcomes were known
-LIMITS = (1.3, 300)  # mm, axes of the predicted poses
+EDGES = (0, 20, 40, np.inf)  # mm of initial mTRE; chosen after the outcomes were known. Only 3 of 180 starts lie above 80 mm
+LIMITS = (1, 300)  # mm, axes of the predicted poses
 TEXT = {BASE: '#1a62b8', HYBRID: '#b8480c'}  # darker shades of COLORS, readable as small text
 METHODS = (XVR, BASE, MATCHED, HYBRID)
 GRADIENT_NOTE = ('Rotation gradients', 'of the image loss', 'disagree (femur,', 'median cosine)')
@@ -251,7 +251,7 @@ def draw_training(plt, s, stage):
         s.text(6.32, middle - 0.15 + 0.17 * k, line, ha='center')
     for x0, x1 in ((1.05, 1.28), (2.10, 2.39), (2.99, 3.22), (3.88, 4.20), (5.02, 5.50)):
         s.arrow(x0, x1, middle)
-    low = top + side + 0.33  # the gradient path
+    low = top + side + 0.31  # the gradient path
     s.bg.plot([6.32, 6.32, 2.69], [middle + 0.24, low, low], color=MUTED, lw=0.9, ls=(0, (3, 2)))
     s.bg.annotate('', xy=(2.69, middle + 0.34), xytext=(2.69, low), arrowprops=dict(arrowstyle='-|>', color=MUTED, lw=0.9, shrinkA=0, shrinkB=0,
                                                                                     mutation_scale=8))
@@ -261,14 +261,14 @@ def draw_training(plt, s, stage):
 
 def draw_method(plt, stage, row, points, cosine, path):
     """Fig. 1: both uses of the Fourier renderer, training and registration, above the contrast bases and the gradient check."""
-    s, middle, low = rf.Sheet(plt, 7.16, 4.42), 1.55, 3.36
+    s, middle, low = rf.Sheet(plt, 7.16, 4.36), 1.51, 3.31
     draw_training(plt, s, stage)
-    rf.draw_pipeline(plt, s, stage['xray'], row, points, middle, 'b', 'Registration: Fourier-first search, shown on a pelvic development start')
+    rf.draw_pipeline(plt, s, stage['xray'], row, points, middle, 'b', 'Registration: Fourier-first search (example from the development data)')
     rf.draw_caching(s, stage, low, 'c', formula=False)
     rf.draw_gradients(s, cosine, low, GRADIENT_NOTE, 'd')
     for y in (middle - 0.03, low - 0.05):
         s.bg.plot([0.02, 7.14], [y] * 2, color=RULE, lw=0.6)
-    s.bg.plot([5.25] * 2, [low, 4.40], color=RULE, lw=0.6)
+    s.bg.plot([5.25] * 2, [low, 4.34], color=RULE, lw=0.6)
     save(s.fig, path)
     plt.close(s.fig)
 
@@ -278,23 +278,21 @@ def draw_predictions(ax, starts):
     if any(n == f for n, f in starts.values()):
         raise ValueError('a view on which both networks are equally close has no color')
     ax.plot(LIMITS, LIMITS, color=MUTED, lw=0.7, zorder=0)
-    for dataset, mark, label in (('deepfluoro', 'o', 'Pelvis'), ('femur', '^', 'Femur')):
+    for dataset, mark in (('deepfluoro', 'o'), ('femur', '^')):  # explained in the caption: a legend would touch the points
         for color, wins in ((COLORS[BASE], lambda n, f: n < f), (COLORS[HYBRID], lambda n, f: f < n)):
             xy = np.array([v for key, v in starts.items() if key[0] == dataset and wins(*v)]).reshape(-1, 2)
             if xy.size and (xy.min() < LIMITS[0] or xy.max() > LIMITS[1]):
                 raise ValueError(f'{dataset}: a predicted pose lies outside the axes')
             ax.plot(*xy.T, mark, ms=3.0, color=color, mfc=color if mark == 'o' else 'white', mec=color if mark == '^' else 'white', mew=0.7 if mark == '^' else 0.3, ls='none')
-        ax.plot([], [], mark, ms=3.0, mfc=MUTED if mark == 'o' else 'white', mec=MUTED, mew=0.6, ls='none', label=label)
     count, total = closer(starts)['views']
-    ax.text(0.03, 0.97, f'Native closer:\n{total - count} of {total}', transform=ax.transAxes, ha='left', va='top', fontsize=6.5, linespacing=1.05, color=TEXT[BASE])
-    ax.text(1.0, 0.285, f'PoU-FVR\ncloser:\n{count} of {total}', transform=ax.transAxes, ha='right', va='top', fontsize=6.5, linespacing=1.05, color=TEXT[HYBRID])
+    ax.text(0.03, 0.97, f'Native closer:\n{total - count} of {total}', transform=ax.transAxes, ha='left', va='top', fontsize=6.5, linespacing=1.15, color=TEXT[BASE])
+    ax.text(1.0, 0.02, f'PoU-FVR closer:\n{count} of {total}', transform=ax.transAxes, ha='right', va='bottom', fontsize=6.5, linespacing=1.15, color=TEXT[HYBRID])
     ax.set(xscale='log', yscale='log', xlim=LIMITS, ylim=LIMITS, aspect='equal')
     ax.set_xlabel('Native-trained (mm)', color=TEXT[BASE])
     ax.set_ylabel('PoU-FVR-trained (mm)', color=TEXT[HYBRID])
     for axis in (ax.set_xticks, ax.set_yticks):
-        axis([2, 10, 50, 200], ['2', '10', '50', '200'])
+        axis([1, 10, 100], ['1', '10', '100'])
     ax.minorticks_off()
-    ax.legend(frameon=False, fontsize=6.5, loc='upper left', bbox_to_anchor=(0, 0.79), handletextpad=0.1, borderpad=0, borderaxespad=0.1, labelspacing=0.2)
 
 
 def draw_results(plt, cost, curves, starts, path):
@@ -302,7 +300,7 @@ def draw_results(plt, cost, curves, starts, path):
     fig, (left, mid, right) = plt.subplots(1, 3, figsize=(7.16, 1.72), layout='constrained', width_ratios=(1.35, 1.15, 0.85))
     arms = dict(native=('Native', COLORS[BASE]), fourier=('PoU-FVR', COLORS[HYBRID]))
     scale = 1.03 * max(1000 * sum(c[part] for part in SEGMENTS) for c in cost.values())
-    names = dict(target='Target\nrender', network=None, prediction='Predicted-\npose render', rest='Backward,\nother')
+    names = dict(target='Target\nrender', network=None, prediction='Prediction\nrender', rest='Backward pass\nand other')
     for y, (arm, (_, color)) in enumerate(arms.items()):
         x, fill = 0.0, dict(target='#b9d5f5', network='#8f8f8f', prediction=color, rest='#dcdcdc')
         for part in SEGMENTS:
@@ -314,7 +312,7 @@ def draw_results(plt, cost, curves, starts, path):
                 left.annotate(f'{ms:.0f}', (x + ms / 2, y - 0.25), xytext=(x + ms / 2, y - 0.38), ha='center', va='bottom', fontsize=7,
                               arrowprops=dict(arrowstyle='-', color=MUTED, lw=0.6, shrinkA=0, shrinkB=0))
             if arm == 'native' and names[part]:
-                left.text(x + ms / 2, y - 0.32, names[part], ha='center', va='bottom', fontsize=6.5, linespacing=0.95)
+                left.text(x + ms / 2, y - 0.32, names[part], ha='center', va='bottom', fontsize=6.5, linespacing=1.15)
             x += ms
     left.set_yticks(range(2), [name for name, _ in arms.values()])
     left.set(ylim=(1.45, -1.0), xlim=(0, scale), xlabel='Time per training update (ms)')
@@ -325,14 +323,14 @@ def draw_results(plt, cost, curves, starts, path):
         mid.fill_between(minutes, low, high, color=color, alpha=0.18, lw=0)
         mid.plot(minutes, middle, color=color, lw=1.4)
         mid.plot(minutes[-1], middle[-1], 'o', ms=4.5, color=color, mec='white', mew=0.6, clip_on=False)
-        mid.annotate(f'{name}, {minutes[-1]:.0f} min', (minutes[-1], middle[-1]), xytext=(6, -8), textcoords='offset points', ha='right', va='top', fontsize=7)
+        mid.text(minutes[-1] + 0.5, 35, f'{name}, {minutes[-1]:.0f} min', ha='right', va='center', fontsize=7, color=TEXT[BASE if arm == 'native' else HYBRID])
     mid.set_yscale('log')
     mid.set(xlabel='Training time (min)', ylabel='Training pose error (mm)', xlim=(0, 1.13 * max(c[0][-1] for c in curves.values())), ylim=(28, 420))
     mid.xaxis.set_major_locator(plt.MaxNLocator(5, integer=True))
     mid.set_yticks([30, 50, 100, 200, 400], ['30', '50', '100', '200', '400'])
     mid.minorticks_off()
     draw_predictions(right, starts)
-    for ax, letter, title in ((left, 'a', 'Cost of one update'), (mid, 'b', 'Same samples, less time'), (right, 'c', 'Predicted poses')):
+    for ax, letter, title in ((left, 'a', 'Cost of one update'), (mid, 'b', 'Pose error in training'), (right, 'c', 'Predicted poses')):
         ax.set_title(f'({letter}) {title}', fontsize=8.5, fontweight='bold', loc='left')
     save(fig, path)
     plt.close(fig)
@@ -351,15 +349,15 @@ def draw_registration(plt, cohorts, path):
             handles[method], = ax.plot(*zip(*points), marker=mark, ms=4.2 if method != XVR else 3.4, lw=1.2, ls=dash, color=color, mfc=face,
                                        mec=color if face == 'white' else 'white', mew=0.9 if face == 'white' else 0.5, clip_on=False, label=name,
                                        zorder=3 + (method == HYBRID))
-        ax.set_xticks(range(len(bins)), [(f"{b['low']}–{b['high']}" if np.isfinite(b['high']) else f"≥{b['low']}") + f"\nn={b['n']}" for b in bins])
+        ax.set_xticks(range(len(bins)), [(f"{b['low']}–{b['high']}" if np.isfinite(b['high']) else f"≥{b['low']}") + f"\nn = {b['n']}" for b in bins])
         ax.set(xlim=(-0.35, len(bins) - 0.65), ylim=(0, 104))
         ax.set_yticks([0, 50, 100], ['0', '50', '100'] if k == 0 else [])
         ax.tick_params(labelsize=7, pad=1.5)
         ax.grid(axis='y', lw=0.5, color=RULE)
         ax.set_axisbelow(True)
         s.text(x + width / 2, 0.47, label, ha='center', va='bottom', fontsize=7.5, fontweight='bold')
-    s.text(0.08, 0.87, 'Below 2 mm (%)', rotation=90, ha='center', va='center', fontsize=7)
-    s.text(1.93, 1.53, 'mTRE of the predicted pose (mm)', ha='center', fontsize=7)
+    s.text(0.08, 0.87, 'Starts solved (%)', rotation=90, ha='center', va='center', fontsize=7)
+    s.text(1.93, 1.53, 'Error of the predicted pose (mTRE, mm)', ha='center', fontsize=7)
     s.fig.legend(handles.values(), [LINES[m][0] for m in handles], loc='upper right', bbox_to_anchor=(1.0, 1.0), ncols=2, frameon=False,
                  fontsize=6.5, columnspacing=1.0, handlelength=2.0, handletextpad=0.4, labelspacing=0.15, borderpad=0.1)
     save(s.fig, path)

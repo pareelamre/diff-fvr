@@ -65,6 +65,10 @@ class Bins(unittest.TestCase):
         self.assertEqual([b['success'][H] for b in bins], [1, 1, 0])
         self.assertEqual([b['success'][lf.XVR] for b in bins], [1, 0, 0])
 
+    def test_figure_groups_every_start_from_40_mm_as_the_text_does(self):
+        bins = lf.error_bins([row(init=i, **{H: True, C: False, M: False}) for i in (19.9, 20.0, 40.0, 80.0, 500.0)])
+        self.assertEqual([(b['low'], b['high'], b['n']) for b in bins], [(0, 20, 1), (20, 40, 1), (40, np.inf, 3)])
+
     def test_refuses_a_start_outside_the_bins(self):
         with self.assertRaisesRegex(ValueError, 'outside'):
             lf.error_bins([row(init=50.0, **{H: True, C: True, M: True})], (0, 20, 40))
@@ -245,6 +249,12 @@ class Layout(unittest.TestCase):
         for expected in ('Spectral proposals', 'Fourier screening', 'Successive halving', '158 proposals, 0.8 s', '8 kept, 3.4 s', '31.7 mm mTRE', '1.2 mm mTRE'):
             self.assertIn(expected, words)
         self.check(fig, texts)
+        sheet = fig.axes[0]
+        rules = [sheet.transData.transform((0, line.get_ydata()[0]))[1] for line in sheet.lines if line.get_color() == lf.RULE and len(set(line.get_ydata())) == 1]
+        self.assertEqual(len(rules), 2)
+        for y in rules:
+            for name, b in boxes(texts):
+                self.assertFalse(b.y0 - 0.02 * fig.dpi < y < b.y1 + 0.02 * fig.dpi, f'a dividing line touches {name!r}')
         plt.close(fig)
 
     def test_training_figure_names_both_networks_and_how_often_each_is_closer(self):
@@ -253,8 +263,14 @@ class Layout(unittest.TestCase):
         curves = {arm: (minutes, 100 / minutes + 30, 90 / minutes + 30, 110 / minutes + 30) for arm in cost}
         starts = {('deepfluoro', 'subject02', '01'): (30.0, 10.0), ('deepfluoro', 'subject02', '02'): (40.0, 20.0), ('femur', 'subject02', '06'): (5.0, 20.0)}
         plt, fig = drawn(lf.draw_results, cost, curves, starts)
-        left, _, right = fig.axes
+        left, middle, right = fig.axes
+        self.assertEqual([t.get_text() for t in middle.texts], ['Native, 11 min', 'PoU-FVR, 11 min'])
+        self.assertEqual(len({t.get_position()[1] for t in middle.texts}), 1, 'the two times stand on different lines')
         self.assertEqual([t.get_text() for t in left.texts if t.get_text().isdigit()], ['47', '53', '222', '47', '7', '127'])
+        names = [t for t in left.texts if not t.get_text().isdigit()]
+        self.assertEqual([t.get_text().split('\n')[0] for t in names], ['Target', 'Prediction', 'Backward pass'])  # the words of Fig. 1(a)
+        for a, b in zip(names, names[1:]):
+            self.assertGreaterEqual(b.get_window_extent().x0 - a.get_window_extent().x1, 0.03 * fig.dpi, 'the names of two parts touch')
         self.check(fig, left.texts)
         self.assertEqual((right.get_xlabel(), right.get_ylabel()), ('Native-trained (mm)', 'PoU-FVR-trained (mm)'))
         words = [t.get_text().replace('\n', ' ') for t in right.texts]
@@ -262,7 +278,8 @@ class Layout(unittest.TestCase):
         self.assertIn('Native closer: 1 of 3', words)
         points = {(x, y): line.get_color() for line in right.lines if line.get_marker() in ('o', '^') for x, y in zip(*line.get_data())}
         self.assertEqual(points, {(30.0, 10.0): lf.COLORS[H], (40.0, 20.0): lf.COLORS[H], (5.0, 20.0): lf.COLORS[C]})
-        self.check(fig, [*right.texts, *right.get_legend().get_texts()])
+        self.assertIsNone(right.get_legend())  # the caption explains circles and triangles
+        self.check(fig, right.texts)
         plt.close(fig)
 
     def test_training_figure_refuses_a_tie_that_no_count_would_show(self):

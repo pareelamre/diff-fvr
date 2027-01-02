@@ -2,6 +2,9 @@
 
 Dated snapshots behind reported numbers. Corrections are listed here, and the old files stay as they were.
 
+`2027-01-02-learning-figures.json` corrects nothing: it differs from `2026-12-30-learning-figures.json` only in `bins`. Fig. 3 of the EMBC draft now
+shows three groups of starts, because only 3 of the 180 starts were more than 80 mm off.
+
 ## Correction, 2 January 2027: speed against NanoDRR
 
 The search was published as 3.1 (full) and 2.0 times (short) faster with PoU-FVR than with NanoDRR (exp75). That NanoDRR drew the full CT with 500 samples per ray. With the CT at half resolution and 64 samples,
