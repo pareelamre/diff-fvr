@@ -32,6 +32,9 @@ Pairs below 2 mm, main group (143 pairs, both X-rays never used before), and med
 
 ## What the short search does to the comparison with NanoDRR
 
+> Added on 2 January 2027: NanoDRR drew the full CT with 500 samples per ray here. With the CT at half resolution and 64 samples it is as fast as the Fourier renderer
+> ([speed check](../../../docs/plans/2026-12-31-exp78-speed-check.md)).
+
 As the plan expected, **the Fourier renderer's advantage shrinks**. Ten pairs, same GPU, median times; every search solved all ten from both starts:
 
 | Step | Fourier `full` (s) | NanoDRR `full` (s) | Fourier `slim` (s) | NanoDRR `slim` (s) |

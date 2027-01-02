@@ -100,6 +100,21 @@ class SourceArchive(unittest.TestCase):
         with tarfile.open(fileobj=io.BytesIO(raw)) as archive:
             self.assertEqual(sorted(m.name for m in archive.getmembers()), sorted(files))
 
+    def test_scripts_that_draw_figures_stay_out_unless_named(self):
+        import ast
+        import subprocess
+        from experiments.remote_exp64 import ROOT, source_archive
+        with tempfile.TemporaryDirectory() as tmp:
+            root = repository(tmp)
+            (root / 'experiments' / 'make_figure.py').write_text('C = 1\n')
+            subprocess.check_call(['git', '-C', str(root), 'add', 'experiments/make_figure.py'])
+            names = [sorted(source_archive(root, allow_dirty=True, extras=['docs/x.md', *more])[1]) for more in ([], ['experiments/make_figure.py'])]
+        self.assertEqual(names, [['docs/x.md', 'experiments/b.py', 'src/fvr/a.py'], ['docs/x.md', 'experiments/b.py', 'experiments/make_figure.py', 'src/fvr/a.py']])
+        for name in (n for n in source_archive(allow_dirty=True)[1] if n.endswith('.py') and not n.startswith('tests/')):  # nothing that is packed needs them
+            for node in ast.walk(ast.parse((ROOT / name).read_text(encoding='utf-8'))):
+                modules = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or '', *(f'{node.module}.{a.name}' for a in node.names)] if isinstance(node, ast.ImportFrom) else []
+                self.assertFalse([m for m in modules if m.startswith('experiments.make_')], name)
+
     def test_refuses_uncommitted_or_untracked_inputs(self):
         from experiments.remote_exp64 import source_archive
         with tempfile.TemporaryDirectory() as tmp:

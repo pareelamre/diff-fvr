@@ -1,0 +1,179 @@
+{
+ "schema": "DFVR-EXP81-INSTRUMENTS-1",
+ "phase": "practice",
+ "study": "pair-mask",
+ "passed": {
+  "wires": null,
+  "tools": null
+ },
+ "reached": {
+  "none": null,
+  "wires": null,
+  "tools": false
+ },
+ "every_limit": false,
+ "searched": 4,
+ "solved": {
+  "none": {
+   "deepfluoro": [
+    2,
+    2,
+    23
+   ],
+   "femur": [
+    2,
+    2,
+    28
+   ]
+  },
+  "wires": {
+   "deepfluoro": [
+    2,
+    2,
+    23
+   ],
+   "femur": [
+    2,
+    2,
+    26
+   ]
+  },
+  "tools": {
+   "deepfluoro": [
+    0,
+    2,
+    23
+   ],
+   "femur": [
+    1,
+    2,
+    26
+   ]
+  }
+ },
+ "patients": {
+  "none": {
+   "deepfluoro-subject01": [
+    2,
+    2
+   ],
+   "femur-subject01": [
+    2,
+    2
+   ]
+  },
+  "wires": {
+   "deepfluoro-subject01": [
+    2,
+    2
+   ],
+   "femur-subject01": [
+    2,
+    2
+   ]
+  },
+  "tools": {
+   "deepfluoro-subject01": [
+    0,
+    2
+   ],
+   "femur-subject01": [
+    1,
+    2
+   ]
+  }
+ },
+ "lost": {
+  "wires": [],
+  "tools": [
+   "deepfluoro_subject01_032-079",
+   "deepfluoro_subject01_063-080",
+   "femur_subject01_04-08"
+  ]
+ },
+ "only_with": {
+  "wires": [],
+  "tools": []
+ },
+ "start_mm": {
+  "none": {
+   "deepfluoro": 18.453466176986694,
+   "femur": 9.558180809020996
+  },
+  "wires": {
+   "deepfluoro": 83.0958366394043,
+   "femur": 25.27627468109131
+  },
+  "tools": {
+   "deepfluoro": 145.09519958496094,
+   "femur": 84.34308815002441
+  }
+ },
+ "largest_mm": {
+  "none": 1.0187181234359741,
+  "wires": 1.0430814027786255,
+  "tools": 100.54563903808594
+ },
+ "gpus": 1,
+ "source_archive_sha256": "96c231f4d0863edc696c8725deee5b74bd26cfb8080399e379851af344816fa4",
+ "repeated": [],
+ "stopped": {},
+ "rows": {
+  "deepfluoro_subject01_032-079": {
+   "none": {
+    "start_mm": 30.730012893676758,
+    "final_mm": 0.9248549342155457
+   },
+   "wires": {
+    "start_mm": 101.65486907958984,
+    "final_mm": 0.9438502788543701
+   },
+   "tools": {
+    "start_mm": 195.9641876220703,
+    "final_mm": 100.54563903808594
+   }
+  },
+  "deepfluoro_subject01_063-080": {
+   "none": {
+    "start_mm": 6.176919460296631,
+    "final_mm": 1.0187181234359741
+   },
+   "wires": {
+    "start_mm": 64.53680419921875,
+    "final_mm": 1.0430814027786255
+   },
+   "tools": {
+    "start_mm": 94.22621154785156,
+    "final_mm": 80.09031677246094
+   }
+  },
+  "femur_subject01_04-08": {
+   "none": {
+    "start_mm": 9.558180809020996,
+    "final_mm": 0.6235542297363281
+   },
+   "wires": {
+    "start_mm": 15.147653579711914,
+    "final_mm": 0.5631241798400879
+   },
+   "tools": {
+    "start_mm": 63.71438217163086,
+    "final_mm": 44.796634674072266
+   }
+  },
+  "femur_subject01_04-09": {
+   "none": {
+    "start_mm": 9.558180809020996,
+    "final_mm": 0.654892086982727
+   },
+   "wires": {
+    "start_mm": 35.4048957824707,
+    "final_mm": 0.6360172629356384
+   },
+   "tools": {
+    "start_mm": 104.97179412841797,
+    "final_mm": 0.5911992192268372
+   }
+  }
+ }
+}

@@ -2,13 +2,21 @@
 
 Every study behind this repository, newest first. The [README](../README.md#results) has the short version. Plans were written before the runs and are in [plans](plans/).
 
+## January 2027
+
+| Study | Finding | Record |
+|---|---|---|
+| Speed against DiffDRR (exp82) | The search takes 41 (full) and 19 times (short) as long with DiffDRR at 500 samples per ray, and 5.7 and 2.9 times at fast settings. All searches ended below 2 mm. | [plan and results](plans/2027-01-02-exp82-diffdrr-speed.md) |
+| Instruments in the X-ray (exp81) | Not solved: 5 of 52 practice pairs with simulated wires and tools, 51 without. Two remedies together give 41, below the limit set before. | [results](../outputs/refinement-budget-20261205/instruments/README.md) |
+
 ## December 2026
 
 | Study | Finding | Record |
 |---|---|---|
 | Pelvis and femur from predicted poses (exp67, exp71) | 180 starts on nine specimens: Fourier-first search 166 below 2 mm, spatial search 96. Femur04 repeated with the right X-ray conversion. | [results](../outputs/refinement-budget-20261205/femur04-repeat/README.md) |
 | Reference pose of Femur04 (exp76) | All three planned tests point to the archived reference pose as the likely cause of a common shift of about 2 mm. The published counts stay as they are. | [results](../outputs/refinement-budget-20261205/reference-check/README.md) |
-| Shorter search on new pelvis X-rays (exp75) | 143 of 143 pairs with the full and the short search; 9.0 against 3.3 s. The advantage over NanoDRR falls from 3.1 to 2.0 times. | [results](../outputs/refinement-budget-20261205/new-xrays/README.md) |
+| Speed against NanoDRR with fast settings (exp78, speed check) | With the CT at half resolution and 64 samples per ray, NanoDRR is as fast as PoU-FVR in the search (0.92 to 1.03 times its time, 14 pairs), and faster with setup. | [plan and results](plans/2026-12-31-exp78-speed-check.md) |
+| Shorter search on new pelvis X-rays (exp75) | 143 of 143 pairs with the full and the short search; 9.0 against 3.3 s. The advantage over NanoDRR with 500 samples per ray falls from 3.1 to 2.0 times; with fast settings there is none (exp78 above). | [results](../outputs/refinement-budget-20261205/new-xrays/README.md) |
 | XVR training times (exp77) | Nine specimens timed without PyTorch's reproducibility mode: PoU-FVR in the image loss makes training 1.52 (500 updates) and 1.62 times (2000) faster. | [results](../outputs/refinement-budget-20261205/training-times/README.md) |
 | Training without the image loss (exp68) | 53 of 91 views, the same as with PoU-FVR in the image loss. The image loss was not shown to be needed. | [results](../outputs/refinement-budget-20261205/femur04-repeat/final/exp68/report.md) |
 | Training images from PoU-FVR (exp70) | Three CTs, 2000 updates: Fourier images did no better than NanoDRR's. | [results](../outputs/refinement-budget-20261205/three-patients-2000-training-images/README.md) |
@@ -36,4 +44,4 @@ The active EMBC manuscript is maintained in the separate [manuscript repository]
 
 ## Branches
 
-`main` is the integration branch. Older topic branches are kept as provenance; [the consolidation record](reviews/2026-12-04-branch-consolidation.md) lists them.
+`main` is the integration branch. Topic branches are deleted after they are merged; a few older ones remain. [The consolidation record](reviews/2026-12-04-branch-consolidation.md) lists those of December 2026 and before.

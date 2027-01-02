@@ -1,0 +1,694 @@
+{
+ "experiment": "exp82",
+ "plan": "docs/plans/2027-01-02-exp82-diffdrr-speed.md",
+ "date": "2027-01-02",
+ "gpu": "Tesla T4",
+ "versions": {
+  "diff-fvr": "1.3.1",
+  "diffdrr": "0.6.1",
+  "nanodrr": "0.1.7",
+  "numpy": "2.4.6",
+  "torch": "2.14.1+cu130",
+  "triton": "3.8.0"
+ },
+ "program_sha256_of_the_run": "83d6052f9d156ca2cfe1620243769f2e0c69b5e1d5e178e9843a7d2719339e5c",
+ "note": "After the run only judge() changed: it refuses numbers that are not finite and also reports the ratio of the first runs.",
+ "files": {
+  "draw.json": "62408a182d60c464af297959eb1996404022bf86c3a54151daac674b68eab413",
+  "search.json": "37c5367f9cb3729368b42d29d363e22afd0c3fe3d0fe829b32be01f36b0e6ad6"
+ },
+ "draw": {
+  "deepfluoro/subject03": {
+   "128 px, 64 poses": {
+    "fourier": {
+     "ms": 17.01020000018616,
+     "edges": 0.9917870163917542,
+     "batch": 64
+    },
+    "diffdrr500": {
+     "ms": 592.434085999912,
+     "edges": 1.0,
+     "batch": 8
+    },
+    "diffdrr100": {
+     "ms": 147.47076300000117,
+     "edges": 0.9997735023498535,
+     "batch": 40
+    },
+    "diffdrr64": {
+     "ms": 61.097679999875254,
+     "edges": 0.999418318271637,
+     "batch": 64
+    },
+    "nanodrr500": {
+     "ms": 52.6874869999574,
+     "edges": 0.9958362579345703,
+     "batch": 64
+    },
+    "nanodrr64": {
+     "ms": 6.476373999930729,
+     "edges": 0.9964150190353394,
+     "batch": 64
+    }
+   },
+   "256 px, 64 poses, gradient": {
+    "fourier": {
+     "ms": 50.243312000020524,
+     "edges": 0.9839430451393127,
+     "batch": 64
+    },
+    "diffdrr500": {
+     "ms": 5313.187060000018,
+     "edges": 1.0,
+     "batch": 2
+    },
+    "diffdrr100": {
+     "ms": 1349.3166729999757,
+     "edges": 0.9995209574699402,
+     "batch": 10
+    },
+    "diffdrr64": {
+     "ms": 634.4768899998598,
+     "edges": 0.9987797737121582,
+     "batch": 16
+    },
+    "nanodrr500": {
+     "ms": 283.17135299994334,
+     "edges": 0.9954010248184204,
+     "batch": 64
+    },
+    "nanodrr64": {
+     "ms": 34.95707599995512,
+     "edges": 0.9965197443962097,
+     "batch": 64
+    }
+   },
+   "128 px, 16 poses, gradient": {
+    "fourier": {
+     "ms": 9.311491000062233,
+     "edges": 0.9912841320037842,
+     "batch": 16
+    },
+    "diffdrr500": {
+     "ms": 385.84516299988536,
+     "edges": 1.0,
+     "batch": 8
+    },
+    "diffdrr100": {
+     "ms": 105.82179400012137,
+     "edges": 0.9998216032981873,
+     "batch": 16
+    },
+    "diffdrr64": {
+     "ms": 47.427749999997104,
+     "edges": 0.99954754114151,
+     "batch": 16
+    },
+    "nanodrr500": {
+     "ms": 38.23542100008126,
+     "edges": 0.995808482170105,
+     "batch": 16
+    },
+    "nanodrr64": {
+     "ms": 7.4003869999614835,
+     "edges": 0.9963974356651306,
+     "batch": 16
+    }
+   }
+  },
+  "femur/subject03": {
+   "128 px, 64 poses": {
+    "fourier": {
+     "ms": 16.96250500003771,
+     "edges": 0.8303931951522827,
+     "batch": 64
+    },
+    "diffdrr500": {
+     "ms": 775.3945289998683,
+     "edges": 1.0,
+     "batch": 8
+    },
+    "diffdrr100": {
+     "ms": 208.93581400014227,
+     "edges": 0.9805484414100647,
+     "batch": 40
+    },
+    "diffdrr64": {
+     "ms": 68.1638699998075,
+     "edges": 0.9508606791496277,
+     "batch": 64
+    },
+    "nanodrr500": {
+     "ms": 96.44363199981854,
+     "edges": 0.9844104647636414,
+     "batch": 64
+    },
+    "nanodrr64": {
+     "ms": 9.747746000130064,
+     "edges": 0.9671835899353027,
+     "batch": 64
+    }
+   },
+   "256 px, 64 poses, gradient": {
+    "fourier": {
+     "ms": 49.19336900002236,
+     "edges": 0.6459034085273743,
+     "batch": 64
+    },
+    "diffdrr500": {
+     "ms": 6109.6445139999105,
+     "edges": 1.0,
+     "batch": 2
+    },
+    "diffdrr100": {
+     "ms": 1846.206144000007,
+     "edges": 0.9636080265045166,
+     "batch": 10
+    },
+    "diffdrr64": {
+     "ms": 709.79321599998,
+     "edges": 0.9415825605392456,
+     "batch": 16
+    },
+    "nanodrr500": {
+     "ms": 438.70104500001617,
+     "edges": 0.9839217066764832,
+     "batch": 64
+    },
+    "nanodrr64": {
+     "ms": 48.84198700005982,
+     "edges": 0.9539989233016968,
+     "batch": 64
+    }
+   },
+   "128 px, 16 poses, gradient": {
+    "fourier": {
+     "ms": 12.059050000061688,
+     "edges": 0.7840530276298523,
+     "batch": 16
+    },
+    "diffdrr500": {
+     "ms": 483.4886460000689,
+     "edges": 1.0,
+     "batch": 8
+    },
+    "diffdrr100": {
+     "ms": 147.40764299995135,
+     "edges": 0.9781864285469055,
+     "batch": 16
+    },
+    "diffdrr64": {
+     "ms": 46.99704599988763,
+     "edges": 0.9710677862167358,
+     "batch": 16
+    },
+    "nanodrr500": {
+     "ms": 58.40801099998316,
+     "edges": 0.9845384359359741,
+     "batch": 16
+    },
+    "nanodrr64": {
+     "ms": 8.022608999908698,
+     "edges": 0.967989981174469,
+     "batch": 16
+    }
+   }
+  },
+  "ljubljana/subject01": {
+   "192 x 248 px, 64 poses, gradient": {
+    "fourier": {
+     "ms": 248.70244800013097,
+     "edges": 0.9490329027175903,
+     "batch": 32
+    },
+    "diffdrr500": {
+     "ms": 6554.091903999961,
+     "edges": 1.0,
+     "batch": 2
+    },
+    "diffdrr100": {
+     "ms": 1454.605562000097,
+     "edges": 0.9570993185043335,
+     "batch": 14
+    },
+    "diffdrr64": {
+     "ms": 508.8523169999917,
+     "edges": 0.9186971783638,
+     "batch": 22
+    },
+    "diffdrr200": {
+     "ms": 3200.8949920000305,
+     "edges": 0.9967816472053528,
+     "batch": 7
+    }
+   }
+  }
+ },
+ "search": {
+  "faster_without_condition": true,
+  "diffdrr_over_fourier": {
+   "diffdrr64/full/deepfluoro": {
+    "pairs": 5,
+    "median": 5.820407547791009,
+    "median_first_run": 5.890366386284293,
+    "smallest": 5.502255288279841,
+    "largest": 6.167634918343282,
+    "fourier_s": 9.113260443999934,
+    "diffdrr_s": 53.48863316000006,
+    "lost": 0,
+    "gained": 0
+   },
+   "diffdrr64/full/femur": {
+    "pairs": 4,
+    "median": 5.3989342099065665,
+    "median_first_run": 5.423207419209612,
+    "smallest": 4.9021879044498915,
+    "largest": 5.675162592588908,
+    "fourier_s": 10.28987779199997,
+    "diffdrr_s": 55.24277667849992,
+    "lost": 0,
+    "gained": 0
+   },
+   "diffdrr64/short/deepfluoro": {
+    "pairs": 5,
+    "median": 3.065903647775938,
+    "median_first_run": 3.065903647775938,
+    "smallest": 2.6516199677343506,
+    "largest": 3.170374021949497,
+    "fourier_s": 3.2577013449999868,
+    "diffdrr_s": 10.018612373999986,
+    "lost": 0,
+    "gained": 0
+   },
+   "diffdrr64/short/femur": {
+    "pairs": 4,
+    "median": 2.76518584207846,
+    "median_first_run": 2.6280139845408486,
+    "smallest": 2.4996702563147126,
+    "largest": 2.877431834157911,
+    "fourier_s": 3.786377435999839,
+    "diffdrr_s": 10.370975571000145,
+    "lost": 0,
+    "gained": 0
+   },
+   "diffdrr500/full/deepfluoro": {
+    "pairs": 2,
+    "median": 40.720843421921685,
+    "median_first_run": 40.96994401242638,
+    "smallest": 39.992543651680634,
+    "largest": 41.44914319216274,
+    "fourier_s": 9.423418631000004,
+    "diffdrr_s": 383.471916857,
+    "lost": 0,
+    "gained": 0
+   },
+   "diffdrr500/full/femur": {
+    "pairs": 2,
+    "median": 42.84789498381052,
+    "median_first_run": 42.99479847680872,
+    "smallest": 41.002632990888,
+    "largest": 44.693156976733036,
+    "fourier_s": 10.511978798499968,
+    "diffdrr_s": 448.799837756,
+    "lost": 0,
+    "gained": 0
+   },
+   "diffdrr500/short/deepfluoro": {
+    "pairs": 2,
+    "median": 17.784939164362786,
+    "median_first_run": 17.784939164362786,
+    "smallest": 16.92855261290858,
+    "largest": 18.641325715816993,
+    "fourier_s": 3.524080148499934,
+    "diffdrr_s": 62.447427826500075,
+    "lost": 0,
+    "gained": 0
+   },
+   "diffdrr500/short/femur": {
+    "pairs": 2,
+    "median": 19.200230207145147,
+    "median_first_run": 17.65257415621648,
+    "smallest": 18.527517982863166,
+    "largest": 19.872942431427123,
+    "fourier_s": 3.921025202999772,
+    "diffdrr_s": 75.07286389050023,
+    "lost": 0,
+    "gained": 0
+   }
+  }
+ },
+ "pairs": [
+  {
+   "id": "deepfluoro_subject01_010-018",
+   "arm": "fourier",
+   "size": "short",
+   "search_s": 3.374331641000026,
+   "setup_s": 5.393643327000063,
+   "error_mm": 1.1354315191496287
+  },
+  {
+   "id": "deepfluoro_subject01_010-018",
+   "arm": "fourier",
+   "size": "full",
+   "search_s": 9.113260443999934,
+   "setup_s": 1.8045578930000374,
+   "error_mm": 1.1370187867627224
+  },
+  {
+   "id": "deepfluoro_subject01_010-018",
+   "arm": "diffdrr64",
+   "size": "short",
+   "search_s": 10.018612373999986,
+   "setup_s": 0.47365600299986,
+   "error_mm": 1.1387679375304522
+  },
+  {
+   "id": "deepfluoro_subject01_010-018",
+   "arm": "diffdrr64",
+   "size": "full",
+   "search_s": 53.53131702099995,
+   "setup_s": 0.5358146319999832,
+   "error_mm": 1.136696053832072
+  },
+  {
+   "id": "deepfluoro_subject02_006-091",
+   "arm": "fourier",
+   "size": "short",
+   "search_s": 3.2577013449999868,
+   "setup_s": 1.7940858500001013,
+   "error_mm": 0.7315289571288529
+  },
+  {
+   "id": "deepfluoro_subject02_006-091",
+   "arm": "fourier",
+   "size": "full",
+   "search_s": 9.069666335999955,
+   "setup_s": 1.8495553820000623,
+   "error_mm": 0.7311457699498263
+  },
+  {
+   "id": "deepfluoro_subject02_006-091",
+   "arm": "diffdrr64",
+   "size": "short",
+   "search_s": 9.987798437000038,
+   "setup_s": 0.42219513999998526,
+   "error_mm": 0.7317413441464355
+  },
+  {
+   "id": "deepfluoro_subject02_006-091",
+   "arm": "diffdrr64",
+   "size": "full",
+   "search_s": 52.789154398000164,
+   "setup_s": 0.48716641800001526,
+   "error_mm": 0.7307208391887091
+  },
+  {
+   "id": "deepfluoro_subject02_006-091",
+   "arm": "diffdrr500",
+   "size": "short",
+   "search_s": 60.727871856999855,
+   "setup_s": 0.45008200100005524,
+   "error_mm": 0.7315095878334797
+  },
+  {
+   "id": "deepfluoro_subject02_006-091",
+   "arm": "diffdrr500",
+   "size": "full",
+   "search_s": 375.9298986660001,
+   "setup_s": 0.49339191900003243,
+   "error_mm": 0.7307287910930196
+  },
+  {
+   "id": "deepfluoro_subject04_006-011",
+   "arm": "fourier",
+   "size": "short",
+   "search_s": 3.1892645650000304,
+   "setup_s": 2.5803077089999533,
+   "error_mm": 1.401425561048206
+  },
+  {
+   "id": "deepfluoro_subject04_006-011",
+   "arm": "fourier",
+   "size": "full",
+   "search_s": 9.348050789999888,
+   "setup_s": 2.657705880999856,
+   "error_mm": 1.402481217812563
+  },
+  {
+   "id": "deepfluoro_subject04_006-011",
+   "arm": "diffdrr64",
+   "size": "short",
+   "search_s": 10.11116152600016,
+   "setup_s": 0.6250110890000542,
+   "error_mm": 1.400924469690431
+  },
+  {
+   "id": "deepfluoro_subject04_006-011",
+   "arm": "diffdrr64",
+   "size": "full",
+   "search_s": 53.48863316000006,
+   "setup_s": 0.6451588370000536,
+   "error_mm": 1.400981424549016
+  },
+  {
+   "id": "deepfluoro_subject05_006-016",
+   "arm": "fourier",
+   "size": "short",
+   "search_s": 3.790458951999881,
+   "setup_s": 2.1620778229998905,
+   "error_mm": 0.9670403396234929
+  },
+  {
+   "id": "deepfluoro_subject05_006-016",
+   "arm": "fourier",
+   "size": "full",
+   "search_s": 9.777170926000053,
+   "setup_s": 2.140666407000026,
+   "error_mm": 0.9667900758636486
+  },
+  {
+   "id": "deepfluoro_subject05_006-016",
+   "arm": "diffdrr64",
+   "size": "short",
+   "search_s": 10.050856644000305,
+   "setup_s": 0.5573987400002807,
+   "error_mm": 0.9658743471266901
+  },
+  {
+   "id": "deepfluoro_subject05_006-016",
+   "arm": "diffdrr64",
+   "size": "full",
+   "search_s": 53.7964904319997,
+   "setup_s": 0.6010627720002049,
+   "error_mm": 0.9670963637738412
+  },
+  {
+   "id": "deepfluoro_subject05_006-016",
+   "arm": "diffdrr500",
+   "size": "short",
+   "search_s": 64.1669837960003,
+   "setup_s": 0.5772509069997795,
+   "error_mm": 0.9663052881883714
+  },
+  {
+   "id": "deepfluoro_subject05_006-016",
+   "arm": "diffdrr500",
+   "size": "full",
+   "search_s": 391.0139350479999,
+   "setup_s": 0.5518802460001098,
+   "error_mm": 0.9672308183960115
+  },
+  {
+   "id": "deepfluoro_subject06_012-023",
+   "arm": "fourier",
+   "size": "short",
+   "search_s": 3.1352392369999507,
+   "setup_s": 1.5880380710000281,
+   "error_mm": 1.1163997623049877
+  },
+  {
+   "id": "deepfluoro_subject06_012-023",
+   "arm": "fourier",
+   "size": "full",
+   "search_s": 8.448244947999683,
+   "setup_s": 1.5479452889999266,
+   "error_mm": 1.1168445825345503
+  },
+  {
+   "id": "deepfluoro_subject06_012-023",
+   "arm": "diffdrr64",
+   "size": "short",
+   "search_s": 9.880182631000025,
+   "setup_s": 0.3851418570002352,
+   "error_mm": 1.1175623554386802
+  },
+  {
+   "id": "deepfluoro_subject06_012-023",
+   "arm": "diffdrr64",
+   "size": "full",
+   "search_s": 52.10569054000007,
+   "setup_s": 0.4810124440000436,
+   "error_mm": 1.1167854101842223
+  },
+  {
+   "id": "femur_subject02_06-17",
+   "arm": "fourier",
+   "size": "short",
+   "search_s": 3.606295296999633,
+   "setup_s": 3.4005378639999435,
+   "error_mm": 0.3667838785103307
+  },
+  {
+   "id": "femur_subject02_06-17",
+   "arm": "fourier",
+   "size": "full",
+   "search_s": 9.636045797999941,
+   "setup_s": 2.658418141000311,
+   "error_mm": 0.36024822366876036
+  },
+  {
+   "id": "femur_subject02_06-17",
+   "arm": "diffdrr64",
+   "size": "short",
+   "search_s": 10.153960083000129,
+   "setup_s": 1.0457899799998813,
+   "error_mm": 0.36237365036072533
+  },
+  {
+   "id": "femur_subject02_06-17",
+   "arm": "diffdrr64",
+   "size": "full",
+   "search_s": 54.65986987899987,
+   "setup_s": 0.6968908929998179,
+   "error_mm": 0.37165692655099647
+  },
+  {
+   "id": "femur_subject02_06-17",
+   "arm": "diffdrr500",
+   "size": "short",
+   "search_s": 71.66769882800008,
+   "setup_s": 0.6687086300003102,
+   "error_mm": 0.3699298924326037
+  },
+  {
+   "id": "femur_subject02_06-17",
+   "arm": "diffdrr500",
+   "size": "full",
+   "search_s": 430.6653074850001,
+   "setup_s": 0.6776649290000023,
+   "error_mm": 0.3687080829030645
+  },
+  {
+   "id": "femur_subject03_09-20",
+   "arm": "fourier",
+   "size": "short",
+   "search_s": 3.9664595750000444,
+   "setup_s": 2.899822137999763,
+   "error_mm": 0.8564876703117171
+  },
+  {
+   "id": "femur_subject03_09-20",
+   "arm": "fourier",
+   "size": "full",
+   "search_s": 10.943709786,
+   "setup_s": 2.8958638260000953,
+   "error_mm": 0.8581867132161669
+  },
+  {
+   "id": "femur_subject03_09-20",
+   "arm": "diffdrr64",
+   "size": "short",
+   "search_s": 10.767949601000055,
+   "setup_s": 0.7588610320003681,
+   "error_mm": 0.8620944953312117
+  },
+  {
+   "id": "femur_subject03_09-20",
+   "arm": "diffdrr64",
+   "size": "full",
+   "search_s": 56.091225854000186,
+   "setup_s": 0.8113916450001852,
+   "error_mm": 0.8624104907479033
+  },
+  {
+   "id": "femur_subject04_08-21",
+   "arm": "fourier",
+   "size": "short",
+   "search_s": 3.5147425029999795,
+   "setup_s": 2.069394991000081,
+   "error_mm": 1.9733045612407727
+  },
+  {
+   "id": "femur_subject04_08-21",
+   "arm": "fourier",
+   "size": "full",
+   "search_s": 9.628976847000104,
+   "setup_s": 2.016556274999857,
+   "error_mm": 1.9404583289082413
+  },
+  {
+   "id": "femur_subject04_08-21",
+   "arm": "diffdrr64",
+   "size": "short",
+   "search_s": 10.113431966999997,
+   "setup_s": 0.6599142079999183,
+   "error_mm": 1.9456590421579
+  },
+  {
+   "id": "femur_subject04_08-21",
+   "arm": "diffdrr64",
+   "size": "full",
+   "search_s": 54.64600920699968,
+   "setup_s": 0.6627961409999443,
+   "error_mm": 1.946834591983977
+  },
+  {
+   "id": "femur_subject05_09-24",
+   "arm": "fourier",
+   "size": "short",
+   "search_s": 4.235755108999911,
+   "setup_s": 3.4094701879998865,
+   "error_mm": 0.7701439489439987
+  },
+  {
+   "id": "femur_subject05_09-24",
+   "arm": "fourier",
+   "size": "full",
+   "search_s": 11.387911798999994,
+   "setup_s": 3.410243543999968,
+   "error_mm": 0.7671682519303733
+  },
+  {
+   "id": "femur_subject05_09-24",
+   "arm": "diffdrr64",
+   "size": "short",
+   "search_s": 10.58799105900016,
+   "setup_s": 0.7869559549999394,
+   "error_mm": 0.7717499884906159
+  },
+  {
+   "id": "femur_subject05_09-24",
+   "arm": "diffdrr64",
+   "size": "full",
+   "search_s": 55.82568347799997,
+   "setup_s": 0.8566607239999939,
+   "error_mm": 0.7786790850451104
+  },
+  {
+   "id": "femur_subject05_09-24",
+   "arm": "diffdrr500",
+   "size": "short",
+   "search_s": 78.47802895300038,
+   "setup_s": 0.7729296420002356,
+   "error_mm": 0.7790247865795379
+  },
+  {
+   "id": "femur_subject05_09-24",
+   "arm": "diffdrr500",
+   "size": "full",
+   "search_s": 466.9343680269999,
+   "setup_s": 0.7972589480000352,
+   "error_mm": 0.7773929035417195
+  }
+ ]
+}
