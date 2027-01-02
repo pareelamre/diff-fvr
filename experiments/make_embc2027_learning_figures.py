@@ -1,8 +1,8 @@
 """Draw the learning-centred EMBC 2027 figures and write their macros.
 
-Fig. 1  XVR training with PoU-FVR, contrast caching, pose-gradient check
-Fig. 2  cost of a training update, training pose error against time, predicted poses on the acquired views
-Fig. 3  biplanar registration from XVR's predicted poses (exp67)
+Fig. 1  registration with the Fourier-first search, XVR training with PoU-FVR, contrast caching, pose-gradient check
+Fig. 2  biplanar registration from XVR's predicted poses (exp67)
+Fig. 3  cost of a training update, training pose error against time, predicted poses on the acquired views
 
 The related Array manuscript evaluates pelvic starts around the reference pose, and one learned-start pair is identical to one
 of its pairs. This paper reports neither: that pair leaves every learned-start count, and the reference starts are femur and
@@ -225,10 +225,10 @@ def error_bins(rows, edges=EDGES):
 
 # Figures --------------------------------------------------------------------------------------------------------------
 
-def draw_training(plt, s, stage):
-    """Fig. 1(a): one training update; only the render of the predicted pose changes."""
-    s.title(0.02, 0.02, 'a', 'Training: PoU-FVR replaces only the render of the predicted pose')
-    top, side = 0.42, 0.72
+def draw_training(plt, s, stage, y, letter):
+    """Fig. 1(b): one training update; only the render of the predicted pose changes."""
+    s.title(0.02, y + 0.02, letter, 'Training: PoU-FVR replaces only the render of the predicted pose')
+    top, side = y + 0.42, 0.72
     middle = top + side / 2
     for x, image, label, color, renderer in ((1.33, stage['drr_reference'], 'Target', COLORS[BASE], 'Native renderer'),
                                              (4.25, stage['contrast'][0], 'Prediction', COLORS[HYBRID], 'PoU-FVR')):
@@ -260,10 +260,10 @@ def draw_training(plt, s, stage):
 
 
 def draw_method(plt, stage, row, points, cosine, path):
-    """Fig. 1: both uses of the Fourier renderer, training and registration, above the contrast bases and the gradient check."""
-    s, middle, low = rf.Sheet(plt, 7.16, 4.36), 1.51, 3.31
-    draw_training(plt, s, stage)
-    rf.draw_pipeline(plt, s, stage['xray'], row, points, middle, 'b', 'Registration: Fourier-first search (example from the development data)')
+    """Fig. 1: both uses of the Fourier renderer, registration and training, above the contrast bases and the gradient check."""
+    s, middle, low = rf.Sheet(plt, 7.16, 4.36), 1.80, 3.31
+    rf.draw_pipeline(plt, s, stage['xray'], row, points, 0.0, 'a', 'Registration: Fourier-first search (example from the development data)')
+    draw_training(plt, s, stage, middle, 'b')
     rf.draw_caching(s, stage, low, 'c', formula=False)
     rf.draw_gradients(s, cosine, low, GRADIENT_NOTE, 'd')
     for y in (middle - 0.03, low - 0.05):
@@ -274,7 +274,7 @@ def draw_method(plt, stage, row, points, cosine, path):
 
 
 def draw_predictions(ax, starts):
-    """Fig. 2(c): the error of both networks on every view, in the color of the network that is closer."""
+    """Fig. 3(c): the error of both networks on every view, in the color of the network that is closer."""
     if any(n == f for n, f in starts.values()):
         raise ValueError('a view on which both networks are equally close has no color')
     ax.plot(LIMITS, LIMITS, color=MUTED, lw=0.7, zorder=0)
@@ -296,7 +296,7 @@ def draw_predictions(ax, starts):
 
 
 def draw_results(plt, cost, curves, starts, path):
-    """Fig. 2: cost of an update, pose error against training time, and predicted poses on the acquired views."""
+    """Fig. 3: cost of an update, pose error against training time, and predicted poses on the acquired views."""
     fig, (left, mid, right) = plt.subplots(1, 3, figsize=(7.16, 1.72), layout='constrained', width_ratios=(1.35, 1.15, 0.85))
     arms = dict(native=('Native', COLORS[BASE]), fourier=('PoU-FVR', COLORS[HYBRID]))
     scale = 1.03 * max(1000 * sum(c[part] for part in SEGMENTS) for c in cost.values())
@@ -337,7 +337,7 @@ def draw_results(plt, cost, curves, starts, path):
 
 
 def draw_registration(plt, cohorts, path):
-    """Fig. 3: success by the initial error of XVR's prediction."""
+    """Fig. 2: success by the initial error of XVR's prediction."""
     s = rf.Sheet(plt, 3.45, 1.66)
     handles = {}
     for k, (label, bins) in enumerate(cohorts.items()):
@@ -498,9 +498,9 @@ def run(args):
     plt, figures = style(), args.out_dir / 'figures'
     exp66 = rf.pinned(args.exp66, json.loads(rf.NUMBERS.read_text(encoding='utf-8'))['inputs']['exp66']['sha256'])
     draw_method(plt, np.load(args.stage, allow_pickle=False), *rf.pelvic_example(exp66, args.cache), cosines['femur'][0], figures / 'fig1_method.pdf')
-    draw_results(plt, costs, curves, starts, figures / 'fig2_training.pdf')
+    draw_results(plt, costs, curves, starts, figures / 'fig3_training.pdf')
     cohorts = {label: error_bins([r for r in learned if r['dataset'] == d]) for d, label in (('deepfluoro', 'Pelvis'), ('femur', 'Femur'))}
-    draw_registration(plt, cohorts, figures / 'fig3_registration.pdf')
+    draw_registration(plt, cohorts, figures / 'fig2_registration.pdf')
 
     if cf.paired_losses({}, learned):
         raise ValueError('another method recovered a start that the Fourier-first search lost, and the text says none did')
@@ -541,7 +541,7 @@ def main():
     p.add_argument('--summary', type=Path, required=True, help="exp67 summary with Femur04's repeat")
     p.add_argument('--views-zip', type=Path, required=True, help='exp67 results zip of the learned starts')
     p.add_argument('--training-root', type=Path, default=RUNS, help='folder with nine-patients, nine-patients-2000 and femur04-repeat')
-    p.add_argument('--exp66', type=Path, required=True, help='exp66 bone results zip, for the example of Fig. 1(b)')
+    p.add_argument('--exp66', type=Path, required=True, help='exp66 bone results zip, for the example of Fig. 1(a)')
     p.add_argument('--sweep-root', type=Path, help='folder with <run>/retrieved/<archive>.zip of sweep and vessel control; without it, the published counts are used')
     p.add_argument('--stage', type=Path, required=True, help='stages.npz from make_embc2027_fig1_example.py')
     p.add_argument('--cache', type=Path, required=True, help='folder of the public landmark and pose files')

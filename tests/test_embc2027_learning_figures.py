@@ -237,7 +237,7 @@ class Layout(unittest.TestCase):
                 width, height = min(p.x1, q.x1) - max(p.x0, q.x0), min(p.y1, q.y1) - max(p.y0, q.y0)
                 self.assertFalse(width > 1 and height > 1, f'{a!r} covers {b!r}')
 
-    def test_method_figure_shows_training_and_the_whole_registration(self):
+    def test_method_figure_shows_the_whole_registration_above_training(self):
         image, dots = np.random.default_rng(0).random((16, 16)), np.linspace(20, 230, 8).reshape(4, 2)
         stage = dict(xray=image, drr_reference=image, contrast=[image] * 3, slices=[image] * 3)
         row = dict(init_mtre_mm=31.71, final_mtre_mm=1.21, candidate_counts=dict(spectral=158, screened=64, refined=8),
@@ -246,6 +246,8 @@ class Layout(unittest.TestCase):
         texts = [t for ax in fig.axes for t in ax.texts]
         words = [t.get_text() for t in texts]
         self.assertEqual([w for w in words if w in ('(a)', '(b)', '(c)', '(d)')], ['(a)', '(b)', '(c)', '(d)'])
+        panels = [next(t for t in texts if t.get_text().startswith(start)).get_position()[1] for start in ('Registration:', 'Training:', 'Two cached')]
+        self.assertEqual(panels, sorted(panels), 'registration is the main result and comes first')
         for expected in ('Spectral proposals', 'Fourier screening', 'Successive halving', '158 proposals, 0.8 s', '8 kept, 3.4 s', '31.7 mm mTRE', '1.2 mm mTRE'):
             self.assertIn(expected, words)
         self.check(fig, texts)
@@ -268,7 +270,7 @@ class Layout(unittest.TestCase):
         self.assertEqual(len({t.get_position()[1] for t in middle.texts}), 1, 'the two times stand on different lines')
         self.assertEqual([t.get_text() for t in left.texts if t.get_text().isdigit()], ['47', '53', '222', '47', '7', '127'])
         names = [t for t in left.texts if not t.get_text().isdigit()]
-        self.assertEqual([t.get_text().split('\n')[0] for t in names], ['Target', 'Prediction', 'Backward pass'])  # the words of Fig. 1(a)
+        self.assertEqual([t.get_text().split('\n')[0] for t in names], ['Target', 'Prediction', 'Backward pass'])  # the words of Fig. 1(b)
         for a, b in zip(names, names[1:]):
             self.assertGreaterEqual(b.get_window_extent().x0 - a.get_window_extent().x1, 0.03 * fig.dpi, 'the names of two parts touch')
         self.check(fig, left.texts)
