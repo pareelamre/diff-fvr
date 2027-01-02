@@ -76,7 +76,8 @@ Measured on one Tesla T4, with two X-rays of known relative geometry. "Solved" m
 | Test | Diff-FVR | Comparison | Record |
 |---|---|---|---|
 | Pelvis and femur, starts predicted by a network (9 specimens, 180 starts) | **166 solved** | Spatial search: 96 | [exp71](https://github.com/pareelamre/diff-fvr/blob/main/outputs/refinement-budget-20261205/femur04-repeat/README.md) |
-| New pelvis X-rays, short search (143 pairs) | **143 solved, 3.3 s each** | Same search with NanoDRR: 6.7 s (timed on 10 pairs) | [exp75](https://github.com/pareelamre/diff-fvr/blob/main/outputs/refinement-budget-20261205/new-xrays/README.md) |
+| New pelvis X-rays, short search (143 pairs) | **143 solved, 3.3 s each** | Same search with NanoDRR (timed on 10 pairs): 6.7 s with 500 samples per ray, as fast as ours with fast settings | [exp75](https://github.com/pareelamre/diff-fvr/blob/main/outputs/refinement-budget-20261205/new-xrays/README.md), [speed check](https://github.com/pareelamre/diff-fvr/blob/main/docs/plans/2026-12-31-exp78-speed-check.md) |
+| Same search with DiffDRR (9 pairs, fast settings) | **2.9 times faster** (full search: 5.7 times) without setup, same pairs solved | DiffDRR as the renderer | [exp82](https://github.com/pareelamre/diff-fvr/blob/main/docs/plans/2027-01-02-exp82-diffdrr-speed.md) |
 | Brain vessels, starts near the reference (9 subjects, 36 starts) | **36 solved, about 7 times faster** | Spatial search: 29 | [numbers](https://github.com/pareelamre/diff-fvr/blob/main/docs/evidence/2026-12-30-pipeline-numbers.json) |
 | Fine-tuning XVR with PoU-FVR in the image loss (9 specimens) | **1.5 to 1.6 times faster**, matched success | XVR's own renderer | [exp77](https://github.com/pareelamre/diff-fvr/blob/main/outputs/refinement-budget-20261205/training-times/README.md) |
 
@@ -87,6 +88,7 @@ Training times published here before 30 December 2026 were too favourable (1.7 t
 - **Only rigid motion.** Deforming anatomy, such as the aorta or a bending spine, is not modelled, and the aorta was never tested.
 - **It needs two views** with known relative geometry, and a start within reach of the search.
 - **The Fourier images are approximate.** They find the right neighbourhood; the last step uses NanoDRR.
+- **Instruments in the X-ray break it.** With simulated wires and tools, 5 of 52 pairs were solved instead of 51 ([exp81](https://github.com/pareelamre/diff-fvr/blob/main/outputs/refinement-budget-20261205/instruments/README.md)).
 - **One femur is unsolved at 2 mm.** On Femur04 only 4 of 18 starts ended below 2 mm, and all within 2.6 mm. Its archived reference pose is the [likely cause](https://github.com/pareelamre/diff-fvr/blob/main/outputs/refinement-budget-20261205/reference-check/README.md).
 - **Faster training is not better training.** Training without the image loss reached the same success and is faster still ([exp77](https://github.com/pareelamre/diff-fvr/blob/main/outputs/refinement-budget-20261205/training-times/README.md)).
 - **Small samples.** Repeated starts and views of one specimen are not independent patients.

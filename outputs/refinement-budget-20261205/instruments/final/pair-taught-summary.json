@@ -1,0 +1,249 @@
+{
+ "schema": "DFVR-EXP81-INSTRUMENTS-1",
+ "phase": "practice",
+ "study": "pair-taught",
+ "passed": {
+  "wires": null,
+  "tools": null
+ },
+ "reached": {
+  "none": null,
+  "wires": null,
+  "tools": false
+ },
+ "every_limit": false,
+ "searched": 9,
+ "solved": {
+  "none": {
+   "deepfluoro": [
+    4,
+    4,
+    23
+   ],
+   "femur": [
+    5,
+    5,
+    28
+   ]
+  },
+  "wires": {
+   "deepfluoro": [
+    4,
+    4,
+    23
+   ],
+   "femur": [
+    5,
+    5,
+    26
+   ]
+  },
+  "tools": {
+   "deepfluoro": [
+    4,
+    4,
+    23
+   ],
+   "femur": [
+    2,
+    5,
+    26
+   ]
+  }
+ },
+ "patients": {
+  "none": {
+   "deepfluoro-subject01": [
+    4,
+    4
+   ],
+   "femur-subject01": [
+    5,
+    5
+   ]
+  },
+  "wires": {
+   "deepfluoro-subject01": [
+    4,
+    4
+   ],
+   "femur-subject01": [
+    5,
+    5
+   ]
+  },
+  "tools": {
+   "deepfluoro-subject01": [
+    4,
+    4
+   ],
+   "femur-subject01": [
+    2,
+    5
+   ]
+  }
+ },
+ "lost": {
+  "wires": [],
+  "tools": [
+   "femur_subject01_04-09",
+   "femur_subject01_04-12",
+   "femur_subject01_08-11"
+  ]
+ },
+ "only_with": {
+  "wires": [],
+  "tools": []
+ },
+ "start_mm": {
+  "none": {
+   "deepfluoro": 33.1831579208374,
+   "femur": 5.920167446136475
+  },
+  "wires": {
+   "deepfluoro": 41.64189338684082,
+   "femur": 12.737483978271484
+  },
+  "tools": {
+   "deepfluoro": 39.61737823486328,
+   "femur": 33.75221252441406
+  }
+ },
+ "largest_mm": {
+  "none": 1.351476788520813,
+  "wires": 1.4467402696609497,
+  "tools": 71.7700424194336
+ },
+ "gpus": 1,
+ "source_archive_sha256": "96c231f4d0863edc696c8725deee5b74bd26cfb8080399e379851af344816fa4",
+ "repeated": [],
+ "stopped": {},
+ "rows": {
+  "deepfluoro_subject01_032-079": {
+   "none": {
+    "start_mm": 40.9989013671875,
+    "final_mm": 0.9231218099594116
+   },
+   "wires": {
+    "start_mm": 38.684078216552734,
+    "final_mm": 0.883161187171936
+   },
+   "tools": {
+    "start_mm": 50.59160614013672,
+    "final_mm": 0.8929834961891174
+   }
+  },
+  "deepfluoro_subject01_063-080": {
+   "none": {
+    "start_mm": 46.67654037475586,
+    "final_mm": 1.0183656215667725
+   },
+   "wires": {
+    "start_mm": 45.029598236083984,
+    "final_mm": 0.8055126667022705
+   },
+   "tools": {
+    "start_mm": 45.07657241821289,
+    "final_mm": 0.8096192479133606
+   }
+  },
+  "deepfluoro_subject01_047-107": {
+   "none": {
+    "start_mm": 9.290942192077637,
+    "final_mm": 1.351476788520813
+   },
+   "wires": {
+    "start_mm": 19.016401290893555,
+    "final_mm": 1.4467402696609497
+   },
+   "tools": {
+    "start_mm": 31.972278594970703,
+    "final_mm": 1.51006281375885
+   }
+  },
+  "deepfluoro_subject01_026-061": {
+   "none": {
+    "start_mm": 25.367414474487305,
+    "final_mm": 1.2587476968765259
+   },
+   "wires": {
+    "start_mm": 44.599708557128906,
+    "final_mm": 1.1744120121002197
+   },
+   "tools": {
+    "start_mm": 34.15818405151367,
+    "final_mm": 1.1554335355758667
+   }
+  },
+  "femur_subject01_04-08": {
+   "none": {
+    "start_mm": 5.920167446136475,
+    "final_mm": 0.5940580368041992
+   },
+   "wires": {
+    "start_mm": 12.737483978271484,
+    "final_mm": 0.6318120956420898
+   },
+   "tools": {
+    "start_mm": 11.591100692749023,
+    "final_mm": 0.7390977144241333
+   }
+  },
+  "femur_subject01_04-09": {
+   "none": {
+    "start_mm": 5.920167446136475,
+    "final_mm": 0.6287979483604431
+   },
+   "wires": {
+    "start_mm": 47.341796875,
+    "final_mm": 0.6700881123542786
+   },
+   "tools": {
+    "start_mm": 67.72594451904297,
+    "final_mm": 71.7700424194336
+   }
+  },
+  "femur_subject01_04-11": {
+   "none": {
+    "start_mm": 5.920167446136475,
+    "final_mm": 0.695635199546814
+   },
+   "wires": {
+    "start_mm": 9.920674324035645,
+    "final_mm": 0.7047761678695679
+   },
+   "tools": {
+    "start_mm": 33.75221252441406,
+    "final_mm": 0.7407585382461548
+   }
+  },
+  "femur_subject01_04-12": {
+   "none": {
+    "start_mm": 5.920167446136475,
+    "final_mm": 0.7411792278289795
+   },
+   "wires": {
+    "start_mm": 4.958461761474609,
+    "final_mm": 0.6906867027282715
+   },
+   "tools": {
+    "start_mm": 3.3064663410186768,
+    "final_mm": 3.707120895385742
+   }
+  },
+  "femur_subject01_08-11": {
+   "none": {
+    "start_mm": 15.723943710327148,
+    "final_mm": 0.7785846590995789
+   },
+   "wires": {
+    "start_mm": 30.38922119140625,
+    "final_mm": 0.764435887336731
+   },
+   "tools": {
+    "start_mm": 41.38330078125,
+    "final_mm": 9.071456909179688
+   }
+  }
+ }
+}

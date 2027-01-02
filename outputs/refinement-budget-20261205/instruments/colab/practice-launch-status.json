@@ -1,0 +1,295 @@
+{
+ "archive_sha256": "d40a9657aff82b9731e19cdf76a9fd048c6972be32b38bc2d0f3cb1865bd5872",
+ "origin": {
+  "origin": "70d95ccfeea37c0dd645a11ab24a5a11fee8d93b",
+  "dirty": []
+ },
+ "tasks": [
+  [
+   "network",
+   "deepfluoro-subject01"
+  ],
+  [
+   "network",
+   "femur-subject01"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_032-079"
+  ],
+  [
+   "pair",
+   "femur_subject01_04-08"
+  ],
+  [
+   "pair",
+   "femur_subject01_04-09"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_063-080"
+  ],
+  [
+   "pair",
+   "femur_subject01_04-11"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_047-107"
+  ],
+  [
+   "pair",
+   "femur_subject01_04-12"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_026-061"
+  ],
+  [
+   "pair",
+   "femur_subject01_08-11"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_077-093"
+  ],
+  [
+   "pair",
+   "femur_subject01_08-12"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_050-075"
+  ],
+  [
+   "pair",
+   "femur_subject01_08-15"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_044-051"
+  ],
+  [
+   "pair",
+   "femur_subject01_08-16"
+  ],
+  [
+   "pair",
+   "femur_subject01_08-17"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_001-024"
+  ],
+  [
+   "pair",
+   "femur_subject01_08-18"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_066-085"
+  ],
+  [
+   "pair",
+   "femur_subject01_09-12"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_030-104"
+  ],
+  [
+   "pair",
+   "femur_subject01_09-15"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_052-091"
+  ],
+  [
+   "pair",
+   "femur_subject01_09-16"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_045-056"
+  ],
+  [
+   "pair",
+   "femur_subject01_09-17"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_036-056"
+  ],
+  [
+   "pair",
+   "femur_subject01_09-18"
+  ],
+  [
+   "pair",
+   "femur_subject01_11-15"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_027-040"
+  ],
+  [
+   "pair",
+   "femur_subject01_11-16"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_005-040"
+  ],
+  [
+   "pair",
+   "femur_subject01_11-17"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_026-095"
+  ],
+  [
+   "pair",
+   "femur_subject01_11-18"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_002-015"
+  ],
+  [
+   "pair",
+   "femur_subject01_12-16"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_028-076"
+  ],
+  [
+   "pair",
+   "femur_subject01_12-17"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_004-009"
+  ],
+  [
+   "pair",
+   "femur_subject01_12-18"
+  ],
+  [
+   "pair",
+   "femur_subject01_15-17"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_006-032"
+  ],
+  [
+   "pair",
+   "femur_subject01_15-18"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_023-045"
+  ],
+  [
+   "pair",
+   "femur_subject01_15-19"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_008-069"
+  ],
+  [
+   "pair",
+   "femur_subject01_16-18"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_030-059"
+  ],
+  [
+   "pair",
+   "femur_subject01_16-19"
+  ],
+  [
+   "pair",
+   "deepfluoro_subject01_059-086"
+  ],
+  [
+   "pair",
+   "femur_subject01_17-19"
+  ]
+ ],
+ "started": 1798805796.0610585,
+ "smoke": {
+  "check/deepfluoro_subject01_032-079": 0,
+  "check/femur_subject01_04-08": 0,
+  "network/femur-subject01": 0,
+  "pair/femur_subject01_04-08": 0
+ },
+ "full": {
+  "network/deepfluoro-subject01": 0,
+  "network/femur-subject01": 0,
+  "pair/deepfluoro_subject01_032-079": 0,
+  "pair/femur_subject01_04-08": 0,
+  "pair/femur_subject01_04-09": 0,
+  "pair/deepfluoro_subject01_063-080": 0,
+  "pair/femur_subject01_04-11": 0,
+  "pair/deepfluoro_subject01_047-107": 0,
+  "pair/femur_subject01_04-12": 0,
+  "pair/deepfluoro_subject01_026-061": 0,
+  "pair/femur_subject01_08-11": 0,
+  "pair/deepfluoro_subject01_077-093": 0,
+  "pair/femur_subject01_08-12": 0,
+  "pair/deepfluoro_subject01_050-075": 0,
+  "pair/femur_subject01_08-15": 0,
+  "pair/deepfluoro_subject01_044-051": 0,
+  "pair/femur_subject01_08-16": 0,
+  "pair/femur_subject01_08-17": 0,
+  "pair/deepfluoro_subject01_001-024": 0,
+  "pair/femur_subject01_08-18": 0,
+  "pair/deepfluoro_subject01_066-085": 0,
+  "pair/femur_subject01_09-12": 0,
+  "pair/deepfluoro_subject01_030-104": 0,
+  "pair/femur_subject01_09-15": 0,
+  "pair/deepfluoro_subject01_052-091": 0,
+  "pair/femur_subject01_09-16": 0,
+  "pair/deepfluoro_subject01_045-056": 0,
+  "pair/femur_subject01_09-17": 0,
+  "pair/deepfluoro_subject01_036-056": 0,
+  "pair/femur_subject01_09-18": 0,
+  "pair/femur_subject01_11-15": 0,
+  "pair/deepfluoro_subject01_027-040": 0,
+  "pair/femur_subject01_11-16": 0,
+  "pair/deepfluoro_subject01_005-040": 0,
+  "pair/femur_subject01_11-17": 0,
+  "pair/deepfluoro_subject01_026-095": 0,
+  "pair/femur_subject01_11-18": 0,
+  "pair/deepfluoro_subject01_002-015": 0,
+  "pair/femur_subject01_12-16": 0,
+  "pair/deepfluoro_subject01_028-076": 0,
+  "pair/femur_subject01_12-17": 0,
+  "pair/deepfluoro_subject01_004-009": 0,
+  "pair/femur_subject01_12-18": 0,
+  "pair/femur_subject01_15-17": 0,
+  "pair/deepfluoro_subject01_006-032": 0,
+  "pair/femur_subject01_15-18": 0,
+  "pair/deepfluoro_subject01_023-045": 0,
+  "pair/femur_subject01_15-19": 0,
+  "pair/deepfluoro_subject01_008-069": 0,
+  "pair/femur_subject01_16-18": 0,
+  "pair/deepfluoro_subject01_030-059": 0,
+  "pair/femur_subject01_16-19": 0,
+  "pair/deepfluoro_subject01_059-086": 0,
+  "pair/femur_subject01_17-19": 0
+ },
+ "not_run": [],
+ "snapshot": "12ef2d520d4a4c1c48b16dd93ac0d3f079b9d454",
+ "hardware": "0, Tesla T4, GPU-80c94910-0c5f-2ea5-895f-5fcb2ab93d4e, 15360 MiB, 580.82.07\n",
+ "inputs_fetched": 108,
+ "preparation_s": 110.88166975975037,
+ "wall_s": 6241.098161697388,
+ "ok": true
+}

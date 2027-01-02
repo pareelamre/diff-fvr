@@ -2,6 +2,19 @@
 
 Dated snapshots behind reported numbers. Corrections are listed here, and the old files stay as they were.
 
+## Correction, 2 January 2027: speed against NanoDRR
+
+The search was published as 3.1 (full) and 2.0 times (short) faster with PoU-FVR than with NanoDRR (exp75). That NanoDRR drew the full CT with 500 samples per ray. With the CT at half resolution and 64 samples,
+NanoDRR takes 0.92 to 1.03 times as long as PoU-FVR and solves the same pairs. With the setup of the renderers counted, it is the faster one
+([speed check](../plans/2026-12-31-exp78-speed-check.md)).
+
+| What not to use | Use instead |
+| --- | --- |
+| "PoU-FVR makes the search 2 to 3 times faster than NanoDRR" without the settings | "than NanoDRR with 500 samples per ray; at fast settings both are equally fast" |
+| The same as a statement about spatial renderers in general | DiffDRR: 5.7 (full) and 2.9 times (short) at fast settings, 41 and 19 times at 500 samples ([exp82](../plans/2027-01-02-exp82-diffdrr-speed.md)) |
+
+Success counts, errors and the measured times themselves are unchanged.
+
 ## Correction, 30 December 2026: training times
 
 XVR was trained in PyTorch's reproducibility mode, which slows XVR's own renderer about eight times, and the published training times came from

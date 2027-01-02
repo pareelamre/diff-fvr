@@ -182,7 +182,8 @@ def may_start(elapsed_s, limit_s, reserve_s):
 
 def source_archive(root=ROOT, allow_dirty=False, extras=EXTRAS):
     """Deterministic gzip archive (LF line ends, mtime 0) of git-tracked regular files: src/**/*.py, experiments/*.py and
-    ``extras``. Untracked and ignored files never enter it; modified tracked files only with ``allow_dirty``."""
+    ``extras``. Scripts that draw figures (experiments/make_*.py) enter it only as extras: no job needs them, and Kaggle takes at most 1 MB.
+    Untracked and ignored files never enter it; modified tracked files only with ``allow_dirty``."""
     root = Path(root).resolve()
 
     def git(*args):
@@ -195,8 +196,8 @@ def source_archive(root=ROOT, allow_dirty=False, extras=EXTRAS):
     untracked = [e for e in extras if e not in tracked]
     if untracked:
         raise ValueError(f'Launch inputs are not tracked at the origin commit: {untracked}')
-    names = sorted({n for n in tracked if n.endswith('.py') and (n.startswith('src/') or (n.startswith('experiments/') and n.count('/') == 1))}
-                   | set(extras))
+    names = sorted({n for n in tracked if n.endswith('.py') and not n.startswith('experiments/make_')
+                    and (n.startswith('src/') or (n.startswith('experiments/') and n.count('/') == 1))} | set(extras))
     buffer, files = io.BytesIO(), {}
     with tarfile.open(fileobj=buffer, mode='w', format=tarfile.PAX_FORMAT) as archive:
         for name in names:
